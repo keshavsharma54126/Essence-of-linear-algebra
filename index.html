@@ -10,9 +10,9 @@
 </script>
 <meta name="description" content="Free, interactive lessons on the math behind machine learning and deep learning: draggable figures, quizzes with worked solutions, Python graded in your browser, and full-length tests. Starts with all of Linear Algebra; calculus, probability, optimization and transformer math are next.">
 <link rel="canonical" href="https://learnlinearalgebra.vercel.app/">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23111827%22%2F%3E%3Cpath%20d%3D%22M14%2050%20L44%2040%20L34%2014%20L4%2024%20Z%22%20fill%3D%22%23ffc24f%22%20fill-opacity%3D%22.35%22%20stroke%3D%22%23ffc24f%22%20stroke-width%3D%222.5%22%20transform%3D%22translate%288%200%29%22%2F%3E%3Cpath%20d%3D%22M22%2050%20L50%2040%22%20stroke%3D%22%234fd48e%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M22%2050%20L12%2024%22%20stroke%3D%22%23ff6f6f%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%231d1d1f%22%2F%3E%3Cpath%20d%3D%22M14%2050%20L44%2040%20L34%2014%20L4%2024%20Z%22%20fill%3D%22%23ff9230%22%20fill-opacity%3D%22.3%22%20stroke%3D%22%23ff9230%22%20stroke-width%3D%222.5%22%20transform%3D%22translate%288%200%29%22%2F%3E%3Cpath%20d%3D%22M22%2050%20L50%2040%22%20stroke%3D%22%234ad968%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M22%2050%20L12%2024%22%20stroke%3D%22%23ff6165%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Math for ML">
 <meta property="og:title" content="Math for ML: the math behind machine learning, made visual">
@@ -38,105 +38,139 @@
 <meta name="apple-mobile-web-app-title" content="Math for ML">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
+/* Design tokens: "Minimalistic" design system (design.md). Light by default; dark via the theme switch (data-theme) or the OS setting.
+   Note: --muted keeps this site's older meaning (secondary TEXT colour = design.md's --muted-foreground);
+   design.md's muted BACKGROUND is --muted-bg (also --bg2 / --secondary). */
 :root{
-  --bg:#fbfaf7; --bg2:#f3f0e9; --card:#ffffff; --ink:#1c1e23; --ink2:#41464f; --muted:#6b7180;
-  --line:#e2ded4; --acc:#2a66d4; --acc-soft:rgba(42,102,212,.10);
-  --i:#1a9850; --j:#d43d3d; --k:#2a66d4; --v:#c98200; --w:#8e44c4; --s:#0f8a8a;
-  --grid:rgba(30,40,60,.09); --grid-axis:rgba(30,40,60,.5); --tgrid:rgba(42,102,212,.45);
-  --fill:rgba(201,130,0,.20); --fillneg:rgba(142,68,196,.22); --canvas:#ffffff; --halo:#ffffff;
-  --good:#1a9850; --bad:#c0392b; --warn:#b26b00;
-  --l1:#1a9850; --l2:#2a66d4; --l3:#b26b00; --l4:#c0392b;
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 18px rgba(0,0,0,.05);
+  --font-display:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Display",ui-sans-serif,system-ui,sans-serif;
+  --font-sans:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text",ui-sans-serif,system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+  --type-display-size:clamp(40px,28.11px + 3.048vw,72px);--type-h1-size:clamp(35px,28.69px + 1.619vw,52px);--type-h2-size:clamp(32px,29.03px + .762vw,40px);--type-h3-size:26px;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-14:56px;--space-16:64px;--space-22:88px;--space-36:144px;
+  --radius:16px;--radius-sm:10px;--radius-md:16px;--radius-lg:24px;--radius-xl:28px;--radius-full:9999px;
+  --duration-instant:120ms;--duration-fast:200ms;--duration-base:320ms;--duration-slow:600ms;
+  --ease-standard:cubic-bezier(.65,0,.35,1);--ease-out:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.55,0,.8,.4);
+  --container-max:1280px;--gutter:24px;--measure:60ch;
+  --background:#ffffff;--foreground:#1d1d1f;--card:#ffffff;--card-foreground:#1d1d1f;--muted-bg:#f5f5f7;--muted-foreground:#6e6e73;
+  --primary:#1d1d1f;--primary-foreground:#ffffff;--secondary:#f5f5f7;--secondary-foreground:#1d1d1f;--accent:#e8f1ff;--accent-foreground:#0b57d0;
+  --border:rgba(0,0,0,.08);--input:rgba(0,0,0,.14);--ring:#1e6ef4;--destructive:#e9152d;--success:#008932;--warning:#c55300;
+  --chart-1:#0088ff;--chart-2:#ff8d28;--chart-3:#00c3d0;--chart-4:#cb30e0;--chart-5:#34c759;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.04),0 0 0 1px rgba(0,0,0,.08);--shadow-md:0 2px 4px rgba(0,0,0,.03),0 12px 32px -8px rgba(0,0,0,.1);--shadow-lg:0 4px 8px rgba(0,0,0,.04),0 32px 64px -16px rgba(0,0,0,.2);
+  --accent-fill:#1e6ef4;--glass:rgba(255,255,255,.72);--glass-thick:rgba(255,255,255,.86);--glass-rim:rgba(255,255,255,.9);
+  /* the site's own names, mapped onto the system */
+  --bg:#ffffff;--bg2:#f5f5f7;--ink:#1d1d1f;--ink2:#424245;--muted:#6e6e73;--line:rgba(0,0,0,.08);--acc:#1e6ef4;--acc-soft:#e8f1ff;
+  --i:#008932;--j:#e9152d;--k:#0088ff;--v:#c55300;--w:#b326c9;--s:#008f99;
+  --grid:rgba(0,0,0,.07);--grid-axis:rgba(0,0,0,.42);--tgrid:rgba(30,110,244,.45);
+  --fill:rgba(255,141,40,.2);--fillneg:rgba(203,48,224,.18);--canvas:#ffffff;--halo:#ffffff;
+  --good:#008932;--bad:#e9152d;--warn:#c55300;--l1:#008932;--l2:#1e6ef4;--l3:#c55300;--l4:#e9152d;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 0 0 1px rgba(0,0,0,.08);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#111318; --bg2:#161920; --card:#1a1d25; --ink:#e9e7e2; --ink2:#c5c8d0; --muted:#949ba8;
-    --line:#2b303b; --acc:#7aa9ff; --acc-soft:rgba(122,169,255,.12);
-    --i:#4fd48e; --j:#ff6f6f; --k:#7aa9ff; --v:#ffc24f; --w:#cf93ff; --s:#45d0d0;
-    --grid:rgba(220,226,238,.08); --grid-axis:rgba(220,226,238,.5); --tgrid:rgba(122,169,255,.5);
-    --fill:rgba(255,194,79,.20); --fillneg:rgba(207,147,255,.24); --canvas:#0d0f14; --halo:#0d0f14;
-    --good:#4fd48e; --bad:#ff7b6b; --warn:#ffb347;
-    --l1:#4fd48e; --l2:#7aa9ff; --l3:#ffb347; --l4:#ff7b6b;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 18px rgba(0,0,0,.25);
+    --background:#000000;--foreground:#f5f5f7;--card:#1c1c1e;--card-foreground:#f5f5f7;--muted-bg:#121214;--muted-foreground:#a1a1a6;
+    --primary:#f5f5f7;--primary-foreground:#000000;--secondary:#2c2c2e;--secondary-foreground:#f5f5f7;--accent:#0a2a4f;--accent-foreground:#5cb8ff;
+    --border:rgba(255,255,255,.1);--input:rgba(255,255,255,.17);--ring:#5cb8ff;--destructive:#ff6165;--success:#4ad968;--warning:#ffa056;
+    --chart-1:#0091ff;--chart-2:#ff9230;--chart-3:#00d2e0;--chart-4:#db34f2;--chart-5:#30d158;
+    --shadow-sm:0 0 0 1px rgba(255,255,255,.1);--shadow-md:0 12px 32px -8px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);--shadow-lg:0 32px 64px -16px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.1);
+    --accent-fill:#0a64e6;--glass:rgba(40,40,44,.55);--glass-thick:rgba(30,30,33,.86);--glass-rim:rgba(255,255,255,.18);
+    --bg:#000000;--bg2:#121214;--ink:#f5f5f7;--ink2:#d1d1d6;--muted:#a1a1a6;--line:rgba(255,255,255,.1);--acc:#5cb8ff;--acc-soft:#0a2a4f;
+    --i:#4ad968;--j:#ff6165;--k:#0091ff;--v:#ffa056;--w:#db34f2;--s:#00d2e0;
+    --grid:rgba(255,255,255,.08);--grid-axis:rgba(255,255,255,.5);--tgrid:rgba(92,184,255,.5);
+    --fill:rgba(255,146,48,.22);--fillneg:rgba(219,52,242,.22);--canvas:#0b0b0c;--halo:#0b0b0c;
+    --good:#4ad968;--bad:#ff6165;--warn:#ffa056;--l1:#4ad968;--l2:#5cb8ff;--l3:#ffa056;--l4:#ff6165;
+    --shadow:0 0 0 1px rgba(255,255,255,.1);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#111318; --bg2:#161920; --card:#1a1d25; --ink:#e9e7e2; --ink2:#c5c8d0; --muted:#949ba8;
-  --line:#2b303b; --acc:#7aa9ff; --acc-soft:rgba(122,169,255,.12);
-  --i:#4fd48e; --j:#ff6f6f; --k:#7aa9ff; --v:#ffc24f; --w:#cf93ff; --s:#45d0d0;
-  --grid:rgba(220,226,238,.08); --grid-axis:rgba(220,226,238,.5); --tgrid:rgba(122,169,255,.5);
-  --fill:rgba(255,194,79,.20); --fillneg:rgba(207,147,255,.24); --canvas:#0d0f14; --halo:#0d0f14;
-  --good:#4fd48e; --bad:#ff7b6b; --warn:#ffb347;
-  --l1:#4fd48e; --l2:#7aa9ff; --l3:#ffb347; --l4:#ff7b6b;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 18px rgba(0,0,0,.25);
-  color-scheme:dark;
+    --background:#000000;--foreground:#f5f5f7;--card:#1c1c1e;--card-foreground:#f5f5f7;--muted-bg:#121214;--muted-foreground:#a1a1a6;
+    --primary:#f5f5f7;--primary-foreground:#000000;--secondary:#2c2c2e;--secondary-foreground:#f5f5f7;--accent:#0a2a4f;--accent-foreground:#5cb8ff;
+    --border:rgba(255,255,255,.1);--input:rgba(255,255,255,.17);--ring:#5cb8ff;--destructive:#ff6165;--success:#4ad968;--warning:#ffa056;
+    --chart-1:#0091ff;--chart-2:#ff9230;--chart-3:#00d2e0;--chart-4:#db34f2;--chart-5:#30d158;
+    --shadow-sm:0 0 0 1px rgba(255,255,255,.1);--shadow-md:0 12px 32px -8px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);--shadow-lg:0 32px 64px -16px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.1);
+    --accent-fill:#0a64e6;--glass:rgba(40,40,44,.55);--glass-thick:rgba(30,30,33,.86);--glass-rim:rgba(255,255,255,.18);
+    --bg:#000000;--bg2:#121214;--ink:#f5f5f7;--ink2:#d1d1d6;--muted:#a1a1a6;--line:rgba(255,255,255,.1);--acc:#5cb8ff;--acc-soft:#0a2a4f;
+    --i:#4ad968;--j:#ff6165;--k:#0091ff;--v:#ffa056;--w:#db34f2;--s:#00d2e0;
+    --grid:rgba(255,255,255,.08);--grid-axis:rgba(255,255,255,.5);--tgrid:rgba(92,184,255,.5);
+    --fill:rgba(255,146,48,.22);--fillneg:rgba(219,52,242,.22);--canvas:#0b0b0c;--halo:#0b0b0c;
+    --good:#4ad968;--bad:#ff6165;--warn:#ffa056;--l1:#4ad968;--l2:#5cb8ff;--l3:#ffa056;--l4:#ff6165;
+    --shadow:0 0 0 1px rgba(255,255,255,.1);
+    color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif;-webkit-text-size-adjust:100%}
-h1,h2,h3,h4,button,.ui,.topbar,.card,.pill,.tag,footer{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--acc)}
+body{margin:0;-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
-.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:8px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-size:14px}
-.brand{font-weight:800;font-size:15px;letter-spacing:-.01em;margin-right:auto}
-.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer}
-.iconbtn:hover{border-color:var(--acc)}
-#installBtn{border-color:var(--acc);color:var(--acc);font-weight:600}
-@media (max-width:520px){#installBtn .lbl{display:none}}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center}
+.brand{margin-right:auto;display:flex;align-items:center;gap:10px}
+.brand .logo{width:26px;height:26px;border-radius:8px;background:var(--primary);color:var(--primary-foreground);display:grid;place-items:center}
+.brand .logo svg{width:16px;height:16px}
+.navlinks{display:flex;gap:4px;margin-right:8px}
+.nav-link{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:var(--radius-full);color:var(--muted-foreground);font:500 14px var(--font-sans);text-decoration:none}
+.nav-link:hover{color:var(--foreground);background:var(--secondary);text-decoration:none}
+@media (max-width:640px){.navlinks{display:none}}
 @media (display-mode:standalone){#installBtn{display:none!important}}
-.wrap{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
-.hero{padding:56px 0 28px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:32px;align-items:center}
-@media (max-width:820px){.hero{grid-template-columns:1fr;padding-top:36px}.hero .art{display:none}}
-.kicker{font:700 13px ui-sans-serif,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--v)}
-h1{font-size:clamp(42px,7vw,72px);line-height:1;margin:14px 0 16px;letter-spacing:-.025em}
-h1 span{background:linear-gradient(90deg,var(--acc),var(--w));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede{font-size:19px;color:var(--ink2);margin:0 0 22px;max-width:620px}
-.cta{display:flex;flex-wrap:wrap;gap:10px}
-.btn{display:inline-block;font:600 15px ui-sans-serif,system-ui,sans-serif;padding:11px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
-.btn:hover{border-color:var(--acc)}
-.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
-:root[data-theme="dark"] .btn.primary{color:#0d0f14}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:#0d0f14}}
-.art svg{width:100%;height:auto;display:block}
-.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.pill{font:600 13px ui-sans-serif,system-ui,sans-serif;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink2)}
-h2{font-size:clamp(24px,3.4vw,30px);margin:40px 0 6px;letter-spacing:-.01em}
-.sub{color:var(--muted);margin:0 0 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;font-size:14.5px;color:var(--ink2);position:relative}
-.card h3{margin:0;font-size:19px;color:var(--ink);line-height:1.25}
-.card .num{font:800 12px ui-sans-serif,system-ui,sans-serif;color:var(--muted);letter-spacing:.08em}
+@media (max-width:520px){#installBtn .lbl{display:none}}
+.container{max-width:var(--container-max);margin:0 auto;padding:0 var(--gutter)}
+@media (max-width:560px){.container{padding:0 16px}}
+.section{padding:112px 0 0}
+@media (max-width:820px){.section{padding-top:72px}}
+.hero{padding:96px 0 0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:56px;align-items:center}
+@media (max-width:900px){.hero{grid-template-columns:1fr;padding-top:56px;gap:40px}.hero .art{max-width:380px}}
+.eyebrow{font:500 14px var(--font-sans);color:var(--muted-foreground);margin:0 0 20px}
+.display{font-family:var(--font-display);font-size:var(--type-display-size);line-height:1.04;font-weight:500;letter-spacing:-.035em;margin:0 0 24px}
+.display span,.h2 span{color:var(--muted-foreground)}
+.lede{font-size:19px;line-height:1.47;letter-spacing:-.012em;color:var(--muted-foreground);margin:0 0 32px;max-width:var(--measure)}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px;margin:56px 0 0;padding:28px 0 0;border-top:1px solid var(--border);max-width:620px}
+.stat b{display:block;font:500 32px/1.1 var(--font-display);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--muted-foreground)}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat b{font-size:28px}}
+.art{background:var(--muted-bg);border-radius:var(--radius-xl);padding:28px;aspect-ratio:1}
+.art svg{width:100%;height:100%;display:block}
+.h2{font-family:var(--font-display);font-size:var(--type-h2-size);line-height:1.1;font-weight:500;letter-spacing:-.025em;margin:0 0 40px;max-width:32ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--muted-bg);border-radius:var(--radius-lg);padding:32px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.47;color:var(--muted-foreground);position:relative}
+@media (max-width:560px){.card{padding:24px}}
+.card .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.card .num{font:500 14px var(--font-sans);color:var(--muted-foreground)}
+.card h3{margin:0;font:500 26px/1.2 var(--font-display);letter-spacing:-.018em;color:var(--foreground)}
 .card ul{margin:2px 0 0;padding-left:18px}
-.card li{margin:2px 0}
-.card.live{border:2px solid var(--acc)}
-.card.soon{opacity:.92}
-.tag{align-self:flex-start;font:700 11px ui-sans-serif,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:99px;border:1.5px solid currentColor}
-.tag.live{color:var(--good)}.tag.next{color:var(--v)}.tag.planned{color:var(--muted)}
-.bar{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
-.bar span{display:block;height:100%;width:0;background:var(--good)}
-.card .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px}
-.path{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:600 14px ui-sans-serif,system-ui,sans-serif}
-.path span{padding:7px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
-.path span.on{border-color:var(--good);color:var(--good)}
-.path i{font-style:normal;color:var(--muted)}
-.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
-.why div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15.5px;color:var(--ink2)}
-.why b{display:block;color:var(--ink);font:700 15.5px ui-sans-serif,system-ui,sans-serif;margin-bottom:4px}
-footer{color:var(--muted);font-size:13.5px;padding:34px 0 50px;border-top:1px solid var(--line);margin-top:46px}
-.installhelp{position:fixed;top:56px;right:12px;z-index:60;width:min(360px,calc(100vw - 24px));font:14.5px/1.5 ui-sans-serif,system-ui,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow)}
-.installhelp h4{margin:0 0 6px;font-size:16px}
-.installhelp p{margin:6px 0}
-.muted{color:var(--muted)}
+.card li{margin:4px 0}
+.card.soon h3{color:var(--muted-foreground)}
+.badge.live{color:var(--success)}.badge.planned{color:var(--muted-foreground)}
+.prog{margin-top:10px;font-size:13px;font-weight:500}
+.bar{height:4px;border-radius:var(--radius-full);background:color-mix(in srgb,var(--foreground) 8%,transparent);overflow:hidden;margin-top:8px}
+.bar span{display:block;height:100%;width:0;background:var(--foreground);border-radius:var(--radius-full);transition:width var(--duration-slow) var(--ease-out)}
+.card .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:20px;font-size:13px}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.path span{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:var(--radius-full);box-shadow:inset 0 0 0 1px var(--input);font:500 14px var(--font-sans);color:var(--muted-foreground)}
+.path span.on{color:var(--foreground);background:var(--card);box-shadow:var(--shadow-sm)}
+.path i{display:inline-flex;color:var(--muted-foreground)}
+.path i svg{width:16px;height:16px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.why div{background:var(--muted-bg);border-radius:var(--radius-lg);padding:32px;font-size:15px;line-height:1.47;color:var(--muted-foreground)}
+.why svg{width:28px;height:28px;color:var(--foreground);margin-bottom:24px;display:block}
+.why b{display:block;color:var(--foreground);font:500 19px var(--font-sans);letter-spacing:-.015em;margin-bottom:6px}
+footer{color:var(--muted-foreground);font-size:14px;line-height:1.5;padding:40px 0 64px;border-top:1px solid var(--border);margin-top:112px}
+.installhelp{position:fixed;z-index:60;width:min(360px,calc(100vw - 32px))}
+.installhelp p{margin:8px 0}
+#gmPlayer{margin:0}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity var(--duration-slow) var(--ease-out),transform var(--duration-slow) var(--ease-out);transition-delay:calc(var(--reveal-index,0) * 80ms)}
+.reveal.is-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
 </style>
+<link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/ds/ds.css">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Math for ML</div>
-  <button class="iconbtn" id="installBtn" hidden aria-label="Install this app">⬇<span class="lbl"> Install app</span></button>
-  <button class="iconbtn" id="themeBtn" aria-label="Change theme">◐ Auto</button>
+  <div class="brand"><span class="logo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75 2.25 12l4.179 2.25m0-4.5 5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0 4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0-5.571 3-5.571-3"/></svg></span>Math for ML</div>
+  <nav class="navlinks" aria-label="Site"><a class="nav-link" href="#modules">Modules</a><a class="nav-link" href="#path">Path</a><a class="nav-link" href="profile/">Profile</a></nav>
+  <button class="iconbtn" id="installBtn" hidden aria-label="Install this app"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg><span class="lbl">Install app</span></button>
+  <button class="iconbtn" id="themeBtn" aria-label="Change theme">Auto</button>
 </header>
 <div id="installHelp" class="installhelp" hidden role="dialog" aria-label="How to install">
   <h4>Install this app</h4>
@@ -146,18 +180,18 @@ footer{color:var(--muted);font-size:13.5px;padding:34px 0 50px;border-top:1px so
   <p class="muted">Once installed it opens in its own window and works offline.</p>
   <button type="button" class="btn primary">Got it</button>
 </div>
-<main class="wrap">
+<main class="container">
   <section class="hero">
     <div>
-      <div class="kicker">Free · interactive · works offline</div>
-      <h1>Math for <span>ML</span></h1>
-      <p class="lede">The math behind machine learning and deep learning, made visual. Drag the figures until the ideas click, answer questions that show you the working, run real Python right in your browser, and prove it on full-length tests.</p>
+      <p class="eyebrow">Free, interactive, works offline</p>
+      <h1 class="display">Math for ML. <span>The math behind machine learning, made visual.</span></h1>
+      <p class="lede">Drag the figures until the ideas click, answer questions that show you the working, run real Python right in your browser, and prove it on full-length tests.</p>
       <div class="cta">
-        <a class="btn primary" href="linear-algebra/" id="mainCta">Start with Linear Algebra</a>
+        <a class="btn blue" href="linear-algebra/" id="mainCta">Start with Linear Algebra</a>
         <a class="btn" href="#modules">See all modules</a>
       </div>
       <div class="stats">
-        <span class="pill">6 modules live</span><span class="pill">76 chapters</span><span class="pill">89 interactive figures</span><span class="pill">1,114 quiz questions</span><span class="pill">149 Python problems</span><span class="pill">25 full-length tests</span>
+        <div class="stat"><b>6</b><span>modules live</span></div><div class="stat"><b>76</b><span>chapters</span></div><div class="stat"><b>89</b><span>interactive figures</span></div><div class="stat"><b>1,114</b><span>quiz questions</span></div><div class="stat"><b>149</b><span>Python problems</span></div><div class="stat"><b>25</b><span>full-length tests</span></div>
       </div>
     </div>
     <div class="art" aria-hidden="true">
@@ -167,87 +201,79 @@ footer{color:var(--muted);font-size:13.5px;padding:34px 0 50px;border-top:1px so
           <marker id="hj" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--j)"/></marker>
           <clipPath id="c"><circle r="4.8"/></clipPath>
         </defs>
-        <circle r="4.8" fill="var(--card)" stroke="var(--line)" stroke-width=".04"/>
+        <circle r="4.8" fill="var(--card)"/>
         <g clip-path="url(#c)" transform="scale(1,-1)">
-          <g id="heroGrid" stroke="var(--tgrid)" stroke-width=".035"></g>
-          <polygon points="0,0 1.5,0.5 1,1.5 -0.5,1" fill="var(--fill)" stroke="var(--v)" stroke-width=".06"/>
-          <line x1="0" y1="0" x2="1.5" y2="0.5" stroke="var(--i)" stroke-width=".12" marker-end="url(#hi)"/>
-          <line x1="0" y1="0" x2="-0.5" y2="1" stroke="var(--j)" stroke-width=".12" marker-end="url(#hj)"/>
+          <g id="heroGrid" stroke="var(--tgrid)" stroke-width=".03"></g>
+          <polygon points="0,0 1.5,0.5 1,1.5 -0.5,1" fill="var(--fill)" stroke="var(--v)" stroke-width=".05"/>
+          <line x1="0" y1="0" x2="1.5" y2="0.5" stroke="var(--i)" stroke-width=".1" marker-end="url(#hi)"/>
+          <line x1="0" y1="0" x2="-0.5" y2="1" stroke="var(--j)" stroke-width=".1" marker-end="url(#hj)"/>
         </g>
       </svg>
     </div>
   </section>
 
-  <section id="gmPlayer" hidden aria-label="Your level and daily quests"></section>
+  <section id="gmPlayer" class="section" hidden aria-label="Your level and daily quests"></section>
 
-  <section id="modules">
-    <h2>Modules</h2>
-    <p class="sub">Each module is self-contained: chapters with interactive figures, worked examples, quizzes, Python problems graded in your browser, and full-length tests.</p>
+  <section id="modules" class="section">
+    <h2 class="h2">Modules. <span>Each one self-contained, with figures, quizzes, Python and full-length tests.</span></h2>
     <div class="grid">
-      <div class="card live" data-ns="la-" data-total="16">
-        <span class="tag live">Available now</span>
-        <div class="num">MODULE 1</div>
+      <div class="card live reveal" data-ns="la-" data-total="16">
+        <div class="top"><span class="num">Module 1</span><span class="badge live">Available</span></div>
         <h3>Linear Algebra</h3>
         <div>All 16 chapters of 3Blue1Brown's <em>Essence of Linear Algebra</em>: vectors, matrices as transformations, determinants, inverses, dot and cross products, change of basis, eigenvectors, and abstract vector spaces, each linked to where it shows up in ML.</div>
-        <div class="ui" style="font-size:13px"><span class="ptxt">0 / 16 chapters done</span><div class="bar"><span></span></div></div>
-        <div class="foot"><a class="btn primary open" href="linear-algebra/">Open</a><span class="muted ui" style="font-size:13px">16 chapters · 10 tests</span></div>
+        <div class="prog"><span class="ptxt">0 of 16 chapters done</span><div class="bar"><span></span></div></div>
+        <div class="foot"><a class="btn primary sm open" href="linear-algebra/">Open</a><span>16 chapters · 10 tests</span></div>
       </div>
-      <div class="card live" data-ns="calculus-" data-total="12">
-        <span class="tag live">Available now</span>
-        <div class="num">MODULE 2</div>
+      <div class="card live reveal" data-ns="calculus-" data-total="12">
+        <div class="top"><span class="num">Module 2</span><span class="badge live">Available</span></div>
         <h3>Calculus &amp; Backpropagation</h3>
         <div>Derivatives, gradients, Jacobians and Hessians, built up visually until you can write backpropagation yourself.</div>
-        <div class="ui" style="font-size:13px"><span class="ptxt">0 / 12 chapters done</span><div class="bar"><span></span></div></div>
-        <div class="foot"><a class="btn primary open" href="calculus/">Open</a><span class="muted ui" style="font-size:13px">12 chapters · 3 tests</span></div>
+        <div class="prog"><span class="ptxt">0 of 12 chapters done</span><div class="bar"><span></span></div></div>
+        <div class="foot"><a class="btn primary sm open" href="calculus/">Open</a><span>12 chapters · 3 tests</span></div>
       </div>
-      <div class="card live" data-ns="probability-" data-total="12">
-        <span class="tag live">Available now</span>
-        <div class="num">MODULE 3</div>
+      <div class="card live reveal" data-ns="probability-" data-total="12">
+        <div class="top"><span class="num">Module 3</span><span class="badge live">Available</span></div>
         <h3>Probability, Statistics &amp; Information Theory</h3>
         <div>Probability, Bayes, Gaussians, maximum likelihood, entropy and KL divergence: the math that explains why ML losses look the way they do.</div>
-        <div class="ui" style="font-size:13px"><span class="ptxt">0 / 12 chapters done</span><div class="bar"><span></span></div></div>
-        <div class="foot"><a class="btn primary open" href="probability/">Open</a><span class="muted ui" style="font-size:13px">12 chapters · 3 tests</span></div>
+        <div class="prog"><span class="ptxt">0 of 12 chapters done</span><div class="bar"><span></span></div></div>
+        <div class="foot"><a class="btn primary sm open" href="probability/">Open</a><span>12 chapters · 3 tests</span></div>
       </div>
-      <div class="card live" data-ns="optimization-" data-total="12">
-        <span class="tag live">Available now</span>
-        <div class="num">MODULE 4</div>
+      <div class="card live reveal" data-ns="optimization-" data-total="12">
+        <div class="top"><span class="num">Module 4</span><span class="badge live">Available</span></div>
         <h3>Optimization</h3>
         <div>How models actually learn: loss landscapes, gradient descent, momentum, Adam, convexity, regularization, constraints and Newton&#x27;s method, with figures you can drag.</div>
-        <div class="ui" style="font-size:13px"><span class="ptxt">0 / 12 chapters done</span><div class="bar"><span></span></div></div>
-        <div class="foot"><a class="btn primary open" href="optimization/">Open</a><span class="muted ui" style="font-size:13px">12 chapters · 3 tests</span></div>
+        <div class="prog"><span class="ptxt">0 of 12 chapters done</span><div class="bar"><span></span></div></div>
+        <div class="foot"><a class="btn primary sm open" href="optimization/">Open</a><span>12 chapters · 3 tests</span></div>
       </div>
-      <div class="card live" data-ns="linear-algebra-2-" data-total="12">
-        <span class="tag live">Available now</span>
-        <div class="num">MODULE 5</div>
+      <div class="card live reveal" data-ns="linear-algebra-2-" data-total="12">
+        <div class="top"><span class="num">Module 5</span><span class="badge live">Available</span></div>
         <h3>Linear Algebra II</h3>
         <div>Orthogonality, projections, least squares, the spectral theorem, the SVD, PCA, conditioning and tensor shapes: the linear algebra that machine learning actually runs on.</div>
-        <div class="ui" style="font-size:13px"><span class="ptxt">0 / 12 chapters done</span><div class="bar"><span></span></div></div>
-        <div class="foot"><a class="btn primary open" href="linear-algebra-2/">Open</a><span class="muted ui" style="font-size:13px">12 chapters · 3 tests</span></div>
+        <div class="prog"><span class="ptxt">0 of 12 chapters done</span><div class="bar"><span></span></div></div>
+        <div class="foot"><a class="btn primary sm open" href="linear-algebra-2/">Open</a><span>12 chapters · 3 tests</span></div>
       </div>
-      <div class="card live" data-ns="deep-learning-" data-total="12">
-        <span class="tag live">Available now</span>
-        <div class="num">MODULE 6</div>
+      <div class="card live reveal" data-ns="deep-learning-" data-total="12">
+        <div class="top"><span class="num">Module 6</span><span class="badge live">Available</span></div>
         <h3>Deep Learning &amp; Transformer Math</h3>
         <div>The math inside neural networks and transformers: layers, activations, softmax, backprop, initialization, normalization, residuals, convolution, embeddings, attention and RoPE, with figures you can drag and Python you can run.</div>
-        <div class="ui" style="font-size:13px"><span class="ptxt">0 / 12 chapters done</span><div class="bar"><span></span></div></div>
-        <div class="foot"><a class="btn primary open" href="deep-learning/">Open</a><span class="muted ui" style="font-size:13px">12 chapters · 3 tests</span></div>
+        <div class="prog"><span class="ptxt">0 of 12 chapters done</span><div class="bar"><span></span></div></div>
+        <div class="foot"><a class="btn primary sm open" href="deep-learning/">Open</a><span>12 chapters · 3 tests</span></div>
       </div>
     </div>
   </section>
 
-  <section>
-    <h2>Suggested path</h2>
-    <p class="sub">Each module builds on the ones before it. Transformers come last because they use everything.</p>
-    <div class="path"><span class="on">Linear Algebra</span><i>→</i><span class="on">Calculus &amp; Backpropagation</span><i>→</i><span class="on">Probability, Statistics &amp; Information Theory</span><i>→</i><span class="on">Optimization</span><i>→</i><span class="on">Linear Algebra II</span><i>→</i><span class="on">Deep Learning &amp; Transformer Math</span></div>
+  <section id="path" class="section">
+    <h2 class="h2">Suggested path. <span>Each module builds on the ones before it, so transformers come last.</span></h2>
+    <div class="path"><span class="on">Linear Algebra</span><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></i><span class="on">Calculus &amp; Backpropagation</span><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></i><span class="on">Probability, Statistics &amp; Information Theory</span><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></i><span class="on">Optimization</span><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></i><span class="on">Linear Algebra II</span><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></i><span class="on">Deep Learning &amp; Transformer Math</span></div>
   </section>
 
-  <section>
-    <h2>How it works</h2>
+  <section class="section">
+    <h2 class="h2">How it works. <span>Four steps for every idea.</span></h2>
     <div class="why">
-      <div><b>See it</b>Every idea has a figure you can drag, on desktop or phone.</div>
-      <div><b>Check it</b>Single-answer quizzes with full worked solutions, from warm-ups to challenges.</div>
-      <div><b>Code it</b>Real Python runs in your browser and is graded by test cases, many problems ML-flavoured.</div>
-      <div><b>Prove it</b>Full-length tests mixing single- and multi-concept questions with coding.</div>
+      <div class="reveal"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75 2.25 12l4.179 2.25m0-4.5 5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0 4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0-5.571 3-5.571-3"/></svg><b>See it</b>Every idea has a figure you can drag, on desktop or phone.</div>
+      <div class="reveal" style="--reveal-index:1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z"/></svg><b>Check it</b>Single-answer quizzes with full worked solutions, from warm-ups to challenges.</div>
+      <div class="reveal" style="--reveal-index:2"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"/></svg><b>Code it</b>Real Python runs in your browser and is graded by test cases, many problems ML-flavoured.</div>
+      <div class="reveal" style="--reveal-index:3"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5"/></svg><b>Prove it</b>Full-length tests mixing single- and multi-concept questions with coding.</div>
     </div>
   </section>
 
@@ -263,21 +289,28 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const root=document.documentElement;
 /* theme: shares its setting with the modules */
 const themeBtn=$('#themeBtn');let mode=store.get('la-theme')||'auto';
-function applyTheme(){if(mode==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',mode);themeBtn.textContent={auto:'◐ Auto',light:'☀ Light',dark:'☾ Dark'}[mode];}
+function applyTheme(){if(mode==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',mode);themeBtn.textContent={auto:'Auto',light:'Light',dark:'Dark'}[mode];}
 themeBtn.addEventListener('click',()=>{mode={auto:'light',light:'dark',dark:'auto'}[mode]||'auto';store.set('la-theme',mode);applyTheme();});
 applyTheme();
 /* progress per module (each module saves its own in this browser) */
 let firstOpen=null;
 document.querySelectorAll('.card[data-ns]').forEach(card=>{const total=+card.dataset.total;let done=[];try{done=JSON.parse(store.get(card.dataset.ns+'done')||'[]')||[];}catch(e){done=[];}
   const n=done.filter(x=>/^ch\d+$/.test(x)&&+x.slice(2)<=total).length;
-  card.querySelector('.ptxt').textContent=n+' / '+total+' chapters done';card.querySelector('.bar span').style.width=(100*n/total)+'%';
+  card.querySelector('.ptxt').textContent=n+' of '+total+' chapters done';card.querySelector('.bar span').style.width=(100*n/total)+'%';
   const open=card.querySelector('.open');if(n>0){open.textContent=n===total?'Review':'Continue';if(!firstOpen&&n<total)firstOpen=card;}});
 if(firstOpen){const cta=$('#mainCta');cta.href=firstOpen.querySelector('.open').getAttribute('href');cta.textContent='Continue '+firstOpen.querySelector('h3').textContent;}
 /* hero grid: the plane after the matrix [[1.5,-0.5],[0.5,1]] */
 const g=$('#heroGrid'),NS='http://www.w3.org/2000/svg',M=(x,y)=>[1.5*x-0.5*y,0.5*x+y];
 for(let k=-8;k<=8;k++){[[[k,-9],[k,9]],[[-9,k],[9,k]]].forEach(([a,b])=>{const A=M(...a),B=M(...b),l=document.createElementNS(NS,'line');
   l.setAttribute('x1',A[0]);l.setAttribute('y1',A[1]);l.setAttribute('x2',B[0]);l.setAttribute('y2',B[1]);g.appendChild(l);});}
+/* reveal on scroll (design.md motion: 28px, 80ms stagger) */
+const rv=document.querySelectorAll('.reveal');
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target);}}),{rootMargin:'0px 0px -8% 0px'});rv.forEach(x=>io.observe(x));}
+else rv.forEach(x=>x.classList.add('is-in'));
 /* ============================== PWA: install + offline ============================== */
+(function(){const tb=document.getElementById('themeBtn');if(!tb||!window.MutationObserver)return;const IC={"Auto": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.35\" aria-hidden=\"true\" focusable=\"false\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25\"/></svg>", "Light": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.35\" aria-hidden=\"true\" focusable=\"false\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z\"/></svg>", "Dark": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.35\" aria-hidden=\"true\" focusable=\"false\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z\"/></svg>"};
+  const fix=()=>{const m=/(Auto|Light|Dark)\s*$/.exec(tb.textContent.trim());if(!m||tb.querySelector('svg'))return;tb.innerHTML=IC[m[1]]+'<span class="lbl">'+m[1]+'</span>';};
+  fix();new MutationObserver(fix).observe(tb,{childList:true,characterData:true,subtree:true});})();
 (function(){
   const btn=$('#installBtn'),help=$('#installHelp');if(!btn||!help)return;let deferred=null;
   const web=/^https?:$/.test(location.protocol);

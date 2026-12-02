@@ -6,6 +6,8 @@ FILES = {'p1_head.html': 'head.html', 'p2_featured.html': 'featured.html', 'p3_c
 def rd(f):
     if f == 'runner.py': return open(os.path.join(ROOT, 'tools', 'runner.py')).read()
     return open(LA + FILES.get(f, f)).read()
+def rd_shared(f):
+    return open(os.path.join(ROOT, 'src', 'shared', f), encoding='utf-8').read()
 m = runpy.run_path(LA + 'mcq.py'); Q, ML = m['Q'], m['ML']
 # extra stem rewrites
 Q['ch14'][2] = ('Why does the 90° rotation <m>0 −1; 1 0</m> have no real eigenvalues?', Q['ch14'][2][1])
@@ -92,15 +94,15 @@ TITLE = 'Linear Algebra, Visually: an interactive guide to Essence of Linear Alg
 DESC = ("All 16 chapters of 3Blue1Brown's Essence of Linear Algebra, with draggable figures, 370 quiz questions, "
         "53 Python problems graded in your browser, ML and deep-learning links, and 10 full-length tests. Free, one HTML file.")
 ALT = ('Banner: "Linear Algebra, Visually". A transformed grid with the basis vectors i-hat and j-hat spanning a shaded parallelogram '
-       'whose area is the determinant, next to a Python attention function and the feature list.')
-FAV = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#111827"/>'
-       '<path d="M14 50 L44 40 L34 14 L4 24 Z" fill="#ffc24f" fill-opacity=".35" stroke="#ffc24f" stroke-width="2.5" transform="translate(8 0)"/>'
-       '<path d="M22 50 L50 40" stroke="#4fd48e" stroke-width="6" stroke-linecap="round"/><path d="M22 50 L12 24" stroke="#ff6f6f" stroke-width="6" stroke-linecap="round"/></svg>')
+       'whose area is the determinant, the determinant and eigenvector formulas, and the feature list.')
+FAV = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1d1d1f"/>'
+       '<path d="M14 50 L44 40 L34 14 L4 24 Z" fill="#ff9230" fill-opacity=".3" stroke="#ff9230" stroke-width="2.5" transform="translate(8 0)"/>'
+       '<path d="M22 50 L50 40" stroke="#4ad968" stroke-width="6" stroke-linecap="round"/><path d="M22 50 L12 24" stroke="#ff6165" stroke-width="6" stroke-linecap="round"/></svg>')
 esc_attr = lambda s: s.replace('&', '&amp;').replace('"', '&quot;')
 META_TMPL = '''<meta name="description" content="%(d)s">
 <link rel="canonical" href="%(pu)s">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%(fav)s">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="%(sn)s">
@@ -126,6 +128,17 @@ old_desc = p1[p1.index('<meta name="description"'):]
 old_desc = old_desc[:old_desc.index('>') + 1]
 p1 = one(p1, old_desc, META)
 
+# ---------- design system (design.md): shared stylesheet with Heroicons, icon buttons ----------
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import icons
+os.makedirs(os.path.join(ROOT, 'assets', 'ds'), exist_ok=True)
+open(os.path.join(ROOT, 'assets', 'ds', 'ds.css'), 'w', encoding='utf-8').write(icons.fill_css(rd_shared('ds.css')))
+def with_icons(s):
+    import re as _re
+    return _re.sub(r'__IC_([a-z0-9-]+)__', lambda m: icons.svg(m.group(1)), s)
+DS_HEAD = '<link rel="preload" href="{p}assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="stylesheet" href="{p}assets/ds/ds.css">\n'
+p1 = one(p1, '</style>\n</head>', '</style>\n' + DS_HEAD.format(p='../') + '</head>')
+
 # ---------- location inside the Math for ML site (around the frozen content) ----------
 p1 = one(p1, '<title>Linear Algebra, Visually</title>', '<title>Linear Algebra, Visually · Math for ML</title>')
 p1 = one(p1, '<div class="brand">Linear Algebra, Visually</div>', '<div class="brand"><a href="../" class="homelink" title="All modules">Math for ML</a> <span class="crumb">/ Linear Algebra</span></div>')
@@ -141,7 +154,7 @@ p1 = one(p1, '<meta name="twitter:image:alt"', '''<link rel="manifest" href="../
 <meta name="apple-mobile-web-app-title" content="Math for ML">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="twitter:image:alt"''')
-p1 = one(p1, '<button class="iconbtn" id="themeBtn"', '''<button class="iconbtn" id="installBtn" hidden aria-label="Install this app">⬇<span class="lbl"> Install app</span></button>
+p1 = one(p1, '<button class="iconbtn" id="themeBtn"', '''<button class="iconbtn" id="installBtn" hidden aria-label="Install this app">__IC_arrow-down-tray__<span class="lbl">Install app</span></button>
   <button class="iconbtn" id="themeBtn"''')
 p1 = one(p1, '<div class="scrim" id="scrim"></div>', '''<div class="scrim" id="scrim"></div>
 <div id="installHelp" class="installhelp box" hidden role="dialog" aria-label="How to install">
@@ -246,6 +259,9 @@ code_js = rd('js_code.js').replace('__PROBLEMS__', json.dumps([{k: p[k] for k in
 p9 = rd('p9_figs3.js')
 tests_js = rd('js_tests.js').replace('__TESTS__', json.dumps(TESTS, ensure_ascii=False).replace('</', '<\\/'))
 PWA_JS = r'''/* ============================== PWA: install + offline ============================== */
+(function(){const tb=document.getElementById('themeBtn');if(!tb||!window.MutationObserver)return;const IC=__THEME_ICONS__;
+  const fix=()=>{const m=/(Auto|Light|Dark)\s*$/.exec(tb.textContent.trim());if(!m||tb.querySelector('svg'))return;tb.innerHTML=IC[m[1]]+'<span class="lbl">'+m[1]+'</span>';};
+  fix();new MutationObserver(fix).observe(tb,{childList:true,characterData:true,subtree:true});})();
 (function(){
   const btn=$('#installBtn'),help=$('#installHelp');if(!btn||!help)return;let deferred=null;
   const web=/^https?:$/.test(location.protocol);
@@ -262,6 +278,8 @@ PWA_JS = r'''/* ============================== PWA: install + offline ==========
   document.addEventListener('keydown',e=>{if(e.key==='Escape')help.hidden=true;});
 })();
 '''
+PWA_JS = PWA_JS.replace('__THEME_ICONS__', json.dumps({'Auto': icons.svg('computer-desktop'), 'Light': icons.svg('sun'), 'Dark': icons.svg('moon')}))
+p1 = with_icons(p1)
 p9 = one(p9, '/* ============================== TOC + progress', code_js + '\n' + tests_js + '\n' + PWA_JS.replace('__SW_PATH__', '../sw.js') + '\n/* ============================== TOC + progress')
 p9 = one(p9, "$$('input[data-done]').forEach(c=>{c.checked=done.includes(c.dataset.done);});}", "$$('input[data-done]').forEach(c=>{c.checked=done.includes(c.dataset.done);});updateScores();}")
 
@@ -290,7 +308,7 @@ HOME_META = share_meta(SITE, SITE + 'og-math-for-ml.jpg', HOME_TITLE, HOME_DESC,
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import build_modules
 _figs3 = rd('figures-3.js')
-MOD_CTX = dict(ROOT=ROOT, SITE=SITE, share_meta=share_meta, ENGINE=p6, CODE_TMPL=rd('code.js'), RUNNER=rd('runner.py'), PWA=PWA_JS,
+MOD_CTX = dict(DS_HEAD=DS_HEAD, ROOT=ROOT, SITE=SITE, share_meta=share_meta, ENGINE=p6, CODE_TMPL=rd('code.js'), RUNNER=rd('runner.py'), PWA=PWA_JS,
                CSS=p1[p1.index('<style>') + len('<style>'):p1.index('</style>')],
                BODY_TOP=p1[p1.index('<body>'):p1.index('<main id="main"><div class="wrap">') + len('<main id="main"><div class="wrap">')],
                TOC_TAIL=_figs3[_figs3.index('/* ============================== init figures'):].replace(
@@ -301,6 +319,6 @@ MODULES = [] if (SKIP_MODULES and not MODULE_ONLY) else build_modules.build_all(
 if not MODULE_ONLY and not POS:
     import build_home
     PROFILE_META = share_meta(SITE + 'profile/', SITE + 'og-math-for-ml.jpg', 'Your profile · Math for ML', 'Your level, XP, streak, quests and achievements in Math for ML, stored in a local SQLite database on your device.', HOME_ALT)
-    build_home.build_site(dict(ROOT=ROOT, HOME_META=HOME_META, PROFILE_META=PROFILE_META, TOKENS=TOKENS, PWA=PWA_JS),
+    build_home.build_site(dict(ROOT=ROOT, HOME_META=HOME_META, PROFILE_META=PROFILE_META, TOKENS=TOKENS, PWA=PWA_JS, DS_HEAD=DS_HEAD, with_icons=with_icons),
                           [] if SKIP_MODULES else build_modules.list_modules(ROOT))
 

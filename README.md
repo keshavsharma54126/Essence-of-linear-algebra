@@ -14,6 +14,10 @@ Every page loads `assets/game/game.js` (source: `src/game/`). It turns learning 
 
 All of it is stored **locally** in a real SQLite database: the official SQLite WebAssembly build (`assets/sqlite/`, version 3.54.1) running in a worker (`assets/game/db-worker.js`). The data lives in the browser's private file system (OPFS) via SQLite's "SAH pool", which needs no special server headers, and a Web Lock lets several tabs share it. If OPFS isn't available, it falls back to in-memory SQLite saved to IndexedDB. Nothing is uploaded. From the profile you can download the database as a `.sqlite3` file, import it on another device, reset it, or run read-only SQL against it. The game never edits lesson content: it watches what each module already saves, and on first run it imports that existing progress.
 
+## Design system
+
+The look follows `design.md` ("Minimalistic": Inter and JetBrains Mono, monochrome chrome with one blue accent, glass only on the navigation bar and controls, Heroicons instead of emoji). The colour tokens live at the top of `src/linear-algebra/head.html` and are shared by every page; light and dark switch with the theme button (`data-theme`) or the OS setting. The shared component layer is `src/shared/ds.css`, built into `assets/ds/ds.css` and loaded last on every page. Fonts are vendored in `assets/fonts/` so the app works offline, and the Heroicons outline set (MIT) used by the build is in `src/shared/icons/` (`tools/icons.py`). The share banners and app icons come from `design/*.html`; re-render them with `sh tools/render_banners.sh`.
+
 ## Working on it
 
 ```sh

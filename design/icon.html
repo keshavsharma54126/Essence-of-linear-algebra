@@ -8,10 +8,10 @@ svg{display:block}
 <body>
 <svg id="s" width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16203a"/><stop offset="1" stop-color="#0b0e15"/></linearGradient>
-    <radialGradient id="glow" cx=".7" cy=".25" r=".7"><stop offset="0" stop-color="rgba(122,169,255,.35)"/><stop offset="1" stop-color="rgba(122,169,255,0)"/></radialGradient>
-    <marker id="hi" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4fd48e"/></marker>
-    <marker id="hj" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6f6f"/></marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d1d1f"/><stop offset="1" stop-color="#1d1d1f"/></linearGradient>
+    <radialGradient id="glow" cx=".7" cy=".25" r=".7"><stop offset="0" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>
+    <marker id="hi" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4ad968"/></marker>
+    <marker id="hj" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6165"/></marker>
     <clipPath id="clipR"><rect width="512" height="512" rx="112"/></clipPath>
   </defs>
   <g id="frame">
@@ -21,12 +21,12 @@ svg{display:block}
   <!-- artwork: grid under M=[[1.5,-0.5],[0.5,1]], parallelogram, i-hat and j-hat -->
   <g id="art" transform="translate(256 256)">
     <g transform="scale(1 -1)">
-      <g id="tg" stroke="rgba(122,169,255,.40)" stroke-width="3" fill="none"></g>
+      <g id="tg" stroke="rgba(92,184,255,.38)" stroke-width="3" fill="none"></g>
       <g transform="translate(-75 -112.5) scale(150)">
-        <polygon points="0,0 1.5,0.5 1,1.5 -0.5,1" fill="rgba(255,194,79,.42)" stroke="#ffc24f" stroke-width=".06" stroke-linejoin="round"/>
-        <line x1="0" y1="0" x2="1.38" y2="0.46" stroke="#4fd48e" stroke-width=".17" stroke-linecap="round" marker-end="url(#hi)"/>
-        <line x1="0" y1="0" x2="-0.44" y2="0.88" stroke="#ff6f6f" stroke-width=".17" stroke-linecap="round" marker-end="url(#hj)"/>
-        <circle cx="0" cy="0" r=".1" fill="#eef0f5"/>
+        <polygon points="0,0 1.5,0.5 1,1.5 -0.5,1" fill="rgba(255,146,48,.32)" stroke="#ff9230" stroke-width=".06" stroke-linejoin="round"/>
+        <line x1="0" y1="0" x2="1.38" y2="0.46" stroke="#4ad968" stroke-width=".17" stroke-linecap="round" marker-end="url(#hi)"/>
+        <line x1="0" y1="0" x2="-0.44" y2="0.88" stroke="#ff6165" stroke-width=".17" stroke-linecap="round" marker-end="url(#hj)"/>
+        <circle cx="0" cy="0" r=".1" fill="#f5f5f7"/>
       </g>
     </g>
   </g>

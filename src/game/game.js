@@ -9,6 +9,8 @@ if (window.MathForMLGame) return;
 const ME = document.currentScript;
 const ROOT = new URL('../../', ME && ME.src ? ME.src : location.href);
 const MODULES = __MODULES__;
+const ICONS = __ICONS__;   // Heroicons v2 outline paths (MIT), filled in by tools/build_home.py
+const ic = (n, cls) => '<svg class="' + (cls || 'ic') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false">' + (ICONS[n] || ICONS.star) + '</svg>';
 const BY_NS = {}; MODULES.forEach(m => { BY_NS[m.ns] = m; });
 const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -41,28 +43,28 @@ function questsFor(day) {               // 3 quests per day, the same for everyo
   return [answer, a, b];
 }
 const ACH = [
-  { id: 'first_correct', icon: '🎯', title: 'First blood', desc: 'Answer your first question correctly', xp: 20, test: s => s.correct >= 1 },
-  { id: 'correct50', icon: '📗', title: 'Getting serious', desc: 'Answer 50 questions correctly', xp: 50, test: s => s.correct >= 50 },
-  { id: 'correct250', icon: '📚', title: 'Question crusher', desc: 'Answer 250 questions correctly', xp: 150, test: s => s.correct >= 250 },
-  { id: 'correct1000', icon: '🧠', title: 'Big brain', desc: 'Answer 1,000 questions correctly', xp: 400, test: s => s.correct >= 1000 },
-  { id: 'combo5', icon: '⚡', title: 'On a roll', desc: 'Reach a 5× combo', xp: 30, test: s => s.bestCombo >= 5 },
-  { id: 'combo10', icon: '🌩️', title: 'Unstoppable', desc: 'Reach a 10× combo', xp: 75, test: s => s.bestCombo >= 10 },
-  { id: 'streak3', icon: '🔥', title: 'Warming up', desc: 'Learn 3 days in a row', xp: 40, test: s => s.streak >= 3 },
-  { id: 'streak7', icon: '📅', title: 'A week of math', desc: 'Learn 7 days in a row', xp: 100, test: s => s.streak >= 7 },
-  { id: 'streak30', icon: '🏔️', title: 'Habit formed', desc: 'Learn 30 days in a row', xp: 400, test: s => s.streak >= 30 },
-  { id: 'chapter1', icon: '📖', title: 'Chapter one', desc: 'Finish your first chapter', xp: 25, test: s => s.chapters >= 1 },
-  { id: 'chapter10', icon: '🗂️', title: 'Ten down', desc: 'Finish 10 chapters', xp: 100, test: s => s.chapters >= 10 },
-  { id: 'chapter40', icon: '🏛️', title: 'Half the library', desc: 'Finish 40 chapters', xp: 300, test: s => s.chapters >= 40 },
-  { id: 'polymath', icon: '🧭', title: 'Polymath', desc: 'Finish a chapter in every module', xp: 150, test: s => MODULES.every(m => (s.byModule[m.slug] || 0) >= 1) },
-  { id: 'code1', icon: '🐍', title: 'Hello, Python', desc: 'Solve your first coding problem', xp: 25, test: s => s.code >= 1 },
-  { id: 'code10', icon: '⌨️', title: 'Code machine', desc: 'Solve 10 coding problems', xp: 100, test: s => s.code >= 10 },
-  { id: 'code50', icon: '🤖', title: 'Autodidact', desc: 'Solve 50 coding problems', xp: 300, test: s => s.code >= 50 },
-  { id: 'test1', icon: '📝', title: 'Test taker', desc: 'Submit a final test', xp: 25, test: s => s.tests >= 1 },
-  { id: 'perfect', icon: '💯', title: 'Flawless', desc: 'Score 100% on a final test', xp: 150, test: s => s.perfect >= 1 },
-  { id: 'xp1000', icon: '⭐', title: 'Thousand club', desc: 'Earn 1,000 XP', xp: 50, test: s => s.xp >= 1000 },
-  { id: 'xp10000', icon: '🌟', title: 'Ten thousand', desc: 'Earn 10,000 XP', xp: 250, test: s => s.xp >= 10000 },
-  { id: 'night_owl', icon: '🦉', title: 'Night owl', desc: 'Get a question right between midnight and 4 am', xp: 20, test: s => s.nightOwl },
-].concat(MODULES.map(m => ({ id: 'master_' + m.slug, icon: '🏆', title: m.title + ' master', desc: 'Finish all ' + m.chapters + ' chapters of ' + m.title, xp: 250,
+  { id: 'first_correct', icon: 'check-badge', title: 'First blood', desc: 'Answer your first question correctly', xp: 20, test: s => s.correct >= 1 },
+  { id: 'correct50', icon: 'book-open', title: 'Getting serious', desc: 'Answer 50 questions correctly', xp: 50, test: s => s.correct >= 50 },
+  { id: 'correct250', icon: 'chart-bar', title: 'Question crusher', desc: 'Answer 250 questions correctly', xp: 150, test: s => s.correct >= 250 },
+  { id: 'correct1000', icon: 'light-bulb', title: 'Big brain', desc: 'Answer 1,000 questions correctly', xp: 400, test: s => s.correct >= 1000 },
+  { id: 'combo5', icon: 'bolt', title: 'On a roll', desc: 'Reach a 5× combo', xp: 30, test: s => s.bestCombo >= 5 },
+  { id: 'combo10', icon: 'sparkles', title: 'Unstoppable', desc: 'Reach a 10× combo', xp: 75, test: s => s.bestCombo >= 10 },
+  { id: 'streak3', icon: 'fire', title: 'Warming up', desc: 'Learn 3 days in a row', xp: 40, test: s => s.streak >= 3 },
+  { id: 'streak7', icon: 'calendar-days', title: 'A week of math', desc: 'Learn 7 days in a row', xp: 100, test: s => s.streak >= 7 },
+  { id: 'streak30', icon: 'arrow-trending-up', title: 'Habit formed', desc: 'Learn 30 days in a row', xp: 400, test: s => s.streak >= 30 },
+  { id: 'chapter1', icon: 'bookmark-square', title: 'Chapter one', desc: 'Finish your first chapter', xp: 25, test: s => s.chapters >= 1 },
+  { id: 'chapter10', icon: 'square-3-stack-3d', title: 'Ten down', desc: 'Finish 10 chapters', xp: 100, test: s => s.chapters >= 10 },
+  { id: 'chapter40', icon: 'building-library', title: 'Half the library', desc: 'Finish 40 chapters', xp: 300, test: s => s.chapters >= 40 },
+  { id: 'polymath', icon: 'globe-alt', title: 'Polymath', desc: 'Finish a chapter in every module', xp: 150, test: s => MODULES.every(m => (s.byModule[m.slug] || 0) >= 1) },
+  { id: 'code1', icon: 'code-bracket', title: 'Hello, Python', desc: 'Solve your first coding problem', xp: 25, test: s => s.code >= 1 },
+  { id: 'code10', icon: 'command-line', title: 'Code machine', desc: 'Solve 10 coding problems', xp: 100, test: s => s.code >= 10 },
+  { id: 'code50', icon: 'cpu-chip', title: 'Autodidact', desc: 'Solve 50 coding problems', xp: 300, test: s => s.code >= 50 },
+  { id: 'test1', icon: 'pencil-square', title: 'Test taker', desc: 'Submit a final test', xp: 25, test: s => s.tests >= 1 },
+  { id: 'perfect', icon: 'document-check', title: 'Flawless', desc: 'Score 100% on a final test', xp: 150, test: s => s.perfect >= 1 },
+  { id: 'xp1000', icon: 'star', title: 'Thousand club', desc: 'Earn 1,000 XP', xp: 50, test: s => s.xp >= 1000 },
+  { id: 'xp10000', icon: 'rocket-launch', title: 'Ten thousand', desc: 'Earn 10,000 XP', xp: 250, test: s => s.xp >= 10000 },
+  { id: 'night_owl', icon: 'moon', title: 'Night owl', desc: 'Get a question right between midnight and 4 am', xp: 20, test: s => s.nightOwl },
+].concat(MODULES.map(m => ({ id: 'master_' + m.slug, icon: 'trophy', title: m.title + ' master', desc: 'Finish all ' + m.chapters + ' chapters of ' + m.title, xp: 250,
   test: s => (s.byModule[m.slug] || 0) >= m.chapters })));
 const ACH_BY_ID = {}; ACH.forEach(a => { ACH_BY_ID[a.id] = a; });
 
@@ -153,7 +155,7 @@ async function streakBonus() {
   const xp = Math.min(5 * n, 50);
   await tx([event('streak', null, String(n), xp, n, 'day ' + n)]);
   S.xp += xp; S.today.xp += xp;
-  toast('🔥', 'Day ' + n + ' streak!', '+' + xp + ' XP for coming back');
+  toast('fire', 'Day ' + n + ' streak.', '+' + xp + ' XP for coming back');
 }
 async function afterChange(levelBefore) {
   await updateQuests();
@@ -175,8 +177,8 @@ async function updateQuests() {
     if (p >= q.target) {
       q.done = true; const def = QUEST_POOL.find(d => d.id === q.id);
       stmts.push({ sql: 'UPDATE quests SET done_ts = ? WHERE day = ? AND id = ?', bind: [Date.now(), today, q.id] }, event('quest', null, q.id, def.xp, null, def.text));
-      bonus += def.xp; toast('🗺️', 'Quest complete', def.text + ' · +' + def.xp + ' XP');
-      if (S.quests.every(x => x.done)) { stmts.push(event('quests_all', null, today, 50, null, 'all daily quests')); bonus += 50; toast('🎉', 'All daily quests done!', '+50 bonus XP'); }
+      bonus += def.xp; toast('map', 'Quest complete', def.text + ' · +' + def.xp + ' XP');
+      if (S.quests.every(x => x.done)) { stmts.push(event('quests_all', null, today, 50, null, 'all daily quests')); bonus += 50; toast('sparkles', 'All daily quests done.', '+50 bonus XP'); }
     }
   }
   if (stmts.length) { await tx(stmts); S.xp += bonus; S.today.xp += bonus; }
@@ -209,7 +211,7 @@ async function onAnswer(mod, qid, correct) {
     S.todayBestCombo = Math.max(S.todayBestCombo || 0, S.combo);
     S.today.correct++; if (level >= 3) S.today.hard++;
     const h = new Date().getHours(); if (h < 4 && !S.nightOwl) S.nightOwl = true;
-  } else if (correct) { note = 'again'; } else { note = 'wrong'; if (S.combo >= 3) toast('💥', 'Combo broken at ×' + S.combo, 'Read the worked solution, then keep going'); S.combo = 0; }
+  } else if (correct) { note = 'again'; } else { note = 'wrong'; if (S.combo >= 3) toast('bolt', 'Combo broken at ×' + S.combo, 'Read the worked solution, then keep going'); S.combo = 0; }
   const now = Date.now();
   rec.a++; if (correct) rec.c++; if (correct && !rec.ever) rec.ever = true; S.q[key] = rec;
   const stmts = [
@@ -307,7 +309,7 @@ async function importExisting() {
   await tx(stmts);
   await load();
   const got = await checkAchievements(true);
-  if (n) toast('📥', 'Welcome to the game!', 'Imported your progress: ' + num(xp + got.reduce((a, x) => a + x.xp, 0)) + ' XP' + (got.length ? ', ' + got.length + ' achievement' + (got.length > 1 ? 's' : '') : ''));
+  if (n) toast('inbox-arrow-down', 'Welcome to the game!', 'Imported your progress: ' + num(xp + got.reduce((a, x) => a + x.xp, 0)) + ' XP' + (got.length ? ', ' + got.length + ' achievement' + (got.length > 1 ? 's' : '') : ''));
 }
 
 /* ============================== UI: HUD, toasts, celebrations ============================== */
@@ -321,13 +323,13 @@ function renderHud() {
   const L = levelOf(S.xp), a = levelStart(L), b = levelStart(L + 1), st = streak();
   hud.innerHTML = '<span class="gm-lv" aria-label="Level ' + L + '">' + L + '</span>' +
     '<span class="gm-xpw"><span class="gm-xpbar"><i style="width:' + Math.round(100 * (S.xp - a) / (b - a)) + '%"></i></span><span class="gm-xpt">' + num(S.xp) + ' XP</span></span>' +
-    '<span class="gm-streak' + (S.days.has(dayOf()) ? ' on' : '') + '" title="' + st + '-day streak">🔥 ' + st + '</span>';
+    '<span class="gm-streak' + (S.days.has(dayOf()) ? ' on' : '') + '" title="' + st + '-day streak">' + ic('fire') + st + '</span>';
 }
 let toasts = null;
 function toast(icon, title, sub, cls) {
   if (!toasts) { toasts = document.createElement('div'); toasts.className = 'gm-toasts'; toasts.setAttribute('aria-live', 'polite'); document.body.appendChild(toasts); }
   const t = document.createElement('div'); t.className = 'gm-toast' + (cls ? ' ' + cls : '');
-  t.innerHTML = '<span class="gm-ti">' + icon + '</span><span><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>';
+  t.innerHTML = '<span class="gm-ti">' + ic(icon) + '</span><span><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>';
   toasts.appendChild(t); setTimeout(() => t.classList.add('out'), 4200); setTimeout(() => t.remove(), 4800);
 }
 function floatXp(el, text) {
@@ -359,7 +361,7 @@ function confetti(count) {
 function levelUp(L) {
   confetti(220);
   const o = document.createElement('div'); o.className = 'gm-modal'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Level up');
-  o.innerHTML = '<div class="gm-card"><div class="gm-kicker">Level up!</div><div class="gm-big">' + L + '</div><div class="gm-title">' + esc(titleOf(L)) + '</div>' +
+  o.innerHTML = '<div class="gm-card"><div class="gm-kicker">Level up</div><div class="gm-big">' + L + '</div><div class="gm-title">' + esc(titleOf(L)) + '</div>' +
     '<p>You reached level ' + L + '. Next level at ' + num(levelStart(L + 1)) + ' XP.</p><button type="button" class="btn primary">Keep going</button></div>';
   document.body.appendChild(o); const close = () => o.remove();
   $('button', o).addEventListener('click', close); o.addEventListener('click', e => { if (e.target === o) close(); });
@@ -369,7 +371,7 @@ function levelUp(L) {
 /* ============================== home player card ============================== */
 function questRows() {
   return S.quests.map(q => { const d = QUEST_POOL.find(x => x.id === q.id);
-    return '<div class="gm-quest' + (q.done ? ' done' : '') + '"><span class="gm-qcheck">' + (q.done ? '✓' : '') + '</span><span class="gm-qtext">' + esc(d.text) +
+    return '<div class="gm-quest' + (q.done ? ' done' : '') + '"><span class="gm-qcheck">' + (q.done ? ic('check') : '') + '</span><span class="gm-qtext">' + esc(d.text) +
       '<span class="gm-qbar"><i style="width:' + Math.round(100 * q.progress / q.target) + '%"></i></span></span><span class="gm-qxp">' + (q.done ? 'done' : q.progress + ' / ' + q.target) + ' · +' + d.xp + '</span></div>'; }).join('');
 }
 function renderPlayerCard() {
@@ -378,13 +380,13 @@ function renderPlayerCard() {
   box.hidden = false;
   box.innerHTML = '<div class="gm-player">' + ring(L, pct) +
     '<div class="gm-pinfo"><div class="gm-kicker">Your level</div><div class="gm-pname">Level ' + L + ' · ' + esc(titleOf(L)) + '</div>' +
-    '<div class="gm-pmeta">' + num(S.xp) + ' XP · ' + num(b - S.xp) + ' to level ' + (L + 1) + ' · 🔥 ' + st + '-day streak · 🏅 ' + S.ach.size + ' / ' + ACH.length + ' achievements</div>' +
+    '<div class="gm-pmeta">' + num(S.xp) + ' XP · ' + num(b - S.xp) + ' to level ' + (L + 1) + ' · ' + st + '-day streak · ' + S.ach.size + ' / ' + ACH.length + ' achievements</div>' +
     '<a class="btn" href="' + new URL('profile/', ROOT).href + '">Open your profile</a></div>' +
     '<div class="gm-quests"><div class="gm-kicker">Today\'s quests</div>' + questRows() + '</div></div>';
 }
 function ring(L, pct) {
   const r = 34, c = 2 * Math.PI * r;
-  return '<svg class="gm-ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="' + r + '" class="gm-ring-bg"/><circle cx="42" cy="42" r="' + r + '" class="gm-ring-fg" stroke-dasharray="' +
+  return '<svg class="gm-ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="' + r + '" class="gm-ring-bg"/><circle cx="42" cy="42" r="' + r + '" class="gm-ring-fg"' + (pct > 0 ? '' : ' stroke-opacity="0"') + ' stroke-dasharray="' +
     (c * pct / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 42 42)"/><text x="42" y="49" text-anchor="middle">' + L + '</text></svg>';
 }
 
@@ -412,8 +414,8 @@ async function renderProfile() {
   const best = {}; Object.values(S.tests).forEach(t => { const p = t.of ? t.best / t.of : 0; best[t.module] = Math.max(best[t.module] || 0, p); });
   let html = '<section class="gm-sec gm-hero">' + ring(L, pct) + '<div><div class="gm-kicker">Level ' + L + '</div><h1>' + esc(titleOf(L)) + '</h1>' +
     '<div class="gm-pmeta">' + num(S.xp) + ' XP · ' + num(b - S.xp) + ' XP to level ' + (L + 1) + '</div>' +
-    '<div class="gm-stats">' + [['🔥', st.streak, 'day streak'], ['✅', num(st.correct), 'questions right'], ['📖', st.chapters, 'chapters done'], ['🐍', st.code, 'problems solved'], ['📝', st.tests, 'tests taken'], ['🏅', S.ach.size + '/' + ACH.length, 'achievements']]
-      .map(x => '<div class="gm-stat"><b>' + x[0] + ' ' + x[1] + '</b><span>' + x[2] + '</span></div>').join('') + '</div></div></section>';
+    '<div class="gm-stats">' + [['fire', st.streak, 'day streak'], ['check-badge', num(st.correct), 'questions right'], ['book-open', st.chapters, 'chapters done'], ['code-bracket', st.code, 'problems solved'], ['pencil-square', st.tests, 'tests taken'], ['trophy', S.ach.size + ' / ' + ACH.length, 'achievements']]
+      .map(x => '<div class="gm-stat">' + ic(x[0]) + '<b>' + x[1] + '</b><span>' + x[2] + '</span></div>').join('') + '</div></div></section>';
   html += '<section class="gm-sec"><h2>Today\'s quests</h2><p class="gm-muted">New quests every day. Finish all three for a +50 XP bonus.</p>' + questRows() + '</section>';
   html += '<section class="gm-sec"><h2>Activity</h2><p class="gm-muted">XP earned per day over the last 20 weeks.</p>' + heatmap(heat) + '</section>';
   html += '<section class="gm-sec"><h2>Modules</h2><div class="gm-mods">' + MODULES.map(m => {
@@ -421,7 +423,7 @@ async function renderProfile() {
     return '<a class="gm-mod" href="' + new URL(m.path, ROOT).href + '"><b>' + esc(m.title) + '</b><span class="gm-qbar"><i style="width:' + Math.round(100 * done / m.chapters) + '%"></i></span>' +
       '<span class="gm-muted">' + done + ' / ' + m.chapters + ' chapters · ' + (r.correct || 0) + ' questions right' + (acc != null ? ' · ' + acc + '% accuracy' : '') +
       (best[m.slug] != null ? ' · best test ' + Math.round(100 * best[m.slug]) + '%' : '') + '</span></a>'; }).join('') + '</div></section>';
-  html += '<section class="gm-sec"><h2>Achievements</h2><div class="gm-achs">' + ACH.map(x => '<div class="gm-ach' + (S.ach.has(x.id) ? ' got' : '') + '" title="' + esc(x.desc) + '"><span class="gm-ai">' + x.icon +
+  html += '<section class="gm-sec"><h2>Achievements</h2><div class="gm-achs">' + ACH.map(x => '<div class="gm-ach' + (S.ach.has(x.id) ? ' got' : '') + '" title="' + esc(x.desc) + '"><span class="gm-ai">' + ic(x.icon) +
     '</span><b>' + esc(x.title) + '</b><small>' + esc(x.desc) + ' · +' + x.xp + ' XP</small></div>').join('') + '</div></section>';
   html += '<section class="gm-sec"><h2>Recent activity</h2>' + (recent.length ? '<ul class="gm-feed">' + recent.map(r => '<li><span>' + (EVENT_TEXT[r.kind] ? EVENT_TEXT[r.kind](r) : esc(r.kind)) +
     '</span><span class="gm-muted">' + (r.xp ? '+' + r.xp + ' XP · ' : '') + new Date(r.ts).toLocaleString() + '</span></li>').join('') + '</ul>' : '<p class="gm-muted">Nothing yet. Answer a question in any module to start earning XP.</p>') + '</section>';

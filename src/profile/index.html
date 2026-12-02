@@ -15,35 +15,24 @@
 <style>
 {{TOKENS}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif;-webkit-text-size-adjust:100%}
-h1,h2,h3,button,.topbar,footer,label{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--acc)}
+body{margin:0;-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
-.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:8px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-size:14px}
-.brand{font-weight:800;font-size:15px;margin-right:auto}
-.brand a{color:inherit;text-decoration:none}.brand a:hover{color:var(--acc)}.crumb{color:var(--muted);font-weight:500}
-.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer}
-.iconbtn:hover{border-color:var(--acc)}
-#installBtn{border-color:var(--acc);color:var(--acc);font-weight:600}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center}
+.brand{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:520px){#installBtn .lbl{display:none}}
 @media (display-mode:standalone){#installBtn{display:none!important}}
-.btn{display:inline-block;font:600 14px ui-sans-serif,system-ui,sans-serif;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);text-decoration:none;cursor:pointer}
-.btn:hover{border-color:var(--acc)}
-.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
-:root[data-theme="dark"] .btn.primary{color:#0d0f14}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:#0d0f14}}
-.wrap{max-width:1040px;margin:0 auto;padding:12px clamp(16px,4vw,40px) 60px}
-.installhelp{position:fixed;top:56px;right:12px;z-index:60;width:min(360px,calc(100vw - 24px));font:14.5px/1.5 ui-sans-serif,system-ui,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow)}
-.installhelp h4{margin:0 0 6px;font-size:16px}.installhelp p{margin:6px 0}
-.muted{color:var(--muted)}
-footer{color:var(--muted);font-size:13.5px;padding:24px 0;border-top:1px solid var(--line);margin-top:30px}
+.wrap{max-width:1040px;margin:0 auto;padding:48px var(--gutter) 64px}
+@media (max-width:560px){.wrap{padding:32px 16px 48px}}
+.installhelp{position:fixed;z-index:60;width:min(360px,calc(100vw - 32px))}
+.installhelp p{margin:8px 0}
+footer{color:var(--muted-foreground);font-size:14px;padding:32px 0;border-top:1px solid var(--border);margin-top:56px}
 </style>
-</head>
+{{DS_HEAD}}</head>
 <body>
 <header class="topbar">
   <div class="brand"><a href="../">Math for ML</a> <span class="crumb">/ Your profile</span></div>
-  <button class="iconbtn" id="installBtn" hidden aria-label="Install this app">⬇<span class="lbl"> Install app</span></button>
-  <button class="iconbtn" id="themeBtn" aria-label="Change theme">◐ Auto</button>
+  <button class="iconbtn" id="installBtn" hidden aria-label="Install this app">__IC_arrow-down-tray__<span class="lbl">Install app</span></button>
+  <button class="iconbtn" id="themeBtn" aria-label="Change theme">Auto</button>
 </header>
 <div id="installHelp" class="installhelp" hidden role="dialog" aria-label="How to install">
   <h4>Install this app</h4>
@@ -62,7 +51,7 @@ footer{color:var(--muted);font-size:13.5px;padding:24px 0;border-top:1px solid v
 const $=(s,r=document)=>r.querySelector(s);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const root=document.documentElement,themeBtn=$('#themeBtn');let mode=store.get('la-theme')||'auto';
-function applyTheme(){if(mode==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',mode);themeBtn.textContent={auto:'◐ Auto',light:'☀ Light',dark:'☾ Dark'}[mode];}
+function applyTheme(){if(mode==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',mode);themeBtn.textContent={auto:'Auto',light:'Light',dark:'Dark'}[mode];}
 themeBtn.addEventListener('click',()=>{mode={auto:'light',light:'dark',dark:'auto'}[mode]||'auto';store.set('la-theme',mode);applyTheme();});
 applyTheme();
 {{PWA_JS}}

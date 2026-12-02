@@ -6,9 +6,9 @@
 <title>Linear Algebra II · Math for ML</title>
 <meta name="description" content="Orthogonality, projections, least squares, the spectral theorem, the SVD, PCA, conditioning and tensor shapes: the linear algebra that machine learning actually runs on.">
 <link rel="canonical" href="https://learnlinearalgebra.vercel.app/linear-algebra-2/">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23111827%22%2F%3E%3Cpath%20d%3D%22M14%2050%20L44%2040%20L34%2014%20L4%2024%20Z%22%20fill%3D%22%23ffc24f%22%20fill-opacity%3D%22.35%22%20stroke%3D%22%23ffc24f%22%20stroke-width%3D%222.5%22%20transform%3D%22translate%288%200%29%22%2F%3E%3Cpath%20d%3D%22M22%2050%20L50%2040%22%20stroke%3D%22%234fd48e%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M22%2050%20L12%2024%22%20stroke%3D%22%23ff6f6f%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%231d1d1f%22%2F%3E%3Cpath%20d%3D%22M14%2050%20L44%2040%20L34%2014%20L4%2024%20Z%22%20fill%3D%22%23ff9230%22%20fill-opacity%3D%22.3%22%20stroke%3D%22%23ff9230%22%20stroke-width%3D%222.5%22%20transform%3D%22translate%288%200%29%22%2F%3E%3Cpath%20d%3D%22M22%2050%20L50%2040%22%20stroke%3D%22%234ad968%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M22%2050%20L12%2024%22%20stroke%3D%22%23ff6165%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Math for ML">
 <meta property="og:title" content="Linear Algebra II · Math for ML">
@@ -36,40 +36,65 @@
 <script src="../assets/game/game.js" defer></script>
 <style>
 
+/* Design tokens: "Minimalistic" design system (design.md). Light by default; dark via the theme switch (data-theme) or the OS setting.
+   Note: --muted keeps this site's older meaning (secondary TEXT colour = design.md's --muted-foreground);
+   design.md's muted BACKGROUND is --muted-bg (also --bg2 / --secondary). */
 :root{
-  --bg:#fbfaf7; --bg2:#f3f0e9; --card:#ffffff; --ink:#1c1e23; --ink2:#41464f; --muted:#6b7180;
-  --line:#e2ded4; --acc:#2a66d4; --acc-soft:rgba(42,102,212,.10);
-  --i:#1a9850; --j:#d43d3d; --k:#2a66d4; --v:#c98200; --w:#8e44c4; --s:#0f8a8a;
-  --grid:rgba(30,40,60,.09); --grid-axis:rgba(30,40,60,.5); --tgrid:rgba(42,102,212,.45);
-  --fill:rgba(201,130,0,.20); --fillneg:rgba(142,68,196,.22); --canvas:#ffffff; --halo:#ffffff;
-  --good:#1a9850; --bad:#c0392b; --warn:#b26b00;
-  --l1:#1a9850; --l2:#2a66d4; --l3:#b26b00; --l4:#c0392b;
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 18px rgba(0,0,0,.05);
+  --font-display:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Display",ui-sans-serif,system-ui,sans-serif;
+  --font-sans:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text",ui-sans-serif,system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+  --type-display-size:clamp(40px,28.11px + 3.048vw,72px);--type-h1-size:clamp(35px,28.69px + 1.619vw,52px);--type-h2-size:clamp(32px,29.03px + .762vw,40px);--type-h3-size:26px;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-14:56px;--space-16:64px;--space-22:88px;--space-36:144px;
+  --radius:16px;--radius-sm:10px;--radius-md:16px;--radius-lg:24px;--radius-xl:28px;--radius-full:9999px;
+  --duration-instant:120ms;--duration-fast:200ms;--duration-base:320ms;--duration-slow:600ms;
+  --ease-standard:cubic-bezier(.65,0,.35,1);--ease-out:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.55,0,.8,.4);
+  --container-max:1280px;--gutter:24px;--measure:60ch;
+  --background:#ffffff;--foreground:#1d1d1f;--card:#ffffff;--card-foreground:#1d1d1f;--muted-bg:#f5f5f7;--muted-foreground:#6e6e73;
+  --primary:#1d1d1f;--primary-foreground:#ffffff;--secondary:#f5f5f7;--secondary-foreground:#1d1d1f;--accent:#e8f1ff;--accent-foreground:#0b57d0;
+  --border:rgba(0,0,0,.08);--input:rgba(0,0,0,.14);--ring:#1e6ef4;--destructive:#e9152d;--success:#008932;--warning:#c55300;
+  --chart-1:#0088ff;--chart-2:#ff8d28;--chart-3:#00c3d0;--chart-4:#cb30e0;--chart-5:#34c759;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.04),0 0 0 1px rgba(0,0,0,.08);--shadow-md:0 2px 4px rgba(0,0,0,.03),0 12px 32px -8px rgba(0,0,0,.1);--shadow-lg:0 4px 8px rgba(0,0,0,.04),0 32px 64px -16px rgba(0,0,0,.2);
+  --accent-fill:#1e6ef4;--glass:rgba(255,255,255,.72);--glass-thick:rgba(255,255,255,.86);--glass-rim:rgba(255,255,255,.9);
+  /* the site's own names, mapped onto the system */
+  --bg:#ffffff;--bg2:#f5f5f7;--ink:#1d1d1f;--ink2:#424245;--muted:#6e6e73;--line:rgba(0,0,0,.08);--acc:#1e6ef4;--acc-soft:#e8f1ff;
+  --i:#008932;--j:#e9152d;--k:#0088ff;--v:#c55300;--w:#b326c9;--s:#008f99;
+  --grid:rgba(0,0,0,.07);--grid-axis:rgba(0,0,0,.42);--tgrid:rgba(30,110,244,.45);
+  --fill:rgba(255,141,40,.2);--fillneg:rgba(203,48,224,.18);--canvas:#ffffff;--halo:#ffffff;
+  --good:#008932;--bad:#e9152d;--warn:#c55300;--l1:#008932;--l2:#1e6ef4;--l3:#c55300;--l4:#e9152d;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 0 0 1px rgba(0,0,0,.08);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#111318; --bg2:#161920; --card:#1a1d25; --ink:#e9e7e2; --ink2:#c5c8d0; --muted:#949ba8;
-    --line:#2b303b; --acc:#7aa9ff; --acc-soft:rgba(122,169,255,.12);
-    --i:#4fd48e; --j:#ff6f6f; --k:#7aa9ff; --v:#ffc24f; --w:#cf93ff; --s:#45d0d0;
-    --grid:rgba(220,226,238,.08); --grid-axis:rgba(220,226,238,.5); --tgrid:rgba(122,169,255,.5);
-    --fill:rgba(255,194,79,.20); --fillneg:rgba(207,147,255,.24); --canvas:#0d0f14; --halo:#0d0f14;
-    --good:#4fd48e; --bad:#ff7b6b; --warn:#ffb347;
-    --l1:#4fd48e; --l2:#7aa9ff; --l3:#ffb347; --l4:#ff7b6b;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 18px rgba(0,0,0,.25);
+    --background:#000000;--foreground:#f5f5f7;--card:#1c1c1e;--card-foreground:#f5f5f7;--muted-bg:#121214;--muted-foreground:#a1a1a6;
+    --primary:#f5f5f7;--primary-foreground:#000000;--secondary:#2c2c2e;--secondary-foreground:#f5f5f7;--accent:#0a2a4f;--accent-foreground:#5cb8ff;
+    --border:rgba(255,255,255,.1);--input:rgba(255,255,255,.17);--ring:#5cb8ff;--destructive:#ff6165;--success:#4ad968;--warning:#ffa056;
+    --chart-1:#0091ff;--chart-2:#ff9230;--chart-3:#00d2e0;--chart-4:#db34f2;--chart-5:#30d158;
+    --shadow-sm:0 0 0 1px rgba(255,255,255,.1);--shadow-md:0 12px 32px -8px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);--shadow-lg:0 32px 64px -16px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.1);
+    --accent-fill:#0a64e6;--glass:rgba(40,40,44,.55);--glass-thick:rgba(30,30,33,.86);--glass-rim:rgba(255,255,255,.18);
+    --bg:#000000;--bg2:#121214;--ink:#f5f5f7;--ink2:#d1d1d6;--muted:#a1a1a6;--line:rgba(255,255,255,.1);--acc:#5cb8ff;--acc-soft:#0a2a4f;
+    --i:#4ad968;--j:#ff6165;--k:#0091ff;--v:#ffa056;--w:#db34f2;--s:#00d2e0;
+    --grid:rgba(255,255,255,.08);--grid-axis:rgba(255,255,255,.5);--tgrid:rgba(92,184,255,.5);
+    --fill:rgba(255,146,48,.22);--fillneg:rgba(219,52,242,.22);--canvas:#0b0b0c;--halo:#0b0b0c;
+    --good:#4ad968;--bad:#ff6165;--warn:#ffa056;--l1:#4ad968;--l2:#5cb8ff;--l3:#ffa056;--l4:#ff6165;
+    --shadow:0 0 0 1px rgba(255,255,255,.1);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#111318; --bg2:#161920; --card:#1a1d25; --ink:#e9e7e2; --ink2:#c5c8d0; --muted:#949ba8;
-  --line:#2b303b; --acc:#7aa9ff; --acc-soft:rgba(122,169,255,.12);
-  --i:#4fd48e; --j:#ff6f6f; --k:#7aa9ff; --v:#ffc24f; --w:#cf93ff; --s:#45d0d0;
-  --grid:rgba(220,226,238,.08); --grid-axis:rgba(220,226,238,.5); --tgrid:rgba(122,169,255,.5);
-  --fill:rgba(255,194,79,.20); --fillneg:rgba(207,147,255,.24); --canvas:#0d0f14; --halo:#0d0f14;
-  --good:#4fd48e; --bad:#ff7b6b; --warn:#ffb347;
-  --l1:#4fd48e; --l2:#7aa9ff; --l3:#ffb347; --l4:#ff7b6b;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 18px rgba(0,0,0,.25);
-  color-scheme:dark;
+    --background:#000000;--foreground:#f5f5f7;--card:#1c1c1e;--card-foreground:#f5f5f7;--muted-bg:#121214;--muted-foreground:#a1a1a6;
+    --primary:#f5f5f7;--primary-foreground:#000000;--secondary:#2c2c2e;--secondary-foreground:#f5f5f7;--accent:#0a2a4f;--accent-foreground:#5cb8ff;
+    --border:rgba(255,255,255,.1);--input:rgba(255,255,255,.17);--ring:#5cb8ff;--destructive:#ff6165;--success:#4ad968;--warning:#ffa056;
+    --chart-1:#0091ff;--chart-2:#ff9230;--chart-3:#00d2e0;--chart-4:#db34f2;--chart-5:#30d158;
+    --shadow-sm:0 0 0 1px rgba(255,255,255,.1);--shadow-md:0 12px 32px -8px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);--shadow-lg:0 32px 64px -16px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.1);
+    --accent-fill:#0a64e6;--glass:rgba(40,40,44,.55);--glass-thick:rgba(30,30,33,.86);--glass-rim:rgba(255,255,255,.18);
+    --bg:#000000;--bg2:#121214;--ink:#f5f5f7;--ink2:#d1d1d6;--muted:#a1a1a6;--line:rgba(255,255,255,.1);--acc:#5cb8ff;--acc-soft:#0a2a4f;
+    --i:#4ad968;--j:#ff6165;--k:#0091ff;--v:#ffa056;--w:#db34f2;--s:#00d2e0;
+    --grid:rgba(255,255,255,.08);--grid-axis:rgba(255,255,255,.5);--tgrid:rgba(92,184,255,.5);
+    --fill:rgba(255,146,48,.22);--fillneg:rgba(219,52,242,.22);--canvas:#0b0b0c;--halo:#0b0b0c;
+    --good:#4ad968;--bad:#ff6165;--warn:#ffa056;--l1:#4ad968;--l2:#5cb8ff;--l3:#ffa056;--l4:#ff6165;
+    --shadow:0 0 0 1px rgba(255,255,255,.1);
+    color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
@@ -163,8 +188,6 @@ figure.fig{margin:20px 0;background:var(--card);border:1px solid var(--line);bor
 .btn{font:600 13px ui-sans-serif,system-ui,sans-serif;padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer;touch-action:manipulation}
 .btn:hover{border-color:var(--acc)}
 .btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
-:root[data-theme="dark"] .btn.primary{color:#0d0f14}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:#0d0f14}}
 .btn.on{outline:2px solid var(--acc);outline-offset:1px}
 input[type=number]{width:62px;font:14px ui-monospace,SFMono-Regular,Menlo,monospace;padding:5px 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:center}
 input[type=range]{width:140px;accent-color:var(--acc)}
@@ -289,13 +312,15 @@ textarea.cp-ed:focus{outline:2px solid var(--acc);outline-offset:0}
 .katex{font-size:1.06em}.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:10px 0}
 .hero .chno{margin-top:6px}.pillrow .vid{margin:0 6px 6px 0}main p code,main li code,.box code{overflow-wrap:anywhere}
 </style>
+<link rel="preload" href="../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/ds/ds.css">
 </head>
 <body>
 <header class="topbar">
-  <button class="iconbtn" id="tocBtn" aria-label="Open contents">☰ Contents</button>
+  <button class="iconbtn" id="tocBtn" aria-label="Open contents"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg><span class="lbl">Contents</span></button>
   <div class="brand"><a href="../" class="homelink" title="All modules">Math for ML</a> <span class="crumb">/ Linear Algebra II</span></div>
   <div class="prog" title="Chapters you've marked as done"><div class="bar"><span id="progFill"></span></div><span id="progTxt">0 / 12</span></div>
-  <button class="iconbtn" id="installBtn" hidden aria-label="Install this app">⬇<span class="lbl"> Install app</span></button>
+  <button class="iconbtn" id="installBtn" hidden aria-label="Install this app"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg><span class="lbl">Install app</span></button>
   <button class="iconbtn" id="themeBtn" aria-label="Change theme">◐ Auto</button>
 </header>
 <div class="scrim" id="scrim"></div>
@@ -3240,6 +3265,9 @@ function begin(i,useTimer){
 if(hub){renderHub();show(hub);}
 
 /* ============================== PWA: install + offline ============================== */
+(function(){const tb=document.getElementById('themeBtn');if(!tb||!window.MutationObserver)return;const IC={"Auto": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.35\" aria-hidden=\"true\" focusable=\"false\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25\"/></svg>", "Light": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.35\" aria-hidden=\"true\" focusable=\"false\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z\"/></svg>", "Dark": "<svg class=\"ic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.35\" aria-hidden=\"true\" focusable=\"false\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z\"/></svg>"};
+  const fix=()=>{const m=/(Auto|Light|Dark)\s*$/.exec(tb.textContent.trim());if(!m||tb.querySelector('svg'))return;tb.innerHTML=IC[m[1]]+'<span class="lbl">'+m[1]+'</span>';};
+  fix();new MutationObserver(fix).observe(tb,{childList:true,characterData:true,subtree:true});})();
 (function(){
   const btn=$('#installBtn'),help=$('#installHelp');if(!btn||!help)return;let deferred=null;
   const web=/^https?:$/.test(location.protocol);
