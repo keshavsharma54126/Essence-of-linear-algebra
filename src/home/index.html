@@ -49,8 +49,20 @@ body{margin:0;-webkit-text-size-adjust:100%}
 .stat b{display:block;font:500 32px/1.1 var(--font-display);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 .stat span{font-size:14px;color:var(--muted-foreground)}
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat b{font-size:28px}}
-.art{background:var(--muted-bg);border-radius:var(--radius-xl);padding:28px;aspect-ratio:1}
+.art{position:relative;background:var(--muted-bg);border-radius:var(--radius-xl);padding:28px;aspect-ratio:1;overflow:hidden}
 .art svg{width:100%;height:100%;display:block}
+.art canvas{position:absolute;inset:0;width:100%;height:100%;display:none}
+.art.gl canvas{display:block}.art.gl svg{visibility:hidden}
+.hm{display:none;position:absolute;left:16px;bottom:16px;align-items:center;gap:10px;height:52px;padding:0 16px;border-radius:var(--radius-full);
+  background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--shadow-sm),inset 0 1px 0 var(--glass-rim);
+  font:500 13px var(--font-mono);color:var(--foreground);font-variant-numeric:tabular-nums}
+.art.gl .hm:not(:empty){display:inline-flex}
+.hm-l{font-family:var(--font-sans);color:var(--muted-foreground)}
+.hm-m{display:grid;grid-template-columns:auto auto;gap:0 10px;padding:0 7px;position:relative;line-height:1.25;text-align:right}
+.hm-m::before,.hm-m::after{content:"";position:absolute;top:1px;bottom:1px;width:4px;border:1.25px solid currentColor}
+.hm-m::before{left:0;border-right:0}.hm-m::after{right:0;border-left:0}
+.hm-m span{min-width:3.6ch}.hm-d{min-width:4ch}
+@media (max-width:560px){.hm{left:10px;bottom:10px;height:46px;font-size:12px}}
 .h2{font-family:var(--font-display);font-size:var(--type-h2-size);line-height:1.1;font-weight:500;letter-spacing:-.025em;margin:0 0 40px;max-width:32ch}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
 .card{background:var(--muted-bg);border-radius:var(--radius-lg);padding:32px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.47;color:var(--muted-foreground);position:relative}
@@ -113,8 +125,10 @@ footer{color:var(--muted-foreground);font-size:14px;line-height:1.5;padding:40px
         {{STATS}}
       </div>
     </div>
-    <div class="art" aria-hidden="true">
-      <svg viewBox="-5 -5 10 10" xmlns="http://www.w3.org/2000/svg">
+    <div class="art" role="img" aria-label="Animated figure: a grid transformed by a changing matrix, with the basis vectors i-hat and j-hat, the parallelogram they span, and gradient descent sliding down a loss surface">
+      <canvas id="heroGL" aria-hidden="true"></canvas>
+      <div class="hm" id="heroM" aria-hidden="true"></div>
+      <svg aria-hidden="true" viewBox="-5 -5 10 10" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <marker id="hi" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--i)"/></marker>
           <marker id="hj" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--j)"/></marker>
@@ -181,6 +195,101 @@ if(firstOpen){const cta=$('#mainCta');cta.href=firstOpen.querySelector('.open').
 const g=$('#heroGrid'),NS='http://www.w3.org/2000/svg',M=(x,y)=>[1.5*x-0.5*y,0.5*x+y];
 for(let k=-8;k<=8;k++){[[[k,-9],[k,9]],[[-9,k],[9,k]]].forEach(([a,b])=>{const A=M(...a),B=M(...b),l=document.createElementNS(NS,'line');
   l.setAttribute('x1',A[0]);l.setAttribute('y1',A[1]);l.setAttribute('x2',B[0]);l.setAttribute('y2',B[1]);g.appendChild(l);});}
+/* hero: live WebGL figure. A linear map M(t) glides through shear, rotation and stretch (3Blue1Brown-style matrix interpolation),
+   dragging the grid, î, ĵ and their parallelogram (area = det M) with it, while gradient descent slides down a quadratic loss bowl underneath.
+   Falls back to the static SVG without WebGL; holds still for prefers-reduced-motion; pauses off-screen. */
+(function(){
+  const cv=$('#heroGL'),art=$('.art'),out=$('#heroM');if(!cv||!art)return;
+  let gl=null;try{gl=cv.getContext('webgl',{premultipliedAlpha:true,antialias:true,alpha:true});}catch(e){}
+  if(!gl)return;
+  const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FS=`precision highp float;
+uniform vec2 uRes;uniform vec4 uM;uniform float uT;
+uniform vec4 cGrid,cBase,cI,cJ,cV,cFill,cLoss,cDot;
+uniform vec2 uTrail[16];uniform float uTrailN;
+float seg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h);}
+vec4 over(vec4 d,vec3 c,float a){return vec4(mix(d.rgb,c,a),d.a+a*(1.-d.a));}
+float arrow(vec2 p,vec2 tip,float px){float L=length(tip);vec2 u=tip/L,n=vec2(-u.y,u.x);float h=min(.3,L*.35);
+  float body=seg(p,vec2(0.),tip-u*h*.9)-.04;vec2 q=p-tip;float t=-dot(q,u),s=abs(dot(q,n));
+  float head=max(-t, max(t-h, s-(t*.5)));return min(body,head)/px;}
+void main(){
+  float px=6.6/min(uRes.x,uRes.y);
+  vec2 p=(gl_FragCoord.xy-.5*uRes)*px;
+  mat2 M=mat2(uM.x,uM.z,uM.y,uM.w);
+  float det=uM.x*uM.w-uM.y*uM.z;det=sign(det)*max(abs(det),.04);
+  mat2 Mi=mat2(uM.w,-uM.z,-uM.y,uM.x)/det;
+  vec2 q=Mi*p;
+  vec4 col=vec4(0.);
+  /* loss bowl contours, f = 1/2 p^T A p */
+  mat2 A=mat2(1.,.55,.55,2.1);vec2 gf=A*p;float f=.5*dot(p,gf)+.02;
+  float lv=log(f)*1.6,glv=1.6*length(gf)/f;float e=abs(fract(lv+.5)-.5)/(glv*px);
+  col=over(col,cLoss.rgb,cLoss.a*(1.-smoothstep(.4,1.4,e))*smoothstep(.2,1.,length(p)));
+  /* the untouched background grid */
+  vec2 g0=abs(fract(p+.5)-.5)/px;col=over(col,cBase.rgb,cBase.a*(1.-smoothstep(.3,1.3,min(g0.x,g0.y))));
+  /* parallelogram spanned by M e1, M e2 */
+  vec2 fw=vec2(abs(Mi[0][0])+abs(Mi[1][0]),abs(Mi[0][1])+abs(Mi[1][1]))*px;
+  vec2 inside=smoothstep(-fw,fw,q)*smoothstep(-fw,fw,1.-q);col=over(col,cFill.rgb,cFill.a*inside.x*inside.y);
+  vec2 ed=min(abs(q),abs(q-1.))/fw;float onBox=step(-.02,q.x)*step(q.x,1.02)*step(-.02,q.y)*step(q.y,1.02);
+  col=over(col,cV.rgb,onBox*(1.-smoothstep(.6,1.8,min(ed.x,ed.y))));
+  /* transformed grid, axes brighter */
+  vec2 gq=abs(fract(q+.5)-.5)/fw;float gln=1.-smoothstep(.2,1.1,min(gq.x,gq.y));
+  vec2 ax=abs(q)/fw;float axl=1.-smoothstep(.6,1.9,min(ax.x,ax.y));
+  col=over(col,cGrid.rgb,min(1.,cGrid.a*max(gln,axl*1.5)));
+  /* gradient descent trail */
+  for(int k=0;k<15;k++){if(float(k)>=uTrailN-1.)break;float d=seg(p,uTrail[k],uTrail[k+1])/px;
+    col=over(col,cDot.rgb,.55*(1.-float(k)/15.)*(1.-smoothstep(.5,1.8,d)));}
+  float dd=length(p-uTrail[0])/px;col=over(col,cDot.rgb,1.-smoothstep(3.5,5.,dd));
+  /* basis vectors */
+  col=over(col,cJ.rgb,1.-smoothstep(-.5,.8,arrow(p,M*vec2(0.,1.),px)));
+  col=over(col,cI.rgb,1.-smoothstep(-.5,.8,arrow(p,M*vec2(1.,0.),px)));
+  col=over(col,cDot.rgb,1.-smoothstep(2.,3.2,length(p)/px));
+  /* soft round vignette into the card */
+  float r=length(p)/3.3;float vg=1.-smoothstep(.78,1.,r);
+  gl_FragColor=vec4(col.rgb*col.a,col.a)*vg;}`;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
+  let pr;try{pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));}catch(e){console.warn('hero shader:',e.message);return;}
+  gl.useProgram(pr);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+  const U={};['uRes','uM','uT','cGrid','cBase','cI','cJ','cV','cFill','cLoss','cDot','uTrail','uTrailN'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  art.classList.add('gl');
+  /* colours come from the design tokens, so the figure follows light and dark */
+  const pc=document.createElement('canvas').getContext('2d',{willReadFrequently:true});pc.canvas.width=pc.canvas.height=1;
+  const rgba=(v,mul)=>{pc.clearRect(0,0,1,1);pc.fillStyle='#000';pc.fillStyle=getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#888';pc.fillRect(0,0,1,1);
+    const d=pc.getImageData(0,0,1,1).data;return [d[0]/255,d[1]/255,d[2]/255,Math.min(1,d[3]/255*(mul||1))];};
+  function colours(){const dark=rgba('--background')[0]<.5;   // lines need more weight on black than on white
+    [['cGrid','--tgrid',dark?1.25:.8],['cBase','--grid',1.4],['cI','--i'],['cJ','--j'],['cV','--v'],['cFill','--fill',1.2],['cLoss','--k',dark?.65:.3],['cDot','--foreground']]
+    .forEach(([u,v,m])=>gl.uniform4fv(U[u],rgba(v,m)));}
+  colours();new MutationObserver(()=>{colours();draw(last);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colours();draw(last);});
+  /* keyframe matrices [a b; c d]; columns are where î and ĵ land */
+  const K=[[1,0,0,1],[1,1,0,1],[1.5,-.5,.5,1],[.87,-.5,.5,.87],[1.8,0,0,.6],[0,-1,1,0],[1.2,.8,.8,1.2]];
+  const HOLD=1.4,MOVE=1.8,ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+  function matAt(t){const per=HOLD+MOVE,n=K.length,i=Math.floor(t/per)%n,f=(t%per)-HOLD,a=K[i],b=K[(i+1)%n],s=f<=0?0:ease(f/MOVE);return a.map((x,j)=>x+(b[j]-x)*s);}
+  /* gradient descent on f = 1/2 pᵀAp, restarting from a new point on the rim */
+  let P=[0,0],trail=[],gdT=0,rest=0;const Am=[[1,.55],[.55,2.1]];
+  function gdReset(){const a=Math.random()*6.283;P=[2.6*Math.cos(a),2.6*Math.sin(a)];trail=[P.slice()];rest=0;}gdReset();
+  function gdStep(){if(Math.hypot(P[0],P[1])<.04){if(++rest>12)gdReset();return;}const g=[Am[0][0]*P[0]+Am[0][1]*P[1],Am[1][0]*P[0]+Am[1][1]*P[1]];
+    P=[P[0]-.1*g[0],P[1]-.1*g[1]];trail.unshift(P.slice());if(trail.length>16)trail.pop();}
+  const fmt=x=>(Math.abs(x)<.005?0:x).toFixed(2).replace('-','−');
+  let shown='';function readout(m){if(!out)return;const s=fmt(m[0])+'|'+fmt(m[1])+'|'+fmt(m[2])+'|'+fmt(m[3]);if(s===shown)return;shown=s;const c=s.split('|');
+    out.innerHTML='<span class="hm-l">M =</span><span class="hm-m"><span>'+c[0]+'</span><span>'+c[1]+'</span><span>'+c[2]+'</span><span>'+c[3]+'</span></span><span class="hm-l">det</span><span class="hm-d">'+fmt(m[0]*m[3]-m[1]*m[2])+'</span>';}
+  let W=0,H=0;function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=Math.max(1,Math.round(r.width*d));H=Math.max(1,Math.round(r.height*d));
+    if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}gl.viewport(0,0,W,H);}
+  let last=0;function draw(t){last=t;size();const m=matAt(t);gl.uniform2f(U.uRes,W,H);gl.uniform4f(U.uM,m[0],m[1],m[2],m[3]);gl.uniform1f(U.uT,t);
+    const tr=new Float32Array(32);trail.forEach((q,k)=>{tr[2*k]=q[0];tr[2*k+1]=q[1];});gl.uniform2fv(U.uTrail,tr);gl.uniform1f(U.uTrailN,trail.length);
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);readout(m);}
+  const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(still){for(let k=0;k<6;k++)gdStep();draw((HOLD+MOVE)*2);addEventListener('resize',()=>draw(last));return;}
+  let on=true,t0=performance.now(),acc=0,prev=t0;
+  const io='IntersectionObserver' in window?new IntersectionObserver(es=>{on=es[0].isIntersecting;if(on){prev=performance.now();requestAnimationFrame(loop);}}):null;if(io)io.observe(cv);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){prev=performance.now();requestAnimationFrame(loop);}});
+  let running=false;
+  function loop(now){if(running)return;running=true;requestAnimationFrame(n=>{running=false;tick(n);});}
+  function tick(now){if(!on||document.hidden)return;const dt=Math.min(.1,(now-prev)/1000);prev=now;acc+=dt;gdT+=dt;while(gdT>.09){gdT-=.09;gdStep();}draw(acc);loop();}
+  draw(0);loop();   // first frame right away, so the card is never blank while the page is in the background
+})();
 /* reveal on scroll (design.md motion: 28px, 80ms stagger) */
 const rv=document.querySelectorAll('.reveal');
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target);}}),{rootMargin:'0px 0px -8% 0px'});rv.forEach(x=>io.observe(x));}

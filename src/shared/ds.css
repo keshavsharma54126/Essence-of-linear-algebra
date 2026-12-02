@@ -220,3 +220,4 @@ h3.tpart{border-top:1px solid var(--border);padding-top:20px}
 .katex{letter-spacing:0}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;animation-iteration-count:1!important}}
+@media (max-width:560px){.ctrl,.read,figcaption{padding-left:14px;padding-right:14px}}
