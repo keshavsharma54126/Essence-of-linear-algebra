@@ -1,0 +1,153 @@
+
+<!-- ===================== FEATURED 1: DETERMINANT AREA ===================== -->
+<section class="chapter" id="q-det" data-toc="Why det = area (any two vectors)" data-group="Your questions" data-progress>
+  <header>
+    <div class="featured-banner">Your question #1</div>
+    <h2>"How does the determinant give the area of that parallelogram? And does it work for any two vectors?"</h2>
+  </header>
+  <p class="tldr">Yes, for <em>any</em> two vectors (a, c) and (b, d) in the plane, the parallelogram they span has area |ad − bc|. The sign of ad − bc tells you which way round the vectors go, and you get 0 exactly when the two vectors lie on one line.</p>
+
+  <p>Put the two vectors in as the columns of a matrix:</p>
+  <div class="eq"><m>a b; c d</m> &nbsp; has first column <span class="ci">(a, c)</span> and second column <span class="cj">(b, d)</span>, &nbsp; and &nbsp; det <m>a b; c d</m> = <i>ad</i> − <i>bc</i>.</div>
+  <p>Drag the two tips below. The shaded parallelogram is the one the vectors span, and the number underneath is <i>ad</i> − <i>bc</i>, recomputed as you drag. Count grid squares if you don't believe it: put the vectors at (2, 0) and (0, 3) and you get a 2 × 3 rectangle with area 6, and 2·3 − 0·0 = 6.</p>
+
+  <figure class="fig" data-fig="detArea"><figcaption>Drag the green tip (a, c) and the red tip (b, d). "Rectangle proof" draws the bounding box and the pieces you cut away. "Shear it" slides the red vector parallel to the green one until the shape is a rectangle, and the area stays the same the whole time.</figcaption></figure>
+
+  <h3>Proof 1: start with a rectangle and cut pieces off</h3>
+  <p>Take the case where both vectors are in the first quadrant and the green one (a, c) is the lower one, like the default picture. The parallelogram has corners at 0, (a, c), (a + b, c + d) and (b, d). Draw the smallest rectangle that holds it: it is (a + b) wide and (c + d) tall, so its area is</p>
+  <div class="eq">(a + b)(c + d) = ac + ad + bc + bd.</div>
+  <p>Inside the rectangle but outside the parallelogram there are six pieces, in matching pairs (switch on "Rectangle proof" to see them):</p>
+  <ul>
+    <li>two triangles with legs a and c, each of area <span class="fr"><span>ac</span><span>2</span></span>, so ac in total;</li>
+    <li>two triangles with legs b and d, each of area <span class="fr"><span>bd</span><span>2</span></span>, so bd in total;</li>
+    <li>two small rectangles, each b wide and c tall, so 2bc in total.</li>
+  </ul>
+  <p>Subtract them:</p>
+  <div class="eq">area = (ac + ad + bc + bd) − ac − bd − 2bc = <b>ad − bc</b>.</div>
+  <p>That's the whole formula: big rectangle minus the corners. The catch is that this picture only fits one arrangement of the vectors. For the others you need a different drawing, or the argument below that covers every case at once.</p>
+
+  <h3>Proof 2: shearing, which works for any two vectors</h3>
+  <p>The key fact is old geometry: <b>sliding the top edge of a parallelogram along its own line doesn't change its area</b>, because the base and the height stay the same. In vector terms, replacing the second vector <b>w</b> by <b>w</b> + k<b>v</b> (any number k) slides its tip parallel to <b>v</b>. The formula agrees with that:</p>
+  <div class="eq">a(d + kc) − (b + ka)c = ad + kac − bc − kac = ad − bc. &nbsp;✓</div>
+  <p>The formula ignores shears too, in either direction. So shear until the shape is easy to measure. If a ≠ 0:</p>
+  <ol>
+    <li>Replace (b, d) with (b, d) − <span class="fr"><span>b</span><span>a</span></span>(a, c) = (0, d − <span class="fr"><span>bc</span><span>a</span></span>). The red vector is now vertical.</li>
+    <li>Replace (a, c) with (a, c) minus a multiple of that vertical vector to get (a, 0). The green vector is now horizontal.</li>
+    <li>Now the shape is a rectangle with sides a and d − <span class="fr"><span>bc</span><span>a</span></span>, so its signed area is a·(d − <span class="fr"><span>bc</span><span>a</span></span>) = ad − bc.</li>
+  </ol>
+  <p>Neither shear changed the area or the value of ad − bc, so the two were equal from the start. If a = 0, the first vector is (0, c), which points straight up. The parallelogram then has base |c| along the y-axis and height |b| (the horizontal distance to the other vector), so the area is |bc| = |ad − bc| because ad = 0. <b>That covers every pair of vectors.</b></p>
+
+  <h3>Where the sign comes from</h3>
+  <p>ad − bc can be negative, but area can't. The determinant measures <em>signed</em> area:</p>
+  <ul>
+    <li><b>Positive</b> when you turn <em>counter-clockwise</em> (by less than half a turn) to get from the first vector to the second, the same way you turn from <span class="ci">î</span> to <span class="cj">ĵ</span>.</li>
+    <li><b>Negative</b> when that turn is clockwise. As a transformation, the plane has been flipped over, like turning a sheet of paper face-down. Swapping the two vectors always flips the sign.</li>
+    <li><b>Zero</b> when the vectors lie on one line through the origin (or one of them is zero). The parallelogram is flat. Algebraically, ad = bc says the two vectors are proportional.</li>
+  </ul>
+
+  <h3>Why it's the area of <em>every</em> shape, not just squares</h3>
+  <p>The matrix sends the unit square (area 1) to this parallelogram, so it multiplies the square's area by |ad − bc|. Now cover any region, say a circle or a cat silhouette, with a fine grid of tiny squares. A linear transformation treats every tiny square the same way: each one turns into a tiny parallelogram with |ad − bc| times the area. Add them up and the whole region's area is multiplied by |ad − bc|. A circle of area π becomes an ellipse of area π·|ad − bc|. This is why people say the determinant is the <em>factor by which a transformation scales area</em>.</p>
+
+  <div class="box deep"><h4><span class="tag">Going deeper</span>Why it <em>had</em> to be ad − bc</h4>
+  <p>Ask for any rule f(<b>v</b>, <b>w</b>) giving the signed area of the parallelogram on two vectors. Geometry forces three properties:</p>
+  <ul>
+    <li>f(<span class="ci">î</span>, <span class="cj">ĵ</span>) = 1, because the unit square has area 1.</li>
+    <li>f(<b>v</b>, <b>v</b>) = 0, because a parallelogram on two copies of one vector is flat. (This also forces f(<b>w</b>, <b>v</b>) = −f(<b>v</b>, <b>w</b>).)</li>
+    <li>f is linear in each slot. Doubling one side doubles the area, and f(<b>v</b>, <b>w</b> + <b>u</b>) = f(<b>v</b>, <b>w</b>) + f(<b>v</b>, <b>u</b>), which is the shear picture again: base times height adds up.</li>
+  </ul>
+  <p>Now write <b>v</b> = a<span class="ci">î</span> + c<span class="cj">ĵ</span>, <b>w</b> = b<span class="ci">î</span> + d<span class="cj">ĵ</span> and expand using linearity:</p>
+  <div class="eq">f(<b>v</b>,<b>w</b>) = ab·f(î,î) + ad·f(î,ĵ) + cb·f(ĵ,î) + cd·f(ĵ,ĵ) = ab·0 + ad·1 + cb·(−1) + cd·0 = ad − bc.</div>
+  <p>No other formula has those three properties. The same argument in 3D (three vectors, volume) gives the 3×3 determinant.</p></div>
+
+  <h3>Check yourself</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Find the area of the parallelogram spanned by (4, 1) and (2, 3).</p>
+      <div class="sol"><p>Columns (4, 1) and (2, 3): det = 4·3 − 2·1 = 12 − 2 = <b>10</b>. Positive, so turning from (4, 1) to (2, 3) is counter-clockwise.</p></div></div>
+    <div class="q" data-l="1"><p>Same vectors, other order: (2, 3) first, then (4, 1). What does the formula give, and what is the area?</p>
+      <div class="sol"><p>det = 2·1 − 4·3 = 2 − 12 = <b>−10</b>. The area is still 10. The minus sign says the turn from the first vector to the second is now clockwise.</p></div></div>
+    <div class="q" data-l="2"><p>Compute the determinant for (2, −6) and (−1, 3). Explain the answer with a picture.</p>
+      <div class="sol"><p>det = 2·3 − (−1)(−6) = 6 − 6 = <b>0</b>. That's because (2, −6) = −2·(−1, 3): both vectors lie on the line y = −3x, so the "parallelogram" is a flat segment with no area.</p></div></div>
+    <div class="q" data-l="2"><p>A triangle has corners (1, 1), (4, 2) and (2, 5). What is its area?</p>
+      <div class="sol"><p>Move the corner (1, 1) to the origin. The edges from it are (4, 2) − (1, 1) = (3, 1) and (2, 5) − (1, 1) = (1, 4). The parallelogram on those has area 3·4 − 1·1 = 11, and the triangle is half of it: <b>5.5</b>.</p></div></div>
+    <div class="q" data-l="3"><p>Take (3, 1) and (1, 2), with det = 5. Replace the second vector with (1, 2) + 2·(3, 1). Predict the new determinant before computing it.</p>
+      <div class="sol"><p>That's a shear (sliding the second vector parallel to the first), so it should stay <b>5</b>. Check: (1, 2) + (6, 2) = (7, 4), and 3·4 − 7·1 = 12 − 7 = 5. ✓</p></div></div>
+    <div class="q" data-l="3"><p>Say det <m>a b; c d</m> = 5. Find det <m>a+3b b; c+3d d</m>, det <m>2a b; 2c d</m> and det <m>b a; d c</m> without knowing a, b, c, d.</p>
+      <div class="sol"><p>First: column 1 gained 3 × column 2, which is a shear, so it is still <b>5</b> (check: (a+3b)d − b(c+3d) = ad − bc). Second: one side doubled, so the area doubles: <b>10</b>. Third: the columns are swapped, so the orientation flips: <b>−5</b>.</p></div></div>
+    <div class="q" data-l="4"><p>Explain why ad − bc = 0 if and only if (a, c) and (b, d) lie on one line through the origin. Do both directions and don't skip the cases with zeros.</p>
+      <div class="sol"><p><b>If they're on one line:</b> either (a, c) = (0, 0), which makes ad − bc = 0, or (b, d) = t(a, c) for some t, and then a·tc − ta·c = 0.</p>
+      <p><b>If ad − bc = 0:</b> if (a, c) = (0, 0) we're done, since the zero vector is on every line. Otherwise say a ≠ 0 (the case c ≠ 0 works the same way). Let t = b/a, so b = ta. Then ad = bc = tac, so d = tc after dividing by a. That gives (b, d) = t(a, c), and both vectors lie on the line through (a, c). Geometrically, zero area means a flat parallelogram, which means the vectors don't point in independent directions.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="q-det"> Mark this section as done</label>
+</section>
+
+<!-- ===================== FEATURED 2: LINEAR TRANSFORMATIONS ===================== -->
+<section class="chapter" id="q-lt" data-toc="How matrices move vectors" data-group="Your questions" data-progress>
+  <header>
+    <div class="featured-banner">Your question #2</div>
+    <h2>Linear transformations: how matrices move and transform vectors</h2>
+  </header>
+  <p class="tldr">A 2×2 matrix is a record of where the two basis arrows <span class="ci">î</span> and <span class="cj">ĵ</span> land. Every other vector is built from î and ĵ, so it lands at the same combination of their new positions.</p>
+
+  <h3>1. A transformation is a function you can watch</h3>
+  <p>A <b>transformation</b> takes in a vector and gives back a vector. "Transformation" rather than "function" is a hint to <em>picture motion</em>: every point of the plane slides to its new home all at once. Do that with the whole grid and you can see what the function does at a glance.</p>
+
+  <h3>2. What makes it "linear"</h3>
+  <p>A transformation is <b>linear</b> when, as you watch it:</p>
+  <ul>
+    <li>the origin stays where it is, and</li>
+    <li>grid lines stay straight, parallel and evenly spaced.</li>
+  </ul>
+  <p>Rotations, stretches, shears, reflections and squishing onto a line all pass. Shifting everything right (the origin moves) fails, and so does anything that bends lines. In algebra the same two rules read: T(<b>v</b> + <b>w</b>) = T(<b>v</b>) + T(<b>w</b>) and T(c<b>v</b>) = c·T(<b>v</b>).</p>
+
+  <h3>3. Two vectors tell you everything</h3>
+  <p>Any vector (x, y) is a recipe: "x copies of <span class="ci">î</span> plus y copies of <span class="cj">ĵ</span>". Grid lines stay parallel and evenly spaced, so that recipe survives the transformation. "Three steps along î, two along ĵ" turns into "three steps along the new î, two along the new ĵ":</p>
+  <div class="eq">T(x<span class="ci">î</span> + y<span class="cj">ĵ</span>) = x·T(<span class="ci">î</span>) + y·T(<span class="cj">ĵ</span>).</div>
+  <p>So once you know the two landing spots T(î) = (a, c) and T(ĵ) = (b, d), you know where <em>every</em> vector goes. Write them side by side as columns. That's the matrix:</p>
+  <div class="eq"><m>a b; c d</m><m>x; y</m> = x<m>a; c</m> + y<m>b; d</m> = <m>ax+by; cx+dy</m>.</div>
+  <p>Multiplying a matrix by a vector just means <b>scale the columns by the vector's coordinates and add them up</b>. The "row times column" rule you may have memorised is this same computation written out entry by entry.</p>
+
+  <figure class="fig" data-fig="transform"><figcaption>Type a matrix or drag the green and red tips (where î and ĵ land). Press <b>Play</b> to watch the whole grid move from "do nothing" to your matrix. The gold arrow is the test vector: dashed steps show it being rebuilt as x·(new î) + y·(new ĵ).</figcaption></figure>
+
+  <div class="box example"><h4><span class="tag">Worked example</span>Reading a matrix</h4>
+  <p>Take M = <m>1 −1; 2 1</m>. The first column says î lands at (1, 2) and the second says ĵ lands at (−1, 1). Where does <b>v</b> = (3, 2) go?</p>
+  <div class="eq">M<b>v</b> = 3·<m>1; 2</m> + 2·<m>−1; 1</m> = <m>3; 6</m> + <m>−2; 2</m> = <m>1; 8</m>.</div>
+  <p>Row-by-column gives the same answer: (1·3 + (−1)·2, 2·3 + 1·2) = (1, 8). Type this matrix into the figure and set the test vector to (1, 1): it lands at 1·(1, 2) + 1·(−1, 1) = (0, 3).</p></div>
+
+  <div class="box"><h4><span class="tag">Gallery</span>Matrices worth knowing by sight</h4>
+  <div class="tblwrap"><table>
+    <tr><th>Matrix</th><th>What it does</th><th>Why (read the columns)</th></tr>
+    <tr><td><m>0 −1; 1 0</m></td><td>Rotate 90° counter-clockwise</td><td>î → (0, 1), ĵ → (−1, 0)</td></tr>
+    <tr><td><m>cos θ, −sin θ; sin θ, cos θ</m></td><td>Rotate by angle θ</td><td>î goes to the point at angle θ on the unit circle</td></tr>
+    <tr><td><m>1 1; 0 1</m></td><td>Shear</td><td>î stays put; ĵ tips over to (1, 1)</td></tr>
+    <tr><td><m>2 0; 0 0.5</m></td><td>Stretch x, squash y</td><td>î doubles, ĵ halves</td></tr>
+    <tr><td><m>−1 0; 0 1</m></td><td>Mirror across the y-axis</td><td>î flips to (−1, 0)</td></tr>
+    <tr><td><m>1 2; 0.5 1</m></td><td>Squish the plane onto a line</td><td>Both columns lie on the line through (2, 1)</td></tr>
+  </table></div></div>
+
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common mix-ups</h4>
+  <ul>
+    <li><b>"The rows tell me where î goes."</b> No, the <em>columns</em> do. Row 1 is "the x-coordinate of each landing spot".</li>
+    <li><b>"Sliding everything over by (1, 0) is linear."</b> It moves the origin, so it isn't. (It's called an <em>affine</em> map, and 3D graphics handles it with a trick: an extra coordinate.)</li>
+    <li><b>"A matrix is a grid of numbers."</b> On paper, sure. What it <em>means</em> is a transformation of space. Ask "where do î and ĵ go?" and most matrix questions get easier.</li>
+  </ul></div>
+
+  <h3>Check yourself</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Where does <m>2 −1; 1 3</m> send î? Where does it send ĵ?</p>
+      <div class="sol"><p>Read the columns: î → <b>(2, 1)</b>, ĵ → <b>(−1, 3)</b>.</p></div></div>
+    <div class="q" data-l="1"><p>Apply <m>2 −1; 1 3</m> to (3, 2).</p>
+      <div class="sol"><p>3·(2, 1) + 2·(−1, 3) = (6, 3) + (−2, 6) = <b>(4, 9)</b>.</p></div></div>
+    <div class="q" data-l="2"><p>Write down the matrix that rotates the plane 90° <em>clockwise</em>.</p>
+      <div class="sol"><p>Clockwise by 90°, î (pointing right) ends up pointing down at (0, −1), and ĵ (pointing up) ends up pointing right at (1, 0). Columns: <m>0 1; −1 0</m>.</p></div></div>
+    <div class="q" data-l="2"><p>Which matrix doubles every x-coordinate and leaves y-coordinates alone? Check it on (3, 5).</p>
+      <div class="sol"><p>î → (2, 0), ĵ → (0, 1), so <m>2 0; 0 1</m>. Then (3, 5) → 3·(2, 0) + 5·(0, 1) = (6, 5). ✓</p></div></div>
+    <div class="q" data-l="3"><p>A linear T sends (1, 1) to (3, 1) and (1, −1) to (−1, 1). Find its matrix.</p>
+      <div class="sol"><p>î = ½[(1, 1) + (1, −1)] and ĵ = ½[(1, 1) − (1, −1)]. Linearity carries those combinations through:</p>
+      <p>T(î) = ½[(3, 1) + (−1, 1)] = (1, 1), &nbsp; T(ĵ) = ½[(3, 1) − (−1, 1)] = (2, 0). So the matrix is <m>1 2; 1 0</m>.</p>
+      <p>Check: (1, 1) → (1+2, 1+0) = (3, 1) ✓, and (1, −1) → (1−2, 1−0) = (−1, 1) ✓.</p></div></div>
+    <div class="q" data-l="4"><p>Argue from the picture (origin fixed, grid lines staying parallel and evenly spaced) that T(x î + y ĵ) has to equal x T(î) + y T(ĵ).</p>
+      <div class="sol"><p>Start with whole numbers. The vector 3î is three equal steps along the horizontal grid line through 0. After the transformation that line is still a line, still through 0 (the origin is fixed), and its marks are still evenly spaced, with the mark that was at 1 now at T(î). So the mark that was at 3 is at 3·T(î). The same goes for fractions (evenly spaced marks can be subdivided evenly) and, by continuity, for every real number, so T(xî) = xT(î).</p>
+      <p>Now (x, y) is the corner of the parallelogram with sides xî and yĵ. Parallel lines stay parallel, so it is still a parallelogram afterwards, with sides T(xî) and T(yĵ). Its far corner is their sum, x T(î) + y T(ĵ).</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="q-lt"> Mark this section as done</label>
+</section>

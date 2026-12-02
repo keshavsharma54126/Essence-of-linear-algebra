@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math for ML: the math behind machine learning, made visual</title>
+<script>
+/* Links shared before the site became "Math for ML" pointed at /#ch6 etc. Send them to the same place in the Linear Algebra module. */
+(function(){function go(){var h=location.hash;if(/^#(ch([1-9]|1[0-6])|tests|cheat|glossary|next|det-area|top)$/.test(h))location.replace('linear-algebra/'+h);}go();window.addEventListener('hashchange',go);})();
+</script>
+{{META}}
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Math for ML">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+{{TOKENS}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4,button,.ui,.topbar,.card,.pill,.tag,footer{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc)}
+[hidden]{display:none!important}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:8px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-size:14px}
+.brand{font-weight:800;font-size:15px;letter-spacing:-.01em;margin-right:auto}
+.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer}
+.iconbtn:hover{border-color:var(--acc)}
+#installBtn{border-color:var(--acc);color:var(--acc);font-weight:600}
+@media (max-width:520px){#installBtn .lbl{display:none}}
+@media (display-mode:standalone){#installBtn{display:none!important}}
+.wrap{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.hero{padding:56px 0 28px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:32px;align-items:center}
+@media (max-width:820px){.hero{grid-template-columns:1fr;padding-top:36px}.hero .art{display:none}}
+.kicker{font:700 13px ui-sans-serif,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--v)}
+h1{font-size:clamp(42px,7vw,72px);line-height:1;margin:14px 0 16px;letter-spacing:-.025em}
+h1 span{background:linear-gradient(90deg,var(--acc),var(--w));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:19px;color:var(--ink2);margin:0 0 22px;max-width:620px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-block;font:600 15px ui-sans-serif,system-ui,sans-serif;padding:11px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--acc)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0d0f14}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:#0d0f14}}
+.art svg{width:100%;height:auto;display:block}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:600 13px ui-sans-serif,system-ui,sans-serif;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink2)}
+h2{font-size:clamp(24px,3.4vw,30px);margin:40px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;font-size:14.5px;color:var(--ink2);position:relative}
+.card h3{margin:0;font-size:19px;color:var(--ink);line-height:1.25}
+.card .num{font:800 12px ui-sans-serif,system-ui,sans-serif;color:var(--muted);letter-spacing:.08em}
+.card ul{margin:2px 0 0;padding-left:18px}
+.card li{margin:2px 0}
+.card.live{border:2px solid var(--acc)}
+.card.soon{opacity:.92}
+.tag{align-self:flex-start;font:700 11px ui-sans-serif,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:99px;border:1.5px solid currentColor}
+.tag.live{color:var(--good)}.tag.next{color:var(--v)}.tag.planned{color:var(--muted)}
+.bar{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar span{display:block;height:100%;width:0;background:var(--good)}
+.card .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:600 14px ui-sans-serif,system-ui,sans-serif}
+.path span{padding:7px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.path span.on{border-color:var(--good);color:var(--good)}
+.path i{font-style:normal;color:var(--muted)}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.why div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15.5px;color:var(--ink2)}
+.why b{display:block;color:var(--ink);font:700 15.5px ui-sans-serif,system-ui,sans-serif;margin-bottom:4px}
+footer{color:var(--muted);font-size:13.5px;padding:34px 0 50px;border-top:1px solid var(--line);margin-top:46px}
+.installhelp{position:fixed;top:56px;right:12px;z-index:60;width:min(360px,calc(100vw - 24px));font:14.5px/1.5 ui-sans-serif,system-ui,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow)}
+.installhelp h4{margin:0 0 6px;font-size:16px}
+.installhelp p{margin:6px 0}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Math for ML</div>
+  <button class="iconbtn" id="installBtn" hidden aria-label="Install this app">⬇<span class="lbl"> Install app</span></button>
+  <button class="iconbtn" id="themeBtn" aria-label="Change theme">◐ Auto</button>
+</header>
+<div id="installHelp" class="installhelp" hidden role="dialog" aria-label="How to install">
+  <h4>Install this app</h4>
+  <p><b>iPhone / iPad (Safari):</b> tap the <b>Share</b> button (the square with an arrow), then <b>Add to Home Screen</b>.</p>
+  <p><b>Android (Chrome):</b> open the ⋮ menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>
+  <p><b>Desktop (Chrome / Edge):</b> click the install icon at the right end of the address bar, or ⋮ menu → <b>Install</b>.</p>
+  <p class="muted">Once installed it opens in its own window and works offline.</p>
+  <button type="button" class="btn primary">Got it</button>
+</div>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="kicker">Free · interactive · works offline</div>
+      <h1>Math for <span>ML</span></h1>
+      <p class="lede">The math behind machine learning and deep learning, made visual. Drag the figures until the ideas click, answer questions that show you the working, run real Python right in your browser, and prove it on full-length tests.</p>
+      <div class="cta">
+        <a class="btn primary" href="linear-algebra/" id="mainCta">Start with Linear Algebra</a>
+        <a class="btn" href="#modules">See all modules</a>
+      </div>
+      <div class="stats">
+        <span class="pill">18 draggable figures</span><span class="pill">370 quiz questions</span><span class="pill">53 Python problems</span><span class="pill">10 full-length tests</span>
+      </div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="-5 -5 10 10" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="hi" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--i)"/></marker>
+          <marker id="hj" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--j)"/></marker>
+          <clipPath id="c"><circle r="4.8"/></clipPath>
+        </defs>
+        <circle r="4.8" fill="var(--card)" stroke="var(--line)" stroke-width=".04"/>
+        <g clip-path="url(#c)" transform="scale(1,-1)">
+          <g id="heroGrid" stroke="var(--tgrid)" stroke-width=".035"></g>
+          <polygon points="0,0 1.5,0.5 1,1.5 -0.5,1" fill="var(--fill)" stroke="var(--v)" stroke-width=".06"/>
+          <line x1="0" y1="0" x2="1.5" y2="0.5" stroke="var(--i)" stroke-width=".12" marker-end="url(#hi)"/>
+          <line x1="0" y1="0" x2="-0.5" y2="1" stroke="var(--j)" stroke-width=".12" marker-end="url(#hj)"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="modules">
+    <h2>Modules</h2>
+    <p class="sub">Each module is self-contained: chapters with interactive figures, worked examples, quizzes, Python problems graded in your browser, and full-length tests.</p>
+    <div class="grid">
+      <div class="card live">
+        <span class="tag live">Available now</span>
+        <div class="num">MODULE 1</div>
+        <h3>Linear Algebra</h3>
+        <div>All 16 chapters of 3Blue1Brown's <em>Essence of Linear Algebra</em>: vectors, matrices as transformations, determinants, inverses, dot and cross products, change of basis, eigenvectors, and abstract vector spaces, each linked to where it shows up in ML.</div>
+        <div class="ui" style="font-size:13px"><span id="laProgTxt">0 / 16 chapters done</span><div class="bar"><span id="laProg"></span></div></div>
+        <div class="foot"><a class="btn primary" href="linear-algebra/" id="laOpen">Open</a><span class="muted ui" style="font-size:13px">16 chapters · 10 tests</span></div>
+      </div>
+      <div class="card soon">
+        <span class="tag next">Coming next</span>
+        <div class="num">MODULE 2</div>
+        <h3>Calculus &amp; Backpropagation</h3>
+        <ul><li>Derivatives, gradients, the chain rule</li><li>Jacobians, Hessians, matrix calculus</li><li>Capstone: build a tiny autodiff engine and train a network</li></ul>
+      </div>
+      <div class="card soon">
+        <span class="tag planned">Planned</span>
+        <div class="num">MODULE 3</div>
+        <h3>Probability, Statistics &amp; Information Theory</h3>
+        <ul><li>Gaussians, Bayes' rule, MLE and MAP</li><li>Entropy, cross-entropy, KL divergence</li><li>Why MSE and cross-entropy are the losses we use</li></ul>
+      </div>
+      <div class="card soon">
+        <span class="tag planned">Planned</span>
+        <div class="num">MODULE 4</div>
+        <h3>Optimization</h3>
+        <ul><li>Gradient descent, momentum, RMSProp, Adam</li><li>Convexity, saddle points, L1 vs L2</li><li>Optimizers racing on live loss surfaces</li></ul>
+      </div>
+      <div class="card soon">
+        <span class="tag planned">Planned</span>
+        <div class="num">MODULE 5</div>
+        <h3>Linear Algebra II</h3>
+        <ul><li>Orthogonality, QR, the SVD</li><li>PCA, low-rank approximation, pseudoinverse</li><li>Tensors, einsum and broadcasting</li></ul>
+      </div>
+      <div class="card soon">
+        <span class="tag planned">Planned</span>
+        <div class="num">MODULE 6</div>
+        <h3>Deep Learning &amp; Transformer Math</h3>
+        <ul><li>Backprop by hand, initialization, normalization</li><li>Attention, multi-head, positional encodings</li><li>Capstone: a tested mini attention block</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Suggested path</h2>
+    <p class="sub">Each module builds on the ones before it. Transformers come last because they use everything.</p>
+    <div class="path"><span class="on">Linear Algebra</span><i>→</i><span>Calculus &amp; Backprop</span><i>→</i><span>Probability</span><i>→</i><span>Optimization</span><i>→</i><span>Linear Algebra II</span><i>→</i><span>Deep Learning &amp; Transformers</span></div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <div class="why">
+      <div><b>See it</b>Every idea has a figure you can drag, on desktop or phone.</div>
+      <div><b>Check it</b>Single-answer quizzes with full worked solutions, from warm-ups to challenges.</div>
+      <div><b>Code it</b>Real Python runs in your browser and is graded by test cases, many problems ML-flavoured.</div>
+      <div><b>Prove it</b>Full-length tests mixing single- and multi-concept questions with coding.</div>
+    </div>
+  </section>
+
+  <footer>
+    Free and independent. The Linear Algebra module is a study companion to 3Blue1Brown's <em>Essence of Linear Algebra</em> and links to the original videos; it isn't affiliated with 3Blue1Brown. Every worked answer is checked by computation. Your progress is saved only in this browser.
+  </footer>
+</main>
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const root=document.documentElement;
+/* theme: shares its setting with the modules */
+const themeBtn=$('#themeBtn');let mode=store.get('la-theme')||'auto';
+function applyTheme(){if(mode==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',mode);themeBtn.textContent={auto:'◐ Auto',light:'☀ Light',dark:'☾ Dark'}[mode];}
+themeBtn.addEventListener('click',()=>{mode={auto:'light',light:'dark',dark:'auto'}[mode]||'auto';store.set('la-theme',mode);applyTheme();});
+applyTheme();
+/* linear algebra progress (saved by the module in this browser) */
+let done=[];try{done=JSON.parse(store.get('la-done')||'[]')||[];}catch(e){done=[];}
+const n=done.filter(x=>/^ch([1-9]|1[0-6])$/.test(x)).length;
+$('#laProgTxt').textContent=n+' / 16 chapters done';$('#laProg').style.width=(100*n/16)+'%';
+if(n>0){$('#mainCta').textContent='Continue Linear Algebra';$('#laOpen').textContent='Continue';}
+/* hero grid: the plane after the matrix [[1.5,-0.5],[0.5,1]] */
+const g=$('#heroGrid'),NS='http://www.w3.org/2000/svg',M=(x,y)=>[1.5*x-0.5*y,0.5*x+y];
+for(let k=-8;k<=8;k++){[[[k,-9],[k,9]],[[-9,k],[9,k]]].forEach(([a,b])=>{const A=M(...a),B=M(...b),l=document.createElementNS(NS,'line');
+  l.setAttribute('x1',A[0]);l.setAttribute('y1',A[1]);l.setAttribute('x2',B[0]);l.setAttribute('y2',B[1]);g.appendChild(l);});}
+{{PWA_JS}}
+})();
+</script>
+</body>
+</html>

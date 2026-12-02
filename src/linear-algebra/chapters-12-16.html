@@ -1,0 +1,293 @@
+
+<!-- ===================== CHAPTER 12 ===================== -->
+<section class="chapter" id="ch12" data-toc="12 · Cramer's rule" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 12</div><h2>Cramer's rule, explained geometrically</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=jBsC34PxzoM" target="_blank" rel="noopener"><span class="play"></span>Watch: Cramer's rule, explained geometrically | Chapter 12</a></header>
+  <p class="tldr">The unknown y equals the signed area of the parallelogram on î and <b>x</b>. The transformation scales that area by det A and turns it into the parallelogram on (column 1, <b>b</b>). So y = det[col₁ | <b>b</b>] / det A.</p>
+  <p>We want <b>x</b> = (x, y) with A<b>x</b> = <b>b</b>, and we know where <b>x</b> ends up (at <b>b</b>), but not where it started. The trick is to find a quantity that (1) equals a coordinate of <b>x</b> and (2) changes in a predictable way under A.</p>
+  <p><b>A false start:</b> x = <b>x</b>·î. Dot products usually change under a transformation, so that doesn't work in general. It does work for rotations, which preserve dot products: there, x = (column 1)·<b>b</b>.</p>
+  <p><b>The working idea: areas.</b> The parallelogram on î and <b>x</b> has base 1 and height y, so its signed area is <b>y</b>. After A:</p>
+  <ul><li>every area gets multiplied by det A, so the new area is det(A)·y;</li>
+  <li>the new parallelogram is spanned by Aî (column 1 of A) and A<b>x</b> = <b>b</b>, which we know, so we can compute its area directly as det[col₁ | <b>b</b>].</li></ul>
+  <div class="eq">det(A)·y = det[col₁ | <b>b</b>] &nbsp;⇒&nbsp; y = <span class="fr"><span>det[col₁ | <b>b</b>]</span><span>det A</span></span>, &nbsp;&nbsp; and likewise &nbsp; x = <span class="fr"><span>det[<b>b</b> | col₂]</span><span>det A</span></span>.</div>
+  <p>(For x, use the parallelogram on <b>x</b> and ĵ: its area is x.) In 3D, the same idea works with volumes. Cramer's rule is beautiful but slow for big systems; elimination is how real solvers work.</p>
+  <figure class="fig" data-fig="cramer"><figcaption>Drag the gold vector. At slider 0 you see the input <b>x</b>; at slider 1 you see its image <b>b</b> = A<b>x</b>. The shaded parallelogram is spanned by î and <b>x</b> before (area = y) and by col₁ and <b>b</b> after (area = det A · y). Switch to the x-version to use ĵ instead.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>A 2×2 system</h4>
+  <p>Solve 3x + 2y = 1, x + 4y = −3. det A = det <m>3 2; 1 4</m> = 12 − 2 = 10.</p>
+  <div class="eq">x = det<m>1 2; −3 4</m> / 10 = (4 + 6)/10 = 1, &nbsp;&nbsp; y = det<m>3 1; 1 −3</m> / 10 = (−9 − 1)/10 = −1.</div>
+  <p>Check: 3 − 2 = 1 ✓ and 1 − 4 = −3 ✓.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Cramer is the best way to solve systems."</b> For anything bigger than 3×3 it's far slower than elimination.</li>
+    <li><b>"It works when det A = 0."</b> It divides by det A, so no. That's the squashing case from chapter 7.</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Solve 2x + y = 5, x + 3y = 10 with Cramer's rule.</p><div class="sol"><p>det A = 6 − 1 = 5. x = det<m>5 1; 10 3</m>/5 = (15 − 10)/5 = <b>1</b>. y = det<m>2 5; 1 10</m>/5 = (20 − 5)/5 = <b>3</b>. Check: 2 + 3 = 5 ✓ and 1 + 9 = 10 ✓.</p></div></div>
+    <div class="q" data-l="1"><p>Why does the parallelogram on î and (x, y) have signed area y?</p><div class="sol"><p>Its base is î, of length 1 along the x-axis, and its height is the distance of (x, y) above that axis, which is y (negative if below, which also flips the orientation).</p></div></div>
+    <div class="q" data-l="2"><p>Solve 3x − 2y = 4, 5x + 4y = 14.</p><div class="sol"><p>det A = 12 + 10 = 22. x = det<m>4 −2; 14 4</m>/22 = (16 + 28)/22 = <b>2</b>. y = det<m>3 4; 5 14</m>/22 = (42 − 20)/22 = <b>1</b>. Check: 6 − 2 = 4 ✓ and 10 + 4 = 14 ✓.</p></div></div>
+    <div class="q" data-l="2"><p>For the rotation A = <m>0 −1; 1 0</m> and <b>b</b> = (3, 2), find <b>x</b> using dot products only.</p><div class="sol"><p>Rotations keep dot products, so x = (col₁)·<b>b</b> = (0, 1)·(3, 2) = <b>2</b> and y = (col₂)·<b>b</b> = (−1, 0)·(3, 2) = <b>−3</b>. Check: A(2, −3) = (0·2 + (−1)(−3), 1·2 + 0) = (3, 2) ✓.</p></div></div>
+    <div class="q" data-l="3"><p>Find z only for 2x + y − z = 3, x − y + z = 0, x + 2y + z = 6.</p><div class="sol"><p>det A (rows (2,1,−1), (1,−1,1), (1,2,1)) = 2(−1 − 2) − 1(1 − 1) + (−1)(2 + 1) = −6 − 0 − 3 = −9. Replace the third column with <b>b</b> = (3, 0, 6): rows (2,1,3), (1,−1,0), (1,2,6), so det = 2(−6 − 0) − 1(6 − 0) + 3(2 + 1) = −12 − 6 + 9 = −9. So <b>z = −9/−9 = 1</b>. (The full solution is (1, 2, 1). Check: 2 + 2 − 1 = 3 ✓, 1 − 2 + 1 = 0 ✓, 1 + 4 + 1 = 6 ✓.)</p></div></div>
+    <div class="q" data-l="3"><p>If you double every entry of <b>b</b>, what happens to the solution? Explain it with Cramer's formula.</p><div class="sol"><p>Each numerator det[… <b>b</b> …] is linear in the <b>b</b> column, so it doubles, while det A stays the same. The solution <b>doubles</b>, as linearity predicts: A(2<b>x</b>) = 2<b>b</b>.</p></div></div>
+    <div class="q" data-l="4"><p>Write out the 3D argument: which volume equals z, and what does it become under A?</p><div class="sol"><p>The box with edges î, ĵ, <b>x</b> has base the unit square and height z, so its signed volume is z. A multiplies volumes by det A and sends the edges to col₁, col₂ and <b>b</b>. So det(A)·z = det[col₁ col₂ <b>b</b>], which gives z = det[col₁ col₂ <b>b</b>]/det A.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch12"> Mark chapter 12 as done</label>
+</section>
+
+<!-- ===================== CHAPTER 13 ===================== -->
+<section class="chapter" id="ch13" data-toc="13 · Change of basis" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 13</div><h2>Change of basis</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=P2LTAUO1TdA" target="_blank" rel="noopener"><span class="play"></span>Watch: Change of basis | Chapter 13</a></header>
+  <p class="tldr">The same arrow has different coordinates in different bases. The matrix whose columns are the new basis vectors (written in our coordinates) translates <em>their</em> coordinates into <em>ours</em>, its inverse goes the other way, and A⁻¹MA is "M, said in their language".</p>
+  <p>Imagine a friend, Jennifer, who uses the basis <b>b₁</b> = (2, 1), <b>b₂</b> = (−1, 1). Both are written in <em>our</em> coordinates. To her, those are just "(1, 0)" and "(0, 1)". When she says "(−1, 2)" she means −1·<b>b₁</b> + 2·<b>b₂</b>.</p>
+  <ul>
+    <li><b>Her coordinates → ours:</b> multiply by A = [<b>b₁</b> <b>b₂</b>] = <m>2 −1; 1 1</m>. Her (−1, 2) is our −1·(2, 1) + 2·(−1, 1) = (−4, 1).</li>
+    <li><b>Ours → hers:</b> multiply by A⁻¹ = <span class="fr"><span>1</span><span>3</span></span><m>1 1; −1 2</m>.</li>
+  </ul>
+  <p>It feels backwards: geometrically A moves <em>our</em> grid onto <em>hers</em>, but numerically it converts <em>her</em> numbers into ours. Both are true at once.</p>
+  <p><b>Translating a transformation.</b> Say we want a 90° rotation M, expressed in Jennifer's language. Take her vector, translate it into ours (A), rotate (M), and translate back (A⁻¹):</p>
+  <div class="eq">M<sub>Jennifer</sub> = A⁻¹ M A &nbsp;&nbsp;(read right to left).</div>
+  <p>Whenever you see A⁻¹MA, read it as "the same transformation M, seen from another point of view". This is the setup for chapter 14: choose a clever basis and M can become very simple.</p>
+  <figure class="fig" data-fig="basis"><figcaption>The purple grid is Jennifer's (drag her basis vectors <b>b₁</b> and <b>b₂</b>). Drag the gold vector: the readout gives its coordinates in our grid and in hers, and the dashed path shows it built as c₁<b>b₁</b> + c₂<b>b₂</b>.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>A rotation in Jennifer's language</h4>
+  <p>R = <m>0 −1; 1 0</m>. First RA = <m>−1 −1; 2 −1</m>. Then A⁻¹(RA) = <span class="fr"><span>1</span><span>3</span></span><m>1 1; −1 2</m><m>−1 −1; 2 −1</m> = <span class="fr"><span>1</span><span>3</span></span><m>1 −2; 5 −1</m>.</p>
+  <p>Sanity checks: a rotation keeps areas, and this matrix's det is (1·(−1) − (−2)·5)/9 = 9/9 = 1 ✓. A 90° rotation has trace 0, and so does this one ✓. Different numbers, same motion.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"A converts our coordinates into hers."</b> The other way round. A takes her coordinates to ours.</li>
+    <li><b>"A⁻¹MA = M, the A's cancel."</b> Matrices don't commute, so they don't cancel. A⁻¹MA = M only if M commutes with A.</li>
+    <li><b>"Changing basis moves the vectors."</b> The arrows stay put. Only their descriptions change.</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <p class="muted">Use Jennifer's basis <b>b₁</b> = (2, 1), <b>b₂</b> = (−1, 1) unless told otherwise.</p>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Jennifer says (3, 2). What is that in our coordinates?</p><div class="sol"><p>3(2, 1) + 2(−1, 1) = (6 − 2, 3 + 2) = <b>(4, 5)</b>.</p></div></div>
+    <div class="q" data-l="1"><p>What are Jennifer's coordinates for her own <b>b₁</b>?</p><div class="sol"><p><b>(1, 0)</b>. In her language, her first basis vector is always (1, 0).</p></div></div>
+    <div class="q" data-l="2"><p>Our vector (3, 0): what does Jennifer call it?</p><div class="sol"><p>A⁻¹(3, 0) = ⅓(3 + 0, −3 + 0) = <b>(1, −1)</b>. Check: (2, 1) − (−1, 1) = (3, 0) ✓.</p></div></div>
+    <div class="q" data-l="2"><p>Our vector (5, 4) in Jennifer's coordinates?</p><div class="sol"><p>A⁻¹(5, 4) = ⅓(5 + 4, −5 + 8) = <b>(3, 1)</b>. Check: 3(2, 1) + (−1, 1) = (5, 4) ✓.</p></div></div>
+    <div class="q" data-l="3"><p>Why is it A⁻¹MA and not AMA⁻¹, for "M written in Jennifer's coordinates"?</p><div class="sol"><p>The input is in her language. The first thing to apply (rightmost) must translate her language into ours, which is A. Then apply M in our language, and translate the result back with A⁻¹. AMA⁻¹ is the opposite: it would express in <em>our</em> language a transformation that was written in hers.</p></div></div>
+    <div class="q" data-l="3"><p>Let M = <m>3 1; 0 2</m>. Use the basis of eigenvectors (1, 0) and (1, −1) to compute M⁵.</p><div class="sol"><p>P = <m>1 1; 0 −1</m> (eigenvectors as columns). M(1, −1) = (2, −2) = 2(1, −1), and M(1, 0) = (3, 0). So P⁻¹MP = D = <m>3 0; 0 2</m>. Here P⁻¹ = P, since P² = I. Then M⁵ = PD⁵P⁻¹ = <m>1 1; 0 −1</m><m>243 0; 0 32</m><m>1 1; 0 −1</m> = <m>243 32; 0 −32</m><m>1 1; 0 −1</m> = <m>243 211; 0 32</m>.</p><p>Check: the top-right entry should be 3⁴ + 3³·2 + 3²·2² + 3·2³ + 2⁴ = 81 + 54 + 36 + 24 + 16 = 211 ✓.</p></div></div>
+    <div class="q" data-l="4"><p>Show that M and A⁻¹MA always have the same determinant and the same trace.</p><div class="sol"><p>Determinant: det(A⁻¹MA) = det(A⁻¹)det(M)det(A) = det M, because det(A⁻¹)det(A) = 1. (It also has to be true: area scaling doesn't depend on which grid you describe it with.) Trace: tr(XY) = tr(YX) for any matrices, so tr(A⁻¹(MA)) = tr((MA)A⁻¹) = tr(M). Since the eigenvalues are determined by trace and det in 2×2, similar matrices also have the same eigenvalues.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch13"> Mark chapter 13 as done</label>
+</section>
+
+<!-- ===================== CHAPTER 14 ===================== -->
+<section class="chapter" id="ch14" data-toc="14 · Eigenvectors & eigenvalues" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 14</div><h2>Eigenvectors and eigenvalues</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=PFDu9oVAE-g" target="_blank" rel="noopener"><span class="play"></span>Watch: Eigenvectors and eigenvalues | Chapter 14</a></header>
+  <p class="tldr">An eigenvector is a vector that stays on its own line during the transformation; it only gets stretched, squashed or flipped. The eigenvalue λ is the stretch factor. You find them by solving det(A − λI) = 0.</p>
+  <p>Most vectors get knocked off their own span (the line through them) by a transformation. A few special ones don't. They land on a multiple of themselves:</p>
+  <div class="eq">A<b>v</b> = λ<b>v</b>.</div>
+  <p>Those are <b>eigenvectors</b>, and λ is the <b>eigenvalue</b>. For a 3D rotation, the eigenvector is the axis, with λ = 1. Eigenvectors cut a transformation down to its essence: "stretch by 3 along this line, by 2 along that one".</p>
+  <p><b>How to find them.</b> Rewrite A<b>v</b> = λ<b>v</b> as (A − λI)<b>v</b> = <b>0</b>. We want a <em>nonzero</em> <b>v</b>, so A − λI must squash some line to zero, and that happens exactly when det(A − λI) = 0 (chapter 7). Solve that equation for λ, then find <b>v</b> as the null space of A − λI.</p>
+  <ul>
+    <li><b>Rotation by 90°:</b> det(A − λI) = λ² + 1 has no real roots. Every vector gets turned, so there are no real eigenvectors.</li>
+    <li><b>Shear <m>1 1; 0 1</m>:</b> (1 − λ)² = 0, so λ = 1, and the only eigenvectors lie on the x-axis. That's not enough to form a basis.</li>
+    <li><b>Scaling by 2:</b> λ = 2, and <em>every</em> vector is an eigenvector.</li>
+  </ul>
+  <p><b>Eigenbasis.</b> If the eigenvectors span the space, use them as the basis (chapter 13). In that basis the matrix is <b>diagonal</b>, with the eigenvalues on the diagonal. Diagonal matrices are trivial to raise to powers, which is why this matters for anything that repeats a step many times: population models, Markov chains, Fibonacci, Google's original PageRank, and vibrating systems.</p>
+  <figure class="fig" data-fig="eigen"><figcaption>Ring of vectors on the unit circle, transformed. Those that stay on their own line (eigen-directions) glow teal; the dashed lines show the eigenvectors with their λ. Drag the gold vector: it turns teal when A<b>v</b> lines up with <b>v</b>.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>Full calculation</h4>
+  <p>A = <m>3 1; 0 2</m>. det(A − λI) = (3 − λ)(2 − λ) − 1·0 = 0 gives λ = 3 or λ = 2.</p>
+  <ul><li>λ = 3: A − 3I = <m>0 1; 0 −1</m>, so y = 0 and <b>v</b> = (1, 0).</li>
+  <li>λ = 2: A − 2I = <m>1 1; 0 0</m>, so x + y = 0 and <b>v</b> = (1, −1). Check: A(1, −1) = (3 − 1, −2) = (2, −2) = 2(1, −1) ✓.</li></ul></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Every matrix has real eigenvectors."</b> Rotations don't (in 2D).</li>
+    <li><b>"An eigenvector is one specific vector."</b> Any nonzero multiple works too. It's really an eigen-<em>line</em> (or eigenspace).</li>
+    <li><b>"λ = 0 is impossible."</b> λ = 0 means the eigenvector gets squashed to 0. It happens exactly when det A = 0.</li>
+    <li><b>"The zero vector is an eigenvector."</b> It's excluded by definition, because A<b>0</b> = λ<b>0</b> for every λ, which tells you nothing.</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Eigenvalues and eigenvectors of <m>2 0; 0 5</m>?</p><div class="sol"><p>λ = 2 with î, and λ = 5 with ĵ. A diagonal matrix just stretches each axis.</p></div></div>
+    <div class="q" data-l="1"><p>Is (1, 1) an eigenvector of <m>3 1; 1 3</m>? Is (1, −1)?</p><div class="sol"><p>(1, 1) → (4, 4) = 4(1, 1): <b>yes, λ = 4</b>. (1, −1) → (2, −2) = 2(1, −1): <b>yes, λ = 2</b>.</p></div></div>
+    <div class="q" data-l="2"><p>Show that the 90° rotation has no real eigenvalues.</p><div class="sol"><p>det <m>−λ −1; 1 −λ</m> = λ² + 1 > 0 for every real λ, so there are no solutions. Every nonzero vector gets turned by 90°, so none stays on its own line.</p></div></div>
+    <div class="q" data-l="2"><p>Find all eigenvectors of the shear <m>1 1; 0 1</m>.</p><div class="sol"><p>(1 − λ)² = 0, so λ = 1. A − I = <m>0 1; 0 0</m> forces y = 0, so the eigenvectors are the <b>multiples of (1, 0)</b>. There's only one line, so there's no eigenbasis.</p></div></div>
+    <div class="q" data-l="3"><p>Find the eigenvalues and eigenvectors of <m>4 1; 2 3</m>.</p><div class="sol"><p>det(A − λI) = (4 − λ)(3 − λ) − 2 = λ² − 7λ + 10 = (λ − 5)(λ − 2). For λ = 5: A − 5I = <m>−1 1; 2 −2</m>, giving <b>(1, 1)</b>. For λ = 2: <m>2 1; 2 1</m>, giving <b>(1, −2)</b>. Check: A(1, −2) = (4 − 2, 2 − 6) = (2, −4) = 2(1, −2) ✓.</p></div></div>
+    <div class="q" data-l="3"><p>If A<b>v</b> = λ<b>v</b>, show that <b>v</b> is an eigenvector of A² and (if A is invertible) of A⁻¹. What are the eigenvalues?</p><div class="sol"><p>A²<b>v</b> = A(λ<b>v</b>) = λA<b>v</b> = <b>λ²</b><b>v</b>. For the inverse, apply A⁻¹ to A<b>v</b> = λ<b>v</b> to get <b>v</b> = λA⁻¹<b>v</b>. λ ≠ 0 because A is invertible, so A⁻¹<b>v</b> = <b>(1/λ)</b><b>v</b>.</p></div></div>
+    <div class="q" data-l="4"><p>Fibonacci: (F<sub>n+1</sub>, F<sub>n</sub>) = <m>1 1; 1 0</m>(F<sub>n</sub>, F<sub>n−1</sub>). Find the eigenvalues and explain why F<sub>n+1</sub>/F<sub>n</sub> → the golden ratio.</p><div class="sol"><p>λ² − λ − 1 = 0 gives λ = (1 ± √5)/2 ≈ 1.618 and −0.618. Write the starting vector in the eigenbasis. Each step multiplies the components by 1.618 and −0.618 respectively. The second shrinks away, so the vector lines up with the λ = 1.618 eigenvector, (φ, 1). The ratio of its entries is φ = (1 + √5)/2.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch14"> Mark chapter 14 as done</label>
+</section>
+
+<!-- ===================== CHAPTER 15 ===================== -->
+<section class="chapter" id="ch15" data-toc="15 · Quick eigenvalue trick" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 15</div><h2>A quick trick for computing eigenvalues</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=e50Bj7jn9IQ" target="_blank" rel="noopener"><span class="play"></span>Watch: A quick trick for computing eigenvalues | Chapter 15</a></header>
+  <p class="tldr">For a 2×2 matrix, the eigenvalues are m ± √(m² − p), where m is the mean of the diagonal entries and p is the determinant.</p>
+  <p>Three facts give a shortcut that skips the characteristic polynomial:</p>
+  <ol>
+    <li><b>The trace is the sum of the eigenvalues:</b> a + d = λ₁ + λ₂. So their <b>mean</b> is m = (a + d)/2, half the trace.</li>
+    <li><b>The determinant is their product:</b> ad − bc = λ₁λ₂ = p. (The area factor is the product of the stretches along the eigen-directions.)</li>
+    <li><b>Two numbers with mean m and product p</b> are m + d and m − d for some d, and their product is (m + d)(m − d) = m² − d² = p. So d = √(m² − p).</li>
+  </ol>
+  <div class="eq">λ = m ± √(m² − p), &nbsp;&nbsp; m = <span class="fr"><span>a + d</span><span>2</span></span>, &nbsp; p = ad − bc.</div>
+  <p>If m² − p is negative, the eigenvalues are complex. That signals a rotation-like part with no real eigen-directions. (Careful: the letter d in the formula is the distance, not the matrix entry d.)</p>
+  <figure class="fig" data-fig="trick"><figcaption>Type a matrix. The number line shows the mean m, the two eigenvalues m ± d, and the distance d = √(m² − p). Press <b>Random quiz</b> to get a fresh matrix and test yourself before revealing.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>In your head</h4>
+  <p><m>8 4; 2 6</m>: m = 7, p = 48 − 8 = 40, so d = √(49 − 40) = 3, and <b>λ = 10 and 4</b>. Check: they sum to 14 (the trace) and multiply to 40 (the det) ✓.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Half the trace is an eigenvalue."</b> It's the <em>average</em> of the two. It equals each of them only when they're equal.</li>
+    <li><b>"There's an equally simple formula for 3×3."</b> Trace = sum and det = product still hold, but three unknowns need more than these two facts.</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Eigenvalues of <m>6 2; 2 3</m>?</p><div class="sol"><p>m = 4.5, p = 18 − 4 = 14, d = √(20.25 − 14) = √6.25 = 2.5, so <b>7 and 2</b>. Check: (2, 1) → (14, 7) = 7(2, 1) ✓.</p></div></div>
+    <div class="q" data-l="1"><p>Eigenvalues of <m>2 7; 1 8</m>?</p><div class="sol"><p>m = 5, p = 16 − 7 = 9, d = √(25 − 9) = 4, so <b>9 and 1</b>.</p></div></div>
+    <div class="q" data-l="2"><p>Eigenvalues of <m>3 1; 4 1</m>?</p><div class="sol"><p>m = 2, p = 3 − 4 = −1, d = √(4 + 1) = √5, so <b>2 ± √5</b> (≈ 4.236 and −0.236).</p></div></div>
+    <div class="q" data-l="2"><p>Eigenvalues of <m>5 −2; 2 1</m>?</p><div class="sol"><p>m = 3, p = 5 + 4 = 9, d = √(9 − 9) = 0, so <b>3, repeated</b>. (Its only eigenvectors are the multiples of (1, 1), so it's shear-like.)</p></div></div>
+    <div class="q" data-l="3"><p>Eigenvalues of <m>0 −1; 1 0</m>? What does that tell you?</p><div class="sol"><p>m = 0, p = 1, d = √(−1) = i, so <b>±i</b>. Complex eigenvalues signal rotation: this matrix is the 90° turn.</p></div></div>
+    <div class="q" data-l="3"><p>Build a 2×2 matrix with eigenvalues 7 and −1 that isn't diagonal.</p><div class="sol"><p>You need trace 6 and det −7. For example <m>3 4; 4 3</m>: trace 6, det 9 − 16 = −7 ✓. (Its eigenvectors are (1, 1) and (1, −1).)</p></div></div>
+    <div class="q" data-l="4"><p>Physics' Pauli matrices are <m>0 1; 1 0</m>, <m>0 −i; i 0</m> and <m>1 0; 0 −1</m>. Find their eigenvalues in one line each.</p><div class="sol"><p>All have m = 0. Their determinants: 0 − 1 = −1; then 0 − (−i)(i) = 0 − 1 = −1 (because (−i)(i) = −i² = 1); then −1. So each has d = √(0 + 1) = 1, and the eigenvalues are <b>±1</b> for all three.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch15"> Mark chapter 15 as done</label>
+</section>
+
+<!-- ===================== CHAPTER 16 ===================== -->
+<section class="chapter" id="ch16" data-toc="16 · Abstract vector spaces" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 16</div><h2>Abstract vector spaces</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=TgKwz5Ikpc8" target="_blank" rel="noopener"><span class="play"></span>Watch: Abstract vector spaces | Chapter 16</a></header>
+  <p class="tldr">A vector is anything you can add and scale following a short list of rules. Functions qualify, so ideas like basis, linear transformation, matrix and eigenvector apply to them too. The derivative, for instance, is a linear transformation.</p>
+  <p>So what <em>is</em> a vector, really: an arrow, or a list of numbers? The modern answer: it doesn't matter. Anything that can be <b>added</b> and <b>scaled</b> in a sensible way counts. "Sensible" means these rules (the <b>axioms</b>) hold:</p>
+  <div class="tblwrap"><table>
+    <tr><td>u + (v + w) = (u + v) + w</td><td>v + w = w + v</td></tr>
+    <tr><td>there's a 0 with 0 + v = v</td><td>every v has a −v with v + (−v) = 0</td></tr>
+    <tr><td>a(bv) = (ab)v</td><td>1·v = v</td></tr>
+    <tr><td>a(v + w) = av + aw</td><td>(a + b)v = av + bv</td></tr>
+  </table></div>
+  <p><b>Functions are vectors.</b> You can add them, (f + g)(x) = f(x) + g(x), and scale them, (2f)(x) = 2f(x), and every rule holds. <b>Linear transformations of functions</b> follow the same two rules as before: L(f + g) = L(f) + L(g) and L(cf) = cL(f). The <b>derivative</b> passes, because (f + g)' = f' + g' and (cf)' = cf'.</p>
+  <p><b>Matrices for functions.</b> Polynomials up to degree 3 have the basis 1, x, x², x³. So a + bx + cx² + dx³ "is" the column (a, b, c, d). The derivative sends 1 → 0, x → 1, x² → 2x and x³ → 3x², and those images in coordinates are the columns of its matrix:</p>
+  <div class="eq">D = <m>0 1 0 0; 0 0 2 0; 0 0 0 3; 0 0 0 0</m>, &nbsp;&nbsp; D<m>a; b; c; d</m> = <m>b; 2c; 3d; 0</m>.</div>
+  <p>Everything from the earlier chapters has a matching idea for functions: dot product ↔ integral of f·g, eigenvectors ↔ eigenfunctions (e<sup>λx</sup> for the derivative), null space ↔ the constants (whose derivative is 0). That's why linear algebra shows up all over differential equations, quantum mechanics, signal processing and machine learning.</p>
+  <figure class="fig" data-fig="functions"><figcaption>Set the coefficients of f(x) = a + bx + cx² + dx³ with the sliders. The gold curve is f and the teal curve is f′. The readout multiplies the derivative matrix by the coefficient vector, and its answer matches the teal curve's formula.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>Differentiate with a matrix</h4>
+  <p>f = 5 + 3x + 2x² − x³ is (5, 3, 2, −1). D times it gives (3, 2·2, 3·(−1), 0) = (3, 4, −3, 0), which is 3 + 4x − 3x². Ordinary calculus gives the same: f′ = 3 + 4x − 3x² ✓.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Vectors are lists of numbers, period."</b> Lists are one example. Coordinates only appear once you pick a basis.</li>
+    <li><b>"Squaring a function is a linear transformation."</b> (f + g)² ≠ f² + g², so no.</li>
+    <li><b>"Abstract means useless."</b> Fourier analysis, quantum states and the weights of a neural network are all vectors in this sense.</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Is the set of polynomials of degree ≤ 2 a vector space? Give a basis and its dimension.</p><div class="sol"><p>Yes: sums and scalar multiples stay degree ≤ 2, and the rules hold. A basis is 1, x, x², so the <b>dimension is 3</b>.</p></div></div>
+    <div class="q" data-l="1"><p>Coordinates of 3 − 2x + 5x² in the basis 1, x, x²?</p><div class="sol"><p><b>(3, −2, 5)</b>.</p></div></div>
+    <div class="q" data-l="2"><p>Use the derivative matrix D above on 1 + 2x + 3x² + 4x³.</p><div class="sol"><p>D(1, 2, 3, 4) = (2, 6, 12, 0), which is <b>2 + 6x + 12x²</b>. Check by calculus: 2 + 6x + 12x² ✓.</p></div></div>
+    <div class="q" data-l="2"><p>Which are linear? L₁(f) = f + 1, L₂(f) = x·f(x), L₃(f) = f(2), L₄(f) = f(x)².</p><div class="sol"><p>L₁: <b>no</b> (L₁(0) = 1 ≠ 0). L₂: <b>yes</b>. L₃: <b>yes</b> (evaluation at a point is linear, a "1×∞ matrix"). L₄: <b>no</b>.</p></div></div>
+    <div class="q" data-l="3"><p>Show that the solutions of f″ + f = 0 form a vector space. Name a basis.</p><div class="sol"><p>If f and g are solutions, then (af + bg)″ + (af + bg) = a(f″ + f) + b(g″ + g) = 0, so the set is closed under adding and scaling, which is all you need for a subset of the function space. A basis is <b>sin x and cos x</b>, so the dimension is 2.</p></div></div>
+    <div class="q" data-l="3"><p>What is the null space of the derivative (on polynomials)? How does that explain the "+ C" in antiderivatives?</p><div class="sol"><p>The null space is the <b>constants</b>, since their derivative is 0. As in chapter 7, the solutions of D(F) = f are one particular solution plus anything in the null space: F + C.</p></div></div>
+    <div class="q" data-l="4"><p>Find the matrix of d/dx on the space spanned by sin x and cos x (basis order: sin, cos). What transformation is it, and what are its eigenvalues?</p><div class="sol"><p>d/dx(sin) = cos = (0, 1) and d/dx(cos) = −sin = (−1, 0), so the matrix is <m>0 −1; 1 0</m>: a <b>90° rotation</b>! Its eigenvalues are <b>±i</b> (chapter 15), matching the complex eigenfunctions e<sup>ix</sup> and e<sup>−ix</sup> (d/dx e<sup>ix</sup> = i·e<sup>ix</sup>).</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch16"> Mark chapter 16 as done</label>
+</section>
+
+<!-- ===================== CHEAT SHEET ===================== -->
+<section class="extra" id="cheat" data-toc="Cheat sheet" data-group="Reference">
+  <h2>One-page cheat sheet</h2>
+  <p class="muted">Everything from the 16 chapters, compressed. On paper, it prints on its own (figures hidden).</p>
+  <div class="cheat">
+    <div class="box"><h4>Vectors &amp; combinations</h4>
+      <p>(a, b) + (c, d) = (a + c, b + d); &nbsp; k(a, b) = (ka, kb)</p>
+      <p>Length |<b>v</b>| = √(v₁² + v₂² + …)</p>
+      <p>Span = all a<b>v</b> + b<b>w</b> + …; &nbsp;basis = independent + spanning</p></div>
+    <div class="box"><h4>Matrix × vector</h4>
+      <p><m>a b; c d</m><m>x; y</m> = x<m>a; c</m> + y<m>b; d</m></p>
+      <p>Columns = where î, ĵ (, k̂) land.</p></div>
+    <div class="box"><h4>Matrix × matrix</h4>
+      <p>BA = "A first, then B". Column j of BA = B·(column j of A).</p>
+      <p>(m×n)(n×p) = m×p. &nbsp;AB ≠ BA in general; (AB)C = A(BC).</p></div>
+    <div class="box"><h4>Determinant</h4>
+      <p>det <m>a b; c d</m> = ad − bc = signed area factor</p>
+      <p>3×3: a(ei − fh) − b(di − fg) + c(dh − eg) for <m>a b c; d e f; g h i</m></p>
+      <p>det(AB) = det A · det B; &nbsp;det(A⁻¹) = 1/det A; &nbsp;det(kA) = kⁿ det A</p></div>
+    <div class="box"><h4>Inverse &amp; systems</h4>
+      <p><m>a b; c d</m><sup>−1</sup> = <span class="fr"><span>1</span><span>ad − bc</span></span><m>d −b; −c a</m></p>
+      <p>A<b>x</b> = <b>v</b>: unique solution iff det A ≠ 0.</p>
+      <p>rank + nullity = number of columns</p></div>
+    <div class="box"><h4>Dot product</h4>
+      <p><b>v</b>·<b>w</b> = Σ vᵢwᵢ = |<b>v</b>||<b>w</b>|cos θ</p>
+      <p>= 0 ⇔ perpendicular. &nbsp;Projection of <b>w</b> on <b>v</b>: (<b>v</b>·<b>w</b>/<b>v</b>·<b>v</b>)<b>v</b></p>
+      <p>Duality: 1×n matrix [u₁ … uₙ] ⇔ dot with <b>u</b>.</p></div>
+    <div class="box"><h4>Cross product (3D)</h4>
+      <p><b>v</b>×<b>w</b> = (v₂w₃ − v₃w₂, v₃w₁ − v₁w₃, v₁w₂ − v₂w₁)</p>
+      <p>|<b>v</b>×<b>w</b>| = area = |v||w| sin θ; ⟂ both; right-hand rule</p>
+      <p><b>x</b>·(<b>v</b>×<b>w</b>) = det[<b>x</b> <b>v</b> <b>w</b>] = box volume</p></div>
+    <div class="box"><h4>Cramer's rule</h4>
+      <p>xᵢ = det(Aᵢ) / det A, where Aᵢ = A with column i replaced by <b>b</b>.</p></div>
+    <div class="box"><h4>Change of basis</h4>
+      <p>A = [new basis vectors as columns, in our coords]</p>
+      <p>their coords → ours: A; &nbsp;ours → theirs: A⁻¹</p>
+      <p>M in their language: A⁻¹MA</p></div>
+    <div class="box"><h4>Eigen-stuff</h4>
+      <p>A<b>v</b> = λ<b>v</b>, <b>v</b> ≠ 0 &nbsp;⇔&nbsp; det(A − λI) = 0</p>
+      <p>2×2 shortcut: λ = m ± √(m² − p), m = trace/2, p = det</p>
+      <p>Eigenbasis P: P⁻¹AP = diagonal; Aⁿ = PDⁿP⁻¹</p></div>
+    <div class="box"><h4>Special matrices (2D)</h4>
+      <p>Rotate θ: <m>cos θ, −sin θ; sin θ, cos θ</m> &nbsp; Shear: <m>1 k; 0 1</m></p>
+      <p>Reflect across x-axis: <m>1 0; 0 −1</m> &nbsp; Project onto x-axis: <m>1 0; 0 0</m></p></div>
+    <div class="box"><h4>Abstract spaces</h4>
+      <p>Vector space = set with + and scaling obeying 8 axioms.</p>
+      <p>Linear: L(f + g) = L(f) + L(g), L(cf) = cL(f). Derivative is linear.</p></div>
+  </div>
+</section>
+
+<!-- ===================== GLOSSARY ===================== -->
+<section class="extra" id="glossary" data-toc="Glossary" data-group="Reference">
+  <h2>Glossary</h2>
+  <dl class="gloss">
+    <dt>Basis</dt><dd>A set of linearly independent vectors that spans the space. Every vector has exactly one recipe in terms of them. (Ch 2)</dd>
+    <dt>Basis vectors î, ĵ, k̂</dt><dd>The standard basis: unit vectors along the x, y and z axes. (Ch 2, 5)</dd>
+    <dt>Change of basis</dt><dd>Re-expressing vectors or transformations in another coordinate system, using A and A⁻¹. (Ch 13)</dd>
+    <dt>Column space</dt><dd>All possible outputs A<b>x</b>; the span of the columns. (Ch 7)</dd>
+    <dt>Composition</dt><dd>Applying one transformation after another; its matrix is the product. (Ch 4)</dd>
+    <dt>Cramer's rule</dt><dd>Solving A<b>x</b> = <b>b</b> with ratios of determinants. (Ch 12)</dd>
+    <dt>Cross product</dt><dd>In 3D, the vector perpendicular to <b>v</b> and <b>w</b> whose length is the area of their parallelogram. (Ch 10, 11)</dd>
+    <dt>Determinant</dt><dd>The factor by which a transformation scales area/volume; negative if orientation flips. (Ch 6)</dd>
+    <dt>Diagonal matrix</dt><dd>Nonzero entries only on the main diagonal; it just stretches each axis. (Ch 14)</dd>
+    <dt>Dot product</dt><dd>Sum of products of matching coordinates; projection length × length. (Ch 9)</dd>
+    <dt>Duality</dt><dd>The correspondence between vectors and linear maps to numbers (1×n matrices). (Ch 9, 11)</dd>
+    <dt>Eigenvalue / eigenvector</dt><dd>A<b>v</b> = λ<b>v</b>: <b>v</b> stays on its own line and is scaled by λ. (Ch 14)</dd>
+    <dt>Identity matrix I</dt><dd>The "do nothing" transformation: ones on the diagonal, zeros elsewhere.</dd>
+    <dt>Inverse A⁻¹</dt><dd>The transformation that undoes A: A⁻¹A = I. Exists iff det A ≠ 0. (Ch 7)</dd>
+    <dt>Kernel</dt><dd>Another name for null space.</dd>
+    <dt>Linear combination</dt><dd>A sum of scaled vectors, a<b>v</b> + b<b>w</b> + …. (Ch 2)</dd>
+    <dt>Linear transformation</dt><dd>A map that preserves addition and scaling: grid lines stay parallel and evenly spaced, origin fixed. (Ch 3)</dd>
+    <dt>Linearly dependent / independent</dt><dd>Dependent: some vector is a combination of the others (redundant). Independent: none is. (Ch 2)</dd>
+    <dt>Matrix</dt><dd>A grid of numbers recording a linear transformation: the columns are the images of the basis vectors. (Ch 3)</dd>
+    <dt>Null space</dt><dd>All inputs that A sends to the zero vector. (Ch 7)</dd>
+    <dt>Orientation</dt><dd>The handedness of a basis (is ĵ counter-clockwise from î?); flipped when det &lt; 0. (Ch 6)</dd>
+    <dt>Projection</dt><dd>The shadow of one vector on the line (or plane) of another. (Ch 9)</dd>
+    <dt>Rank</dt><dd>The dimension of the column space: how many dimensions survive the transformation. (Ch 7)</dd>
+    <dt>Scalar</dt><dd>An ordinary number, used to scale vectors. (Ch 1)</dd>
+    <dt>Shear</dt><dd>A transformation that slides layers parallel to an axis, like pushing a deck of cards. det = 1.</dd>
+    <dt>Span</dt><dd>Everything reachable by linear combinations of given vectors. (Ch 2)</dd>
+    <dt>Trace</dt><dd>Sum of the diagonal entries; equals the sum of the eigenvalues. (Ch 15)</dd>
+    <dt>Vector space</dt><dd>Any set whose elements can be added and scaled following the eight axioms. (Ch 16)</dd>
+  </dl>
+</section>
+
+<!-- ===================== RESOURCES ===================== -->
+<section class="extra" id="next" data-toc="Where to go next" data-group="Reference">
+  <h2>Where to go next: the best linear algebra resources</h2>
+  <p>You asked for "the most valuable resource on linear algebra on this planet". If I had to pick one, it's <b>Gilbert Strang's MIT course 18.06</b>: free full lectures by the most influential linear algebra teacher of the last fifty years, with problem sets and exams. 3Blue1Brown gives you the pictures; Strang gives you the fluency and the applications. After that, choose by what you need:</p>
+  <div class="res">
+    <a class="r top" href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/" target="_blank" rel="noopener"><strong>★ MIT 18.06SC Linear Algebra (Gilbert Strang): free</strong><span>Lecture videos, recitations, problem sets with solutions, and exams. The self-paced version of the most famous linear algebra course in the world. Start here after this page.</span></a>
+    <a class="r" href="https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab" target="_blank" rel="noopener"><strong>3Blue1Brown: Essence of Linear Algebra (the playlist)</strong><span>The 16 videos this page follows. Rewatch them after the practice questions; they land differently the second time.</span></a>
+    <a class="r" href="https://www.3blue1brown.com/topics/linear-algebra" target="_blank" rel="noopener"><strong>3blue1brown.com: Linear algebra lessons</strong><span>Text versions of each chapter with the animations, written by the same author.</span></a>
+    <a class="r" href="https://textbooks.math.gatech.edu/ila/" target="_blank" rel="noopener"><strong>Interactive Linear Algebra (Margalit &amp; Rabinoff, Georgia Tech): free textbook</strong><span>A complete, rigorous textbook with interactive 3D figures. The best free bridge from intuition to a full university course.</span></a>
+    <a class="r" href="https://math.mit.edu/~gs/linearalgebra/" target="_blank" rel="noopener"><strong>Strang: Introduction to Linear Algebra (book site)</strong><span>The textbook that goes with 18.06, plus the author's notes, problem solutions and video links.</span></a>
+    <a class="r" href="https://linear.axler.net/" target="_blank" rel="noopener"><strong>Axler: Linear Algebra Done Right (free PDF from the author)</strong><span>The proof-based second course. Read it once the ideas here feel natural and you want to know <em>why</em> everything is true. Chapter 16 is where it starts.</span></a>
+    <a class="r" href="https://understandinglinearalgebra.org/home.html" target="_blank" rel="noopener"><strong>Austin: Understanding Linear Algebra: free textbook</strong><span>Gentle, activity-based, with lots of computation practice and applications.</span></a>
+    <a class="r" href="https://www.khanacademy.org/math/linear-algebra" target="_blank" rel="noopener"><strong>Khan Academy: Linear algebra</strong><span>Short videos and exercises on the mechanics (row reduction, determinants, projections). Good for drilling.</span></a>
+    <a class="r" href="https://mml-book.github.io/" target="_blank" rel="noopener"><strong>Mathematics for Machine Learning (Deisenroth, Faisal, Ong): free PDF</strong><span>If you're here for AI/ML: linear algebra, matrix decompositions and how they power PCA, regression and more.</span></a>
+    <a class="r" href="https://setosa.io/ev/eigenvectors-and-eigenvalues/" target="_blank" rel="noopener"><strong>Setosa: Eigenvectors and eigenvalues, explained visually</strong><span>A short interactive essay with real-world examples, nice after chapter 14.</span></a>
+  </div>
+  <div class="box"><h4>A suggested path</h4>
+  <ol><li>This page: one chapter a day, with the video, figure and questions (about 2–3 weeks).</li>
+  <li>MIT 18.06SC, lectures 1–10 alongside the problem sets.</li>
+  <li>Interactive Linear Algebra (or Strang's book) for the full course.</li>
+  <li>Axler when you want proofs; Mathematics for Machine Learning if you want ML.</li></ol></div>
+</section>
+
+<footer>
+  This is an independent study companion to 3Blue1Brown's <em>Essence of Linear Algebra</em>. The explanations, figures and questions here are original and link to the videos rather than reproducing them. Every worked answer was checked by computation. Spot a mistake? It's a plain HTML file, so open it in an editor and fix it.
+</footer>
+</div></main></div>

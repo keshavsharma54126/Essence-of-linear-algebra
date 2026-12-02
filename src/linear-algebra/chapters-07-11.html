@@ -1,0 +1,176 @@
+
+<!-- ===================== CHAPTER 7 ===================== -->
+<section class="chapter" id="ch7" data-toc="7 · Inverses, column & null space" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 7</div><h2>Inverse matrices, column space and null space</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=uQhTuRlWMxw" target="_blank" rel="noopener"><span class="play"></span>Watch: Inverse matrices, column space and null space | Chapter 7</a></header>
+  <p class="tldr">Solving A<b>x</b> = <b>v</b> means finding the vector that A moves onto <b>v</b>. If det A ≠ 0 you can run the movie backwards (A⁻¹) and there's exactly one answer. If det A = 0, space got squashed: there may be no answer or infinitely many.</p>
+  <p>A <b>system of linear equations</b> like 2x + y = 4, 5x + 3y = 11 is secretly one matrix equation, <m>2 1; 5 3</m><m>x; y</m> = <m>4; 11</m>. In words: <em>which vector <b>x</b> does this transformation carry onto <b>v</b>?</em></p>
+  <p><b>Case 1: det A ≠ 0.</b> The transformation can be undone. The <b>inverse</b> A⁻¹ is "play it backwards", so A⁻¹A = I (doing nothing). The unique answer is <b>x</b> = A⁻¹<b>v</b>. For 2×2:</p>
+  <div class="eq"><m>a b; c d</m><sup>−1</sup> = <span class="fr"><span>1</span><span>ad − bc</span></span><m>d −b; −c a</m>.</div>
+  <p><b>Case 2: det A = 0.</b> The plane got squashed onto a line (or a point). No function can unsquash it, because many inputs landed on the same output, so there's no inverse. A solution exists only if <b>v</b> happens to lie on the squashed line, and then there are infinitely many.</p>
+  <p>Some vocabulary for describing the squash:</p>
+  <ul>
+    <li><b>Column space</b>: every possible output A<b>x</b>, which is the span of the columns. In this figure it's the line or plane that everything lands on.</li>
+    <li><b>Rank</b>: the dimension of the column space. Rank 2 for a 2×2 means nothing was lost.</li>
+    <li><b>Null space</b> (or <b>kernel</b>): every input that lands on <b>0</b>. When space is squashed, a whole line (or more) collapses into the origin.</li>
+    <li><b>Rank–nullity</b>: rank + dim(null space) = number of columns. Dimensions lost to the squash show up in the null space.</li>
+  </ul>
+  <figure class="fig" data-fig="inverse"><figcaption>Pick a matrix and scrub. For a squashing matrix, the teal line is the column space (where everything lands), and the purple dots on the dashed null-space line all get sucked into the origin. Drag the gold target <b>v</b> to see whether A<b>x</b> = <b>v</b> can be solved. <b>Undo with A⁻¹</b> plays the transformation backwards when that's possible.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>Solve with an inverse</h4>
+  <p>Solve x + 2y = 5, 3x + 4y = 11. A = <m>1 2; 3 4</m> has det = 4 − 6 = −2 ≠ 0, so</p>
+  <div class="eq">A⁻¹ = <span class="fr"><span>1</span><span>−2</span></span><m>4 −2; −3 1</m> = <m>−2 1; 1.5 −0.5</m>, &nbsp; <b>x</b> = A⁻¹<m>5; 11</m> = <m>−10+11; 7.5−5.5</m> = <m>1; 2</m>.</div>
+  <p>Check: 1 + 4 = 5 ✓ and 3 + 8 = 11 ✓.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Every matrix has an inverse."</b> Only those with det ≠ 0. (Nonsquare matrices never have a two-sided inverse.)</li>
+    <li><b>"The null space of an invertible matrix is empty."</b> It always contains <b>0</b>. For an invertible matrix it's <em>only</em> <b>0</b>.</li>
+    <li><b>"Computers solve systems by computing A⁻¹."</b> Usually not. Elimination (LU factorisation) is faster and more accurate. The inverse is mainly a way to think.</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Find the inverse of <m>2 1; 5 3</m>.</p><div class="sol"><p>det = 6 − 5 = 1, so the inverse is <m>3 −1; −5 2</m>. Check the first column of the product: (2·3 + 1·(−5), 5·3 + 3·(−5)) = (1, 0) ✓.</p></div></div>
+    <div class="q" data-l="1"><p>Use it to solve 2x + y = 4, 5x + 3y = 11.</p><div class="sol"><p><m>3 −1; −5 2</m><m>4; 11</m> = (12 − 11, −20 + 22) = <b>(1, 2)</b>. Check: 2 + 2 = 4 ✓ and 5 + 6 = 11 ✓.</p></div></div>
+    <div class="q" data-l="2"><p>For A = <m>1 2; 2 4</m>, find the rank, the column space and the null space.</p><div class="sol"><p>det = 0 and the columns are (1, 2) and 2·(1, 2), so <b>rank 1</b>. The column space is the line through (1, 2). Null space: x + 2y = 0, so it's the line through <b>(2, −1)</b>. Check: A(2, −1) = (2 − 2, 4 − 4) = (0, 0) ✓.</p></div></div>
+    <div class="q" data-l="2"><p>With the same A, does A<b>x</b> = (3, 6) have a solution? What about A<b>x</b> = (5, 1)?</p><div class="sol"><p>(3, 6) = 3·(1, 2) is in the column space, so <b>yes, infinitely many</b>: <b>x</b> = (3, 0) + t(2, −1) for any t. (5, 1) isn't a multiple of (1, 2), so there is <b>no solution</b>.</p></div></div>
+    <div class="q" data-l="3"><p>Find the rank and null space of <m>1 2 3; 4 5 6; 7 8 9</m>.</p><div class="sol"><p>Row 3 = 2·row 2 − row 1, so there are at most two independent rows, and rows 1 and 2 aren't proportional: <b>rank 2</b>. For the null space, solve x + 2y + 3z = 0 and 4x + 5y + 6z = 0. Subtract 4 × the first from the second: −3y − 6z = 0, so y = −2z. Then x = −2y − 3z = 4z − 3z = z. The null space is the line through <b>(1, −2, 1)</b>. Check row 3: 7 − 16 + 9 = 0 ✓.</p></div></div>
+    <div class="q" data-l="3"><p>Find the inverse of <m>1 0 1; 0 2 0; 1 0 2</m>.</p><div class="sol"><p>The answer is <m>2 0 −1; 0 0.5 0; −1 0 1</m>. Check by multiplying. Row 1 of A, (1, 0, 1), times the three columns gives 2 − 1 = 1, then 0, then −1 + 1 = 0. Row 2, (0, 2, 0), gives 0, 1, 0. Row 3, (1, 0, 2), gives 2 − 2 = 0, then 0, then −1 + 2 = 1. That's the identity ✓. (The determinant is 2, which is why the halves appear.)</p></div></div>
+    <div class="q" data-l="3"><p>A 3×3 matrix has rank 2. What is the dimension of its null space, and what could the solution set of A<b>x</b> = <b>v</b> look like?</p><div class="sol"><p>By rank–nullity, 3 − 2 = <b>1</b>, so the null space is a line. If <b>v</b> is in the column space (a plane), the solutions form a whole line: one particular solution plus anything in the null space. Otherwise there are none.</p></div></div>
+    <div class="q" data-l="4"><p>Prove: if A<b>x</b> = <b>v</b> has two different solutions, it has infinitely many.</p><div class="sol"><p>Say A<b>p</b> = A<b>q</b> = <b>v</b> with <b>p</b> ≠ <b>q</b>. Then A(<b>p</b> − <b>q</b>) = <b>0</b>, so <b>n</b> = <b>p</b> − <b>q</b> is a nonzero vector in the null space. For any t, A(<b>p</b> + t<b>n</b>) = <b>v</b> + t·<b>0</b> = <b>v</b>, and different t give different vectors.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch7"> Mark chapter 7 as done</label>
+</section>
+
+<!-- ===================== CHAPTER 8 ===================== -->
+<section class="chapter" id="ch8" data-toc="8 · Nonsquare matrices" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 8</div><h2>Nonsquare matrices as transformations between dimensions</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=v8VSDg_WQlA" target="_blank" rel="noopener"><span class="play"></span>Watch: Nonsquare matrices as transformations between dimensions | Chapter 8</a></header>
+  <p class="tldr">An m×n matrix takes n-dimensional inputs (one column per input basis vector) to m-dimensional outputs (each column has m coordinates).</p>
+  <p>Nothing says the output space has to match the input space. A 3×2 matrix like <m>2 0; −1 1; 3 2</m> has <b>two columns</b>, because the input is 2D with two basis vectors, and <b>three rows</b>, because each landing spot is a point in 3D. It lays the flat plane into space as a tilted plane through the origin.</p>
+  <ul>
+    <li><b>3×2</b>: 2D → 3D. The image (column space) is at most a plane inside 3D, so it can never fill space.</li>
+    <li><b>2×3</b>: 3D → 2D. Three basis vectors land in the plane, so something gets squashed and at least a line of inputs collapses to 0.</li>
+    <li><b>1×2</b>: 2D → the number line. Each basis vector lands on a single number. These matter a lot in the next chapter.</li>
+  </ul>
+  <p>Composition still works when the sizes fit: an (m×n)(n×p) product makes sense because the middle space matches. Outputs of the right-hand map must be valid inputs of the left-hand one.</p>
+  <figure class="fig" data-fig="nonsquare"><figcaption>A 3×2 matrix carries the flat 2D grid into 3D. Scrub from "flat in the floor" to the transformed plane, and drag to turn the view. The green and red arrows are the two columns. If they line up, the image is only a line.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>2D in, 3D out</h4>
+  <p><m>2 0; −1 1; 3 2</m><m>1; 2</m> = 1·<m>2; −1; 3</m> + 2·<m>0; 1; 2</m> = <m>2; 1; 7</m>. Two input numbers, three output numbers.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"A 3×2 matrix takes 3D inputs."</b> Count <em>columns</em> for the input dimension. A 3×2 matrix takes 2D inputs.</li>
+    <li><b>"Nonsquare matrices have determinants."</b> They don't. "Area scaling" makes no sense between different spaces.</li>
+    <li><b>"2D → 3D can fill space if the numbers are big."</b> Two directions can never span three dimensions.</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Apply <m>1 0; 0 1; 1 1</m> to (2, 3).</p><div class="sol"><p>2·(1, 0, 1) + 3·(0, 1, 1) = <b>(2, 3, 5)</b>.</p></div></div>
+    <div class="q" data-l="1"><p>Apply <m>1 2 3; 0 1 −1</m> to (1, 1, 1).</p><div class="sol"><p>(1 + 2 + 3, 0 + 1 − 1) = <b>(6, 0)</b>.</p></div></div>
+    <div class="q" data-l="2"><p>Which of these products are defined: (2×3)(3×2), (3×2)(2×3), (2×3)(2×3)? What size is each result?</p><div class="sol"><p>(2×3)(3×2) gives a <b>2×2</b>. (3×2)(2×3) gives a <b>3×3</b>. (2×3)(2×3) is <b>not defined</b>: the right-hand matrix outputs 2D, but the left-hand one needs 3D inputs.</p></div></div>
+    <div class="q" data-l="2"><p>Compute <m>1 2 3; 0 1 −1</m><m>1 0; 0 1; 1 1</m>.</p><div class="sol"><p>Columns: the left matrix times (1, 0, 1) is (1 + 3, 0 − 1) = (4, −1), and times (0, 1, 1) is (2 + 3, 1 − 1) = (5, 0). Result <m>4 5; −1 0</m>.</p></div></div>
+    <div class="q" data-l="3"><p>Find the null space of <m>1 2 3; 0 1 −1</m>. Why must every 2×3 matrix have a nonzero null space?</p><div class="sol"><p>From row 2, y = z. From row 1, x = −2y − 3z = −5z. So the null space is the line through <b>(−5, 1, 1)</b>. Check: −5 + 2 + 3 = 0 ✓ and 1 − 1 = 0 ✓. In general the rank is at most 2 (there are only 2 output dimensions), so by rank–nullity the null space has dimension at least 3 − 2 = 1.</p></div></div>
+    <div class="q" data-l="3"><p>Give an equation for the plane that <m>1 0; 0 1; 1 1</m> maps onto.</p><div class="sol"><p>Outputs look like (x, y, x + y), so the plane is <b>z = x + y</b> (or x + y − z = 0).</p></div></div>
+    <div class="q" data-l="4"><p>The 1×2 matrix [3 4] maps the plane to the number line. Which inputs land on 0? Which vector <b>u</b> gives [3 4]<b>x</b> = <b>u</b>·<b>x</b> for every <b>x</b>?</p><div class="sol"><p>3x + 4y = 0 is the line through <b>(4, −3)</b>. And [3 4]<b>x</b> = 3x + 4y = (3, 4)·(x, y), so <b>u = (3, 4)</b>. Every 1×2 matrix secretly is a vector; that's the "duality" of chapter 9.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch8"> Mark chapter 8 as done</label>
+</section>
+
+<!-- ===================== CHAPTER 9 ===================== -->
+<section class="chapter" id="ch9" data-toc="9 · Dot products & duality" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 9</div><h2>Dot products and duality</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=LyGKycYT2v0" target="_blank" rel="noopener"><span class="play"></span>Watch: Dot products and duality | Chapter 9</a></header>
+  <p class="tldr"><b>v</b>·<b>w</b> = (length of <b>w</b>'s shadow on <b>v</b>) × (length of <b>v</b>), with a minus sign if the shadow points backwards. It's also the same thing as applying a 1×2 matrix: every linear map to the number line is "dot with some vector".</p>
+  <p><b>The numbers:</b> multiply matching coordinates and add: (a, b)·(c, d) = ac + bd.</p>
+  <p><b>The picture:</b> project <b>w</b> onto the line through <b>v</b>, then multiply the projection's length by |<b>v</b>|. So:</p>
+  <ul><li><b>positive</b>: they point roughly the same way (angle under 90°);</li>
+  <li><b>zero</b>: perpendicular;</li>
+  <li><b>negative</b>: roughly opposite (angle over 90°).</li></ul>
+  <p>Equivalently, <b>v</b>·<b>w</b> = |<b>v</b>||<b>w</b>|cos θ. Swapping the roles (projecting <b>v</b> onto <b>w</b>) gives the same number. If both had length 1 it would be obvious by mirror symmetry, and scaling either vector scales both versions equally.</p>
+  <p><b>Why on earth do the numbers and the picture agree? Duality.</b> Take a unit vector <b>û</b> = (u<sub>x</sub>, u<sub>y</sub>) and the map "project onto the line of <b>û</b> and read off the position". That map is linear, so it's a 1×2 matrix, and its columns are where î and ĵ land. By symmetry, î projects onto û's line at exactly u<sub>x</sub> (the same number as û's shadow on the x-axis), and ĵ lands at u<sub>y</sub>. So the matrix is [u<sub>x</sub> u<sub>y</sub>], and applying it is u<sub>x</sub>x + u<sub>y</sub>y = <b>û</b>·<b>x</b>. Projection <em>is</em> the dot product. A longer <b>v</b> just multiplies everything by its length.</p>
+  <p>The bigger lesson: <b>1×n matrices and n-dimensional vectors are two faces of the same thing.</b> A vector can be thought of as "the linear map that dots with it". That's what <em>duality</em> means here, and it comes back in chapter 11.</p>
+  <figure class="fig" data-fig="dot"><figcaption>Drag <b>v</b> (gold) and <b>w</b> (purple). The teal segment is <b>w</b>'s projection onto <b>v</b>'s line. <b>Squish onto the number line</b> animates the 1×2 matrix [v<sub>x</sub> v<sub>y</sub>]: every grid point slides to its value v·x on a number line along <b>v</b>.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>Angle from a dot product</h4>
+  <p><b>v</b> = (3, 1), <b>w</b> = (2, 4). <b>v</b>·<b>w</b> = 6 + 4 = 10. |<b>v</b>| = √10 and |<b>w</b>| = √20, so cos θ = 10/√200 = 1/√2 and <b>θ = 45°</b>. The projection of <b>w</b> onto <b>v</b>'s line has length 10/√10 = √10 ≈ 3.16.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"The dot product is a vector."</b> It's a single number (a scalar).</li>
+    <li><b>"v·w = 0 means one of them is zero."</b> It means they're perpendicular (or one is zero).</li>
+    <li><b>"Projection length = v·w."</b> Only if <b>v</b> has length 1. In general it's v·w / |v|.</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>(2, −1, 3)·(4, 0, −2) = ?</p><div class="sol"><p>8 + 0 − 6 = <b>2</b>.</p></div></div>
+    <div class="q" data-l="1"><p>Are (3, 4) and (4, −3) perpendicular?</p><div class="sol"><p>12 − 12 = 0, so <b>yes</b>.</p></div></div>
+    <div class="q" data-l="2"><p>Find the angle between (1, 0) and (1, 1).</p><div class="sol"><p>cos θ = 1 / (1·√2), so <b>θ = 45°</b>.</p></div></div>
+    <div class="q" data-l="2"><p>Project <b>w</b> = (2, 3) onto the line through <b>v</b> = (1, 1). Give the length and the projected vector.</p><div class="sol"><p>Length = <b>v</b>·<b>w</b>/|<b>v</b>| = 5/√2 ≈ 3.536. Vector = (<b>v</b>·<b>w</b>/<b>v</b>·<b>v</b>)<b>v</b> = (5/2)(1, 1) = <b>(2.5, 2.5)</b>. Check that the leftover is perpendicular: (2, 3) − (2.5, 2.5) = (−0.5, 0.5), and (−0.5, 0.5)·(1, 1) = 0 ✓.</p></div></div>
+    <div class="q" data-l="2"><p>Describe every (x, y) with (x, y)·(1, 2) = 5.</p><div class="sol"><p>x + 2y = 5: a <b>line</b> perpendicular to (1, 2). Every point on it has the same shadow on (1, 2)'s direction.</p></div></div>
+    <div class="q" data-l="3"><p>Projecting onto the line through the unit vector (0.6, 0.8) and reading off the position is a linear map to the number line. What is its 1×2 matrix? Where does (5, 5) go?</p><div class="sol"><p>By duality the matrix is <b>[0.6 0.8]</b>. (5, 5) → 3 + 4 = <b>7</b>.</p></div></div>
+    <div class="q" data-l="3"><p>Use the dot product to show that the diagonals of a rhombus are perpendicular.</p><div class="sol"><p>A rhombus has sides <b>v</b>, <b>w</b> with |<b>v</b>| = |<b>w</b>|, and its diagonals are <b>v</b> + <b>w</b> and <b>v</b> − <b>w</b>. Then (<b>v</b> + <b>w</b>)·(<b>v</b> − <b>w</b>) = <b>v</b>·<b>v</b> − <b>w</b>·<b>w</b> = |<b>v</b>|² − |<b>w</b>|² = 0. (The cross terms cancel because the dot product is symmetric.)</p></div></div>
+    <div class="q" data-l="4"><p>Explain why |<b>v</b>·<b>w</b>| ≤ |<b>v</b>||<b>w</b>| (Cauchy–Schwarz), and when equality holds.</p><div class="sol"><p>Geometrically, <b>v</b>·<b>w</b> = |<b>v</b>| × (signed length of <b>w</b>'s shadow), and a shadow is never longer than the thing casting it. Equality holds when the shadow is the whole of <b>w</b>, that is, when <b>w</b> lies on <b>v</b>'s line: they're parallel. Algebraically, |cos θ| ≤ 1.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch9"> Mark chapter 9 as done</label>
+</section>
+
+<!-- ===================== CHAPTER 10 ===================== -->
+<section class="chapter" id="ch10" data-toc="10 · Cross products" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 10</div><h2>Cross products</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=eu6i7WJeinw" target="_blank" rel="noopener"><span class="play"></span>Watch: Cross products | Chapter 10</a></header>
+  <p class="tldr">In 3D, <b>v</b> × <b>w</b> is a vector perpendicular to both, whose length is the area of the parallelogram they span. The right-hand rule picks which of the two perpendicular directions.</p>
+  <p><b>The 2D warm-up.</b> For 2D vectors, "<b>v</b> × <b>w</b>" usually means the signed area of their parallelogram, which is the determinant with <b>v</b> and <b>w</b> as columns. It's positive if <b>w</b> is counter-clockwise from <b>v</b>. (That's your question #1 again.)</p>
+  <p><b>The real 3D cross product</b> is a vector <b>p</b> = <b>v</b> × <b>w</b> with three properties:</p>
+  <ul>
+    <li>its <b>length</b> equals the area of the parallelogram spanned by <b>v</b> and <b>w</b>;</li>
+    <li>it's <b>perpendicular</b> to both <b>v</b> and <b>w</b>;</li>
+    <li>its <b>direction</b> follows the right-hand rule: index finger along <b>v</b>, middle finger along <b>w</b>, and your thumb points along <b>v</b> × <b>w</b>.</li>
+  </ul>
+  <p>In coordinates:</p>
+  <div class="eq">(v₁, v₂, v₃) × (w₁, w₂, w₃) = (v₂w₃ − v₃w₂, &nbsp;v₃w₁ − v₁w₃, &nbsp;v₁w₂ − v₂w₁).</div>
+  <p>A common way to remember it is a "determinant" with î, ĵ, k̂ in the first column. That's a notational trick, not a real determinant (the next chapter explains why it works). Swapping the order flips the direction, so <b>w</b> × <b>v</b> = −(<b>v</b> × <b>w</b>), and <b>v</b> × <b>v</b> = <b>0</b>.</p>
+  <figure class="fig" data-fig="cross"><figcaption>Set <b>v</b> and <b>w</b> with the number boxes and drag to turn the view. The teal arrow is <b>v</b> × <b>w</b>: perpendicular to the shaded parallelogram, with length equal to its area. Try swapping <b>v</b> and <b>w</b>.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>Compute and check</h4>
+  <p>(2, 0, 1) × (1, 3, 0) = (0·0 − 1·3, &nbsp;1·1 − 2·0, &nbsp;2·3 − 0·1) = (−3, 1, 6).</p>
+  <p>Check that it's perpendicular to both: (2, 0, 1)·(−3, 1, 6) = −6 + 0 + 6 = 0 ✓ and (1, 3, 0)·(−3, 1, 6) = −3 + 3 + 0 = 0 ✓. The area of the parallelogram is √(9 + 1 + 36) = √46 ≈ 6.78.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"v × w = w × v."</b> No: they're negatives of each other.</li>
+    <li><b>"|v × w| = |v||w|."</b> Only when they're perpendicular. In general it's |v||w| sin θ.</li>
+    <li><b>"Cross products work in any dimension."</b> This one is special to 3D. (In 2D you get a number; in higher dimensions people use other tools.)</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>2D: find the signed area for <b>v</b> = (3, 1) and <b>w</b> = (2, 4).</p><div class="sol"><p>det = 3·4 − 2·1 = <b>10</b>. Positive, so <b>w</b> is counter-clockwise from <b>v</b>.</p></div></div>
+    <div class="q" data-l="1"><p>î × ĵ = ?</p><div class="sol"><p>(1,0,0) × (0,1,0) = (0·0 − 0·1, 0·0 − 1·0, 1·1 − 0·0) = <b>(0, 0, 1) = k̂</b>.</p></div></div>
+    <div class="q" data-l="2"><p>(2, 1, 0) × (1, 3, 0) = ?</p><div class="sol"><p>(1·0 − 0·3, 0·1 − 2·0, 2·3 − 1·1) = <b>(0, 0, 5)</b>. It points straight up, and 5 is the 2D area of those two vectors.</p></div></div>
+    <div class="q" data-l="2"><p>(1, 2, 3) × (4, 5, 6) = ?</p><div class="sol"><p>(2·6 − 3·5, 3·4 − 1·6, 1·5 − 2·4) = <b>(−3, 6, −3)</b>. Check: (1,2,3)·(−3,6,−3) = −3 + 12 − 9 = 0 ✓.</p></div></div>
+    <div class="q" data-l="2"><p>Find the area of the triangle with corners (0,0,0), (1,2,3) and (4,5,6).</p><div class="sol"><p>Half the parallelogram: ½|(−3, 6, −3)| = ½√54 = <b>(3√6)/2 ≈ 3.674</b>.</p></div></div>
+    <div class="q" data-l="3"><p>Find a normal vector to the plane through (1,0,0), (0,1,0) and (0,0,1), and the plane's equation.</p><div class="sol"><p>Two edges are (−1, 1, 0) and (−1, 0, 1). Their cross product is (1·1 − 0·0, 0·(−1) − (−1)·1, (−1)·0 − 1·(−1)) = (1, 1, 1). The plane is <b>x + y + z = 1</b>.</p></div></div>
+    <div class="q" data-l="3"><p>Why is <b>v</b> × <b>v</b> = <b>0</b>, and why does that force <b>w</b> × <b>v</b> = −<b>v</b> × <b>w</b>?</p><div class="sol"><p>A parallelogram on one repeated vector is flat, with area 0. Since the cross product is linear in each slot, 0 = (<b>v</b>+<b>w</b>) × (<b>v</b>+<b>w</b>) = <b>v</b>×<b>v</b> + <b>v</b>×<b>w</b> + <b>w</b>×<b>v</b> + <b>w</b>×<b>w</b> = <b>v</b>×<b>w</b> + <b>w</b>×<b>v</b>.</p></div></div>
+    <div class="q" data-l="4"><p>Find the volume of the box (parallelepiped) with edges (1,0,0), (1,1,0) and (1,1,1).</p><div class="sol"><p>Volume = |(1,0,0) · ((1,1,0) × (1,1,1))|. Here (1,1,0) × (1,1,1) = (1·1 − 0·1, 0·1 − 1·1, 1·1 − 1·1) = (1, −1, 0), and dotting with (1,0,0) gives <b>1</b>. (It equals the determinant of the triangular matrix with those columns: 1·1·1.)</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch10"> Mark chapter 10 as done</label>
+</section>
+
+<!-- ===================== CHAPTER 11 ===================== -->
+<section class="chapter" id="ch11" data-toc="11 · Cross products via transformations" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 11</div><h2>Cross products in the light of linear transformations</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=BaM7OCEm3G0" target="_blank" rel="noopener"><span class="play"></span>Watch: Cross products in the light of linear transformations | Chapter 11</a></header>
+  <p class="tldr">The volume of the box with edges <b>x</b>, <b>v</b>, <b>w</b> is a linear function of <b>x</b>, so by duality it equals <b>p</b>·<b>x</b> for one special vector <b>p</b>. That <b>p</b> is <b>v</b> × <b>w</b>, and the geometry says why it's perpendicular and has length equal to the area.</p>
+  <p>Fix <b>v</b> and <b>w</b> and let <b>x</b> = (x, y, z) vary. Define</p>
+  <div class="eq">f(<b>x</b>) = det[ <b>x</b> &nbsp;<b>v</b> &nbsp;<b>w</b> ] = signed volume of the box with edges <b>x</b>, <b>v</b>, <b>w</b>.</div>
+  <p><b>Step 1, f is linear:</b> the determinant is linear in each column. So f is a linear map from 3D to the number line, and has a 1×3 matrix.</p>
+  <p><b>Step 2, duality:</b> every 1×3 matrix is "dot with some vector" (chapter 9). So there's a vector <b>p</b> with f(<b>x</b>) = <b>p</b>·<b>x</b> for every <b>x</b>.</p>
+  <p><b>Step 3, compute p:</b> expand the determinant down its first column, x(v₂w₃ − v₃w₂) + y(v₃w₁ − v₁w₃) + z(v₁w₂ − v₂w₁), and read off the coefficients. They are exactly the cross product formula. That's why the "fake determinant with î, ĵ, k̂" trick works: it's this calculation with the unknowns replaced by basis vectors.</p>
+  <p><b>Step 4, geometry tells us what p is:</b> the box's volume = (area of the base parallelogram on <b>v</b>, <b>w</b>) × (height of <b>x</b> above that base). The height is the component of <b>x</b> perpendicular to the base. So f(<b>x</b>) = "project <b>x</b> onto the perpendicular direction, then multiply by the area". And dotting with <b>p</b> means projecting onto <b>p</b> and multiplying by |<b>p</b>|. For those to agree for every <b>x</b>, <b>p</b> must be perpendicular to <b>v</b> and <b>w</b>, with length equal to the area. The sign makes (<b>v</b>, <b>w</b>, <b>p</b>) right-handed.</p>
+  <figure class="fig" data-fig="crossDual"><figcaption>Move <b>x</b> with the sliders. The box (edges <b>x</b>, <b>v</b>, <b>w</b>) changes volume, and the readout shows that det[x v w] equals p·x where p = v × w (teal). Slide <b>x</b> parallel to the base and the volume doesn't change. Only the height counts.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>Recovering p</h4>
+  <p>Take <b>v</b> = (1, 0, 0) and <b>w</b> = (0, 2, 0). Then det[<b>x</b> <b>v</b> <b>w</b>] = x(0·0 − 0·2) + y(0·0 − 1·0) + z(1·2 − 0·0) = 2z. So <b>p</b> = (0, 0, 2) = <b>v</b> × <b>w</b>: it points straight up (perpendicular to the floor where <b>v</b> and <b>w</b> lie), with length 2, the area of the 1 × 2 rectangle.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"The î ĵ k̂ determinant is a genuine determinant."</b> You can't put vectors inside a matrix of numbers. It's a memory aid whose meaning is the duality argument above.</li>
+    <li><b>"Duality only works for dot products."</b> It's a general principle: any linear map to numbers is "pair with some fixed vector".</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>With <b>v</b> = î and <b>w</b> = ĵ, write f(<b>x</b>) = det[<b>x</b> î ĵ] as a formula in x, y, z. What is <b>p</b>?</p><div class="sol"><p>f = z (the height of <b>x</b> above the floor, since the base is the unit square). <b>p</b> = (0, 0, 1) = î × ĵ.</p></div></div>
+    <div class="q" data-l="2"><p><b>v</b> = (1, 1, 0) and <b>w</b> = (0, 1, 1). Compute <b>p</b> = <b>v</b> × <b>w</b>, then check f(1, 0, 0) = <b>p</b>·(1, 0, 0) with a direct determinant.</p><div class="sol"><p><b>p</b> = (1·1 − 0·1, 0·0 − 1·1, 1·1 − 1·0) = <b>(1, −1, 1)</b>, so <b>p</b>·(1, 0, 0) = 1. Directly, det with rows (1,0,0), (1,1,0), (0,1,1) = 1·(1·1 − 0·1) − 0 + 0 = 1 ✓. (A determinant doesn't change when you swap rows for columns.)</p></div></div>
+    <div class="q" data-l="2"><p>Why is f(<b>v</b>) = 0? What does that tell you about <b>p</b>·<b>v</b>?</p><div class="sol"><p>The box with edges <b>v</b>, <b>v</b>, <b>w</b> is flat, so its volume is 0. So <b>p</b>·<b>v</b> = 0: <b>p</b> is perpendicular to <b>v</b>. The same argument gives <b>p</b> ⟂ <b>w</b>.</p></div></div>
+    <div class="q" data-l="3"><p>With <b>v</b> = (1,2,3) and <b>w</b> = (4,5,6), compute f(1, 1, 1) two ways and explain the answer.</p><div class="sol"><p><b>p</b> = (−3, 6, −3), so <b>p</b>·(1,1,1) = −3 + 6 − 3 = <b>0</b>. Directly, rows (1,1,1), (1,2,3), (4,5,6): 1(12 − 15) − 1(6 − 12) + 1(5 − 8) = −3 + 6 − 3 = 0 ✓. It's zero because (1,1,1) = ⅓[(4,5,6) − (1,2,3)] lies in the plane of <b>v</b> and <b>w</b>, so the box is flat.</p></div></div>
+    <div class="q" data-l="3"><p>Explain in one or two sentences why |<b>v</b> × <b>w</b>| must equal the area of the parallelogram.</p><div class="sol"><p>Choose <b>x</b> to be a unit vector perpendicular to the base. Then the box has height 1, so its volume is the base area. But the volume is also <b>p</b>·<b>x</b> = |<b>p</b>|, because <b>x</b> points along <b>p</b>. So |<b>p</b>| is the area.</p></div></div>
+    <div class="q" data-l="4"><p>Show that <b>u</b>·(<b>v</b> × <b>w</b>) = <b>v</b>·(<b>w</b> × <b>u</b>) (the "cyclic" property).</p><div class="sol"><p>The left side is det[<b>u</b> <b>v</b> <b>w</b>] by the duality definition. The right side is det[<b>v</b> <b>w</b> <b>u</b>]. Moving <b>u</b> from the first column to the last takes two swaps (past <b>v</b>, then past <b>w</b>), and each swap flips the sign, so the determinant is unchanged. Geometrically, it's the same box.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch11"> Mark chapter 11 as done</label>
+</section>

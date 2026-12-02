@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>icon</title>
+<style>
+*{margin:0;padding:0}
+html,body{width:512px;height:512px;overflow:hidden;background:transparent}
+svg{display:block}
+</style></head>
+<body>
+<svg id="s" width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16203a"/><stop offset="1" stop-color="#0b0e15"/></linearGradient>
+    <radialGradient id="glow" cx=".7" cy=".25" r=".7"><stop offset="0" stop-color="rgba(122,169,255,.35)"/><stop offset="1" stop-color="rgba(122,169,255,0)"/></radialGradient>
+    <marker id="hi" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4fd48e"/></marker>
+    <marker id="hj" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6f6f"/></marker>
+    <clipPath id="clipR"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g id="frame">
+    <rect id="bgr" width="512" height="512" rx="112" fill="url(#bg)"/>
+    <rect id="glowr" width="512" height="512" rx="112" fill="url(#glow)"/>
+  </g>
+  <!-- artwork: grid under M=[[1.5,-0.5],[0.5,1]], parallelogram, i-hat and j-hat -->
+  <g id="art" transform="translate(256 256)">
+    <g transform="scale(1 -1)">
+      <g id="tg" stroke="rgba(122,169,255,.40)" stroke-width="3" fill="none"></g>
+      <g transform="translate(-75 -112.5) scale(150)">
+        <polygon points="0,0 1.5,0.5 1,1.5 -0.5,1" fill="rgba(255,194,79,.42)" stroke="#ffc24f" stroke-width=".06" stroke-linejoin="round"/>
+        <line x1="0" y1="0" x2="1.38" y2="0.46" stroke="#4fd48e" stroke-width=".17" stroke-linecap="round" marker-end="url(#hi)"/>
+        <line x1="0" y1="0" x2="-0.44" y2="0.88" stroke="#ff6f6f" stroke-width=".17" stroke-linecap="round" marker-end="url(#hj)"/>
+        <circle cx="0" cy="0" r=".1" fill="#eef0f5"/>
+      </g>
+    </g>
+  </g>
+</svg>
+<script>
+const p=new URLSearchParams(location.search),mask=p.get('mask')==='1';
+const NS='http://www.w3.org/2000/svg',tg=document.getElementById('tg');
+const M=(x,y)=>[1.5*x-0.5*y,0.5*x+y];
+const S=150,ox=-75,oy=-112.5;
+for(let k=-8;k<=8;k++){[[[k,-9],[k,9]],[[-9,k],[9,k]]].forEach(([a,b])=>{const A=M(...a),B=M(...b);const l=document.createElementNS(NS,'line');
+  l.setAttribute('x1',ox+A[0]*S);l.setAttribute('y1',oy+A[1]*S);l.setAttribute('x2',ox+B[0]*S);l.setAttribute('y2',oy+B[1]*S);tg.appendChild(l);});}
+const art=document.getElementById('art');
+if(mask){ // full-bleed square; keep artwork inside the central 80% safe zone
+  document.getElementById('bgr').setAttribute('rx','0');document.getElementById('glowr').setAttribute('rx','0');
+  art.setAttribute('transform','translate(256 256) scale(.8)');
+  art.setAttribute('clip-path','');
+}else{
+  art.setAttribute('clip-path','url(#clipR)');art.setAttribute('transform','translate(256 256)');
+  // clip the grid to the rounded square
+  const g=document.createElementNS(NS,'g');g.setAttribute('clip-path','url(#clipR)');art.parentNode.insertBefore(g,art);g.appendChild(art);art.removeAttribute('clip-path');
+}
+</script>
+</body></html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>banner</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;height:630px;overflow:hidden;background:#0b0e15}
+body{font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;color:#eef0f5;position:relative}
+.bg{position:absolute;inset:0;background:
+  radial-gradient(900px 500px at 85% 30%,rgba(122,169,255,.18),transparent 60%),
+  radial-gradient(700px 420px at 0% 100%,rgba(255,194,79,.10),transparent 60%),
+  linear-gradient(135deg,#0b0e15 0%,#111827 100%)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:40px 40px}
+.left{position:absolute;left:68px;top:64px;width:600px}
+.kicker{font-size:19px;font-weight:700;letter-spacing:.16em;color:#ffc24f;text-transform:uppercase}
+h1{font-size:86px;line-height:.98;font-weight:800;letter-spacing:-.025em;margin-top:22px}
+h1 span{background:linear-gradient(90deg,#7aa9ff,#cf93ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:25px;line-height:1.38;color:#b9c0cf;margin-top:24px;width:580px}
+.sub b{color:#eef0f5;font-weight:650}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px;width:620px}
+.chip{font-size:19px;font-weight:650;padding:10px 16px;border-radius:12px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);color:#e6e9f0}
+.chip i{font-style:normal;color:#4fd48e;margin-right:6px}
+.foot{position:absolute;left:68px;bottom:40px;font-size:18px;color:#8790a3;letter-spacing:.02em}
+.foot b{color:#c5cbd8;font-weight:600}
+svg.art{position:absolute;right:28px;top:40px}
+</style></head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+<div class="left">
+  <div class="kicker">Interactive study guide</div>
+  <h1>Linear Algebra,<br><span>Visually</span></h1>
+  <p class="sub">All 16 chapters of 3Blue1Brown's <b>Essence of Linear Algebra</b>: explained, animated, and drilled with real practice.</p>
+  <div class="chips">
+    <div class="chip"><i>●</i>18 draggable figures</div>
+    <div class="chip"><i>●</i>370 quiz questions</div>
+    <div class="chip"><i>●</i>53 Python problems</div>
+    <div class="chip"><i>●</i>10 full-length tests</div>
+  </div>
+</div>
+<div class="foot"><b>Free</b> · one HTML file · works on your phone · ML &amp; deep-learning links in every chapter</div>
+<svg class="art" width="520" height="560" viewBox="-5 -5.4 10 10.8" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="hi" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4fd48e"/></marker>
+    <marker id="hj" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6f6f"/></marker>
+    <marker id="hv" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffc24f"/></marker>
+    <clipPath id="c"><circle cx="0" cy="0" r="4.9"/></clipPath>
+  </defs>
+  <!-- y axis flipped: use transform scale(1,-1) -->
+  <g transform="scale(1,-1)">
+    <circle cx="0" cy="0" r="4.9" fill="rgba(13,16,24,.75)" stroke="rgba(255,255,255,.10)" stroke-width=".03"/>
+    <g clip-path="url(#c)">
+      <!-- original grid -->
+      <g stroke="rgba(255,255,255,.07)" stroke-width=".025" id="og"></g>
+      <!-- transformed grid M = [[1.5,-0.5],[0.5,1]] : columns i'=(1.5,0.5) j'=(-0.5,1) -->
+      <g stroke="rgba(122,169,255,.55)" stroke-width=".03" id="tg"></g>
+      <!-- parallelogram spanned by i' and j' -->
+      <polygon points="0,0 1.5,0.5 1,1.5 -0.5,1" fill="rgba(255,194,79,.30)" stroke="#ffc24f" stroke-width=".045"/>
+      <!-- test vector -->
+      <line x1="0" y1="0" x2="-3" y2="1.2" stroke="#ffc24f" stroke-width=".09" marker-end="url(#hv)" opacity=".95"/>
+      <line x1="0" y1="0" x2="1.5" y2="0.5" stroke="#4fd48e" stroke-width=".11" marker-end="url(#hi)"/>
+      <line x1="0" y1="0" x2="-0.5" y2="1" stroke="#ff6f6f" stroke-width=".11" marker-end="url(#hj)"/>
+    </g>
+  </g>
+  <g font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700">
+    <text x="1.75" y="-0.35" font-size=".5" fill="#4fd48e">î</text>
+    <text x="-1.05" y="-1.15" font-size=".5" fill="#ff6f6f">ĵ</text>
+    <text x="-3.55" y="-1.25" font-size=".46" fill="#ffc24f">v</text>
+    <text x="-0.12" y="-0.68" font-size=".27" fill="#ffe3a6">area = det</text>
+  </g>
+  <!-- matrix card -->
+  <g transform="translate(0.45,3.3)" font-family="ui-monospace,Menlo,monospace">
+    <rect x="0" y="0" width="4.4" height="1.85" rx=".22" fill="rgba(20,25,38,.94)" stroke="rgba(255,255,255,.14)" stroke-width=".03"/>
+    <text x=".22" y="1.06" font-size=".32" fill="#8790a3">det</text>
+    <path d="M0.95 .28 v1.3 M2.85 .28 v1.3" stroke="#c5cbd8" stroke-width=".04"/>
+    <text x="1.1" y=".78" font-size=".36" fill="#4fd48e">1.5</text><text x="1.95" y=".78" font-size=".36" fill="#ff6f6f">−0.5</text>
+    <text x="1.1" y="1.4" font-size=".36" fill="#4fd48e">0.5</text><text x="2.1" y="1.4" font-size=".36" fill="#ff6f6f">1</text>
+    <text x="3.0" y="1.08" font-size=".36" fill="#ffc24f">=1.75</text>
+  </g>
+  <!-- code card -->
+  <g transform="translate(1.05,-5.15)" font-family="ui-monospace,Menlo,monospace" font-size=".27">
+    <rect x="0" y="0" width="3.85" height="1.45" rx=".2" fill="rgba(20,25,38,.92)" stroke="rgba(255,255,255,.14)" stroke-width=".03"/>
+    <text x=".22" y=".48"><tspan fill="#d38cf0">def</tspan><tspan fill="#6cb4f5"> attention</tspan><tspan fill="#c5cbd8">(q, K, V):</tspan></text>
+    <text x=".22" y=".86" fill="#c5cbd8">  w = softmax(K@q/√d)</text>
+    <text x=".22" y="1.22"><tspan fill="#d38cf0">  return</tspan><tspan fill="#c5cbd8"> w @ V </tspan><tspan fill="#4fd48e">✓ 4/4</tspan></text>
+  </g>
+</svg>
+<script>
+const og=document.getElementById('og'),tg=document.getElementById('tg');const NS='http://www.w3.org/2000/svg';
+const L=(g,x1,y1,x2,y2)=>{const l=document.createElementNS(NS,'line');l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);g.appendChild(l);};
+const M=(x,y)=>[1.5*x-0.5*y,0.5*x+1*y];
+for(let k=-8;k<=8;k++){L(og,k,-8,k,8);L(og,-8,k,8,k);let a=M(k,-12),b=M(k,12);L(tg,a[0],a[1],b[0],b[1]);a=M(-12,k);b=M(12,k);L(tg,a[0],a[1],b[0],b[1]);}
+</script>
+</body></html>

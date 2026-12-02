@@ -1,0 +1,210 @@
+
+<!-- ===================== CHAPTER 1 ===================== -->
+<section class="chapter" id="ch1" data-toc="1 · Vectors" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 1</div><h2>Vectors, what even are they?</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=fNk_zzaMoSs" target="_blank" rel="noopener"><span class="play"></span>Watch: Vectors | Chapter 1</a></header>
+  <p class="tldr">A vector is an arrow that starts at the origin. Equivalently, it's the list of numbers saying how to walk to its tip. You can add vectors and you can scale them, and the rest of linear algebra is built on those two moves.</p>
+  <p>People mean three slightly different things by "vector":</p>
+  <ul>
+    <li><b>Physics:</b> an arrow with a length and a direction. Slide it around and it's the same vector.</li>
+    <li><b>Computer science:</b> an ordered list of numbers, like (house size, price). Order matters.</li>
+    <li><b>Mathematics:</b> anything you can sensibly add and scale. We come back to this in chapter 16.</li>
+  </ul>
+  <p>Linear algebra moves back and forth between the first two. Plant every arrow with its tail at the origin, and then each arrow matches exactly one list of numbers. The vector (3, −2) means "walk 3 right, then 2 down". The numbers are its <b>coordinates</b>.</p>
+  <p><b>Adding</b> <b>v</b> + <b>w</b>: put the tail of <b>w</b> on the tip of <b>v</b>. The sum is the arrow from the origin to where you end up. It's "do one movement, then the other", and in coordinates you add matching entries: (1, 2) + (3, −1) = (4, 1).</p>
+  <p><b>Scaling</b> by a number c (a <b>scalar</b>) stretches the arrow by c, flipping it around if c is negative. In coordinates, multiply every entry: 2·(1, 2) = (2, 4).</p>
+  <figure class="fig" data-fig="vectors"><figcaption>Drag the tips of <b>v</b> (gold) and <b>w</b> (purple). The faded purple copy of <b>w</b> starts at the tip of <b>v</b>; the green arrow is the sum. Move the slider to scale <b>v</b> by c (dashed).</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>Add and scale</h4>
+  <p>Let <b>v</b> = (1, 2) and <b>w</b> = (3, −1).</p>
+  <ul><li><b>v</b> + <b>w</b> = (1+3, 2+(−1)) = (4, 1).</li>
+  <li>2<b>v</b> = (2, 4), and −1.5<b>w</b> = (−4.5, 1.5).</li>
+  <li><b>w</b> − <b>v</b> = (2, −3). That's the arrow from the tip of <b>v</b> to the tip of <b>w</b>: v + (w − v) = w.</li></ul></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"A vector and a point are the same thing."</b> We often stand for a vector by its tip, but adding two <em>points</em> doesn't mean anything until you treat them as arrows from an origin.</li>
+    <li><b>"Vectors only live in 2D or 3D."</b> A list of 50 numbers is a perfectly good vector. You just can't draw it, and you don't need to.</li>
+    <li><b>"Negative scaling shrinks."</b> It flips the direction. −2<b>v</b> is twice as long as <b>v</b> and points the opposite way.</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Compute (2, 5) + (−3, 1).</p><div class="sol"><p>(2 − 3, 5 + 1) = <b>(−1, 6)</b>.</p></div></div>
+    <div class="q" data-l="1"><p>Compute 3·(1, −2).</p><div class="sol"><p><b>(3, −6)</b>: three times as long, same direction.</p></div></div>
+    <div class="q" data-l="1"><p>Compute 2(1, 4) − (3, −1).</p><div class="sol"><p>(2, 8) − (3, −1) = (2 − 3, 8 + 1) = <b>(−1, 9)</b>.</p></div></div>
+    <div class="q" data-l="2"><p>Find c with c·(2, −3) = (−5, 7.5).</p><div class="sol"><p>From the first entry, 2c = −5, so c = −2.5. Check the second: −2.5 · −3 = 7.5 ✓. So <b>c = −2.5</b>: the vector is flipped and made 2.5 times longer.</p></div></div>
+    <div class="q" data-l="2"><p>How long is (3, 4)? Find the vector of length 1 pointing the same way.</p><div class="sol"><p>Pythagoras: √(3² + 4²) = √25 = <b>5</b>. Divide by 5 to get the unit vector <b>(0.6, 0.8)</b>; check: 0.36 + 0.64 = 1 ✓.</p></div></div>
+    <div class="q" data-l="2"><p>You know <b>v</b> + <b>w</b> = (4, 1) and <b>v</b> − <b>w</b> = (2, 5). Find <b>v</b> and <b>w</b>.</p><div class="sol"><p>Add the two equations: 2<b>v</b> = (6, 6), so <b>v</b> = (3, 3). Then <b>w</b> = (4, 1) − (3, 3) = <b>(1, −2)</b>. Check: (3, 3) − (1, −2) = (2, 5) ✓.</p></div></div>
+    <div class="q" data-l="3"><p>Show that the midpoint between the tips of <b>v</b> and <b>w</b> is ½(<b>v</b> + <b>w</b>).</p><div class="sol"><p>Start at the tip of <b>v</b> and go halfway along the arrow <b>w</b> − <b>v</b>, which runs from tip to tip: <b>v</b> + ½(<b>w</b> − <b>v</b>) = ½<b>v</b> + ½<b>w</b>. It's symmetric in <b>v</b> and <b>w</b>, as a midpoint should be. It's also the centre of the parallelogram with sides <b>v</b> and <b>w</b>.</p></div></div>
+    <div class="q" data-l="4"><p>List every vector of length exactly 5 whose coordinates are whole numbers ≥ 0.</p><div class="sol"><p>We need x² + y² = 25 with x, y ≥ 0. Trying x = 0…5 gives y² = 25, 24, 21, 16, 9, 0. Only 25, 16, 9 and 0 are perfect squares, so the answers are <b>(0, 5), (3, 4), (4, 3), (5, 0)</b>.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch1"> Mark chapter 1 as done</label>
+</section>
+
+<!-- ===================== CHAPTER 2 ===================== -->
+<section class="chapter" id="ch2" data-toc="2 · Span, basis, combinations" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 2</div><h2>Linear combinations, span, and basis vectors</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=k7RM-ot2NWY" target="_blank" rel="noopener"><span class="play"></span>Watch: Linear combinations, span, and basis vectors | Chapter 2</a></header>
+  <p class="tldr">Coordinates are amounts by which you scale the basis vectors. The span of some vectors is every place you can reach by scaling and adding them. A basis is a set of vectors that reaches everything, with none wasted.</p>
+  <p>Look at the coordinates (3, −2) again: they say "3 times <span class="ci">î</span> plus −2 times <span class="cj">ĵ</span>". <span class="ci">î</span> = (1, 0) and <span class="cj">ĵ</span> = (0, 1) are the <b>basis vectors</b> of the usual coordinate system, and coordinates are the scalars you apply to them.</p>
+  <p>Nothing forces you to use î and ĵ. Pick any two vectors <b>v</b> and <b>w</b>. A sum like a<b>v</b> + b<b>w</b> is a <b>linear combination</b>. If you fix one scalar and vary the other, the tip traces a straight line, which is where the name comes from.</p>
+  <p>The <b>span</b> of <b>v</b> and <b>w</b> is the set of every linear combination: all the places you can reach. For two vectors in the plane there are three possibilities:</p>
+  <ul><li>they point in different directions: the span is the <b>whole plane</b>;</li>
+  <li>they line up (one is a multiple of the other): the span is a <b>line</b> through the origin;</li>
+  <li>both are zero: the span is just the <b>origin</b>.</li></ul>
+  <p>Vectors are <b>linearly dependent</b> when one of them is redundant because it's already in the span of the others. Otherwise they are <b>linearly independent</b>: each one adds a new direction. In 3D, three vectors span all of space unless the third lies in the plane of the first two.</p>
+  <p>A <b>basis</b> is a linearly independent set that spans the space. Each vector then has exactly one recipe in terms of the basis, so the coordinates are unique. Different bases give different coordinates for the same arrow; that's chapter 13.</p>
+  <figure class="fig" data-fig="span"><figcaption>Drag <b>v</b> and <b>w</b>, and use the sliders to choose a and b. The gold arrow is a<b>v</b> + b<b>w</b>. Press <b>Wander</b> to let a and b drift, leaving a trail: it covers the plane, until you line <b>v</b> and <b>w</b> up and the trail gets stuck on one line.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>Finding the recipe</h4>
+  <p>Write (5, 1) as a·(1, 1) + b·(1, −1). Matching entries gives a + b = 5 and a − b = 1. Adding them: 2a = 6, so a = 3 and b = 2. Check: 3(1, 1) + 2(1, −1) = (3+2, 3−2) = (5, 1) ✓. Since (1, 1) and (1, −1) are independent, this recipe is the only one.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Two vectors always span a plane."</b> Only if they point in different directions. (2, 4) and (−1, −2) span just a line.</li>
+    <li><b>"Dependent means parallel."</b> For two vectors, yes. For three or more, no: (1, 0, 0), (0, 1, 0) and (1, 1, 0) are dependent although no two of them are parallel.</li>
+    <li><b>"There's one correct basis."</b> Any two independent vectors form a basis of the plane. î and ĵ are just the convenient default.</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Write (7, −3) as a combination of î and ĵ.</p><div class="sol"><p><b>7î − 3ĵ</b>. The coordinates are the scalars.</p></div></div>
+    <div class="q" data-l="1"><p>Is (2, 4) in the span of (1, 2)?</p><div class="sol"><p>Yes: (2, 4) = 2·(1, 2). The span of one nonzero vector is the line through it.</p></div></div>
+    <div class="q" data-l="2"><p>Are (2, −6) and (−1, 3) linearly independent? What is their span?</p><div class="sol"><p><b>Dependent</b>: (2, −6) = −2·(−1, 3). Their span is the line y = −3x.</p></div></div>
+    <div class="q" data-l="2"><p>For which k are (1, k) and (k, 4) dependent?</p><div class="sol"><p>Dependent exactly when the area they span is 0: 1·4 − k·k = 0, so k² = 4 and <b>k = 2 or k = −2</b>. Check k = 2: (2, 4) = 2·(1, 2) ✓. Check k = −2: (−2, 4) = −2·(1, −2) ✓.</p></div></div>
+    <div class="q" data-l="2"><p>Write (4, 7) in the basis (2, 1), (1, 3).</p><div class="sol"><p>Solve a(2, 1) + b(1, 3) = (4, 7), that is, 2a + b = 4 and a + 3b = 7. From the first, b = 4 − 2a. Substituting: a + 12 − 6a = 7, so a = 1 and b = 2. Check: (2, 1) + (2, 6) = (4, 7) ✓. Coordinates: <b>(1, 2)</b>.</p></div></div>
+    <div class="q" data-l="3"><p>What is the span of (1, 0, 1), (0, 1, 1) and (1, 1, 2) in 3D? Give an equation for it.</p><div class="sol"><p>(1, 1, 2) = (1, 0, 1) + (0, 1, 1), so the third vector is redundant. The first two are independent, so the span is a <b>plane</b>. Every point x(1,0,1) + y(0,1,1) = (x, y, x + y) satisfies <b>z = x + y</b>, and every point with z = x + y has that form. Check (1, 1, 2): 2 = 1 + 1 ✓.</p></div></div>
+    <div class="q" data-l="3"><p>Why can't three vectors in the plane ever be linearly independent?</p><div class="sol"><p>If the first two are dependent, we're done. If they're independent, they span the whole plane, so the third is already in their span and is redundant. In both cases one vector is redundant.</p></div></div>
+    <div class="q" data-l="4"><p>Show that if <b>v</b> and <b>w</b> are independent in 2D, every vector has <em>exactly one</em> recipe a<b>v</b> + b<b>w</b>.</p><div class="sol"><p><b>At least one</b>: independent vectors in 2D span the plane. <b>At most one</b>: suppose a<b>v</b> + b<b>w</b> = a'<b>v</b> + b'<b>w</b>. Then (a − a')<b>v</b> = (b' − b)<b>w</b>. If a ≠ a', divide to get <b>v</b> as a multiple of <b>w</b>, which contradicts independence. So a = a', and then (b' − b)<b>w</b> = 0 with <b>w</b> ≠ 0 gives b = b'.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch2"> Mark chapter 2 as done</label>
+</section>
+
+<!-- ===================== CHAPTER 3 ===================== -->
+<section class="chapter" id="ch3" data-toc="3 · Linear transformations & matrices" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 3</div><h2>Linear transformations and matrices</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=kYB8IZa5AuE" target="_blank" rel="noopener"><span class="play"></span>Watch: Linear transformations and matrices | Chapter 3</a></header>
+  <p class="tldr">A linear transformation keeps grid lines parallel and evenly spaced and leaves the origin fixed. Its matrix lists where î and ĵ land, as columns.</p>
+  <p>This chapter is the one you asked about, so the full explanation and the big interactive figure are <a href="#q-lt">up in "How matrices move vectors"</a>. Here's the short version, plus a game to practise <em>reading</em> a transformation.</p>
+  <ul>
+    <li><b>Linear</b> = lines stay lines, the origin stays put, and the grid stays evenly spaced.</li>
+    <li>So T(x, y) = x·T(î) + y·T(ĵ), and two landing spots pin down everything.</li>
+    <li>Put T(î) and T(ĵ) in as columns. Matrix × vector = combination of those columns.</li>
+  </ul>
+  <figure class="fig" data-fig="guess"><figcaption><b>Guess the matrix.</b> The blue grid has been transformed; the green dot is where î landed and the red dot is where ĵ landed. Type the matrix you think did it and press <b>Check</b>. Your guess is drawn in gold so you can compare.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>A rotation applied to a vector</h4>
+  <p>A 90° counter-clockwise rotation sends î → (0, 1) and ĵ → (−1, 0), so its matrix is <m>0 −1; 1 0</m>. Applied to (3, 2): 3·(0, 1) + 2·(−1, 0) = (−2, 3). Sanity check: the original makes a right angle with the result, because (3, 2)·(−2, 3) = −6 + 6 = 0.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Columns vs rows doesn't matter."</b> It does: <m>1 2; 0 1</m> and <m>1 0; 2 1</m> are different shears.</li>
+    <li><b>"Any function that keeps lines straight is linear."</b> It also has to fix the origin and keep spacing even. A shift keeps lines straight but isn't linear.</li>
+    <li><b>"T(x, y) = (x², y) is linear because it's simple."</b> Doubling the input doesn't double the output, so it isn't.</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Apply <m>1 3; −2 0</m> to (5, 7).</p><div class="sol"><p>5·(1, −2) + 7·(3, 0) = (5 + 21, −10 + 0) = <b>(26, −10)</b>.</p></div></div>
+    <div class="q" data-l="1"><p>A transformation sends î → (−2, 1) and ĵ → (0, 4). What is its matrix?</p><div class="sol"><p>Those are the columns: <m>−2 0; 1 4</m>.</p></div></div>
+    <div class="q" data-l="2"><p>Apply that matrix, <m>−2 0; 1 4</m>, to (3, −1).</p><div class="sol"><p>3·(−2, 1) + (−1)·(0, 4) = (−6, 3) + (0, −4) = <b>(−6, −1)</b>.</p></div></div>
+    <div class="q" data-l="2"><p>Write down the matrices for reflecting across (a) the x-axis and (b) the line y = x.</p><div class="sol"><p>(a) î stays, ĵ → (0, −1): <m>1 0; 0 −1</m>. (b) The reflection swaps î and ĵ: <m>0 1; 1 0</m>.</p></div></div>
+    <div class="q" data-l="2"><p>Are these linear? T₁(x, y) = (x + 1, y), T₂(x, y) = (y, x − y), T₃(x, y) = (xy, 0).</p><div class="sol"><p>T₁: <b>no</b>, because T₁(0, 0) = (1, 0) moves the origin. T₂: <b>yes</b>, with matrix <m>0 1; 1 −1</m>. T₃: <b>no</b>, because T₃(2, 2) = (4, 0) but 2·T₃(1, 1) = (2, 0).</p></div></div>
+    <div class="q" data-l="3"><p>A shear keeps î fixed and sends (1, 1) to (3, 1). Find the matrix.</p><div class="sol"><p>ĵ = (1, 1) − î, so T(ĵ) = (3, 1) − (1, 0) = (2, 1). Matrix <m>1 2; 0 1</m>. Check: (1, 1) → (1 + 2, 0 + 1) = (3, 1) ✓.</p></div></div>
+    <div class="q" data-l="3"><p>Explain why the rotation-by-θ matrix is <m>cos θ, −sin θ; sin θ, cos θ</m>.</p><div class="sol"><p>Rotating î by θ puts it at the point at angle θ on the unit circle: (cos θ, sin θ). ĵ starts 90° further round, so it lands at angle θ + 90°: (cos(θ+90°), sin(θ+90°)) = (−sin θ, cos θ). Those are the two columns.</p></div></div>
+    <div class="q" data-l="4"><p>A linear map sends (1, 2) → (4, 1) and (3, 5) → (10, 4). Find its matrix.</p><div class="sol"><p>We need M·<m>1 3; 2 5</m> = <m>4 10; 1 4</m>. The matrix <m>1 3; 2 5</m> has det 5 − 6 = −1, so its inverse is <m>−5 3; 2 −1</m>. Then</p><p>M = <m>4 10; 1 4</m><m>−5 3; 2 −1</m> = <m>−20+20, 12−10; −5+8, 3−4</m> = <m>0 2; 3 −1</m>.</p><p>Check: (1, 2) → (0 + 4, 3 − 2) = (4, 1) ✓, and (3, 5) → (0 + 10, 9 − 5) = (10, 4) ✓.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch3"> Mark chapter 3 as done</label>
+</section>
+
+<!-- ===================== CHAPTER 4 ===================== -->
+<section class="chapter" id="ch4" data-toc="4 · Matrix multiplication" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 4</div><h2>Matrix multiplication as composition</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=XkY2DOUCWMU" target="_blank" rel="noopener"><span class="play"></span>Watch: Matrix multiplication as composition | Chapter 4</a></header>
+  <p class="tldr">Doing one transformation and then another is again a linear transformation. Its matrix is the product, which you read right to left: in BA, A happens first.</p>
+  <p>Rotate the plane, then shear it. The combined effect still fixes the origin and keeps the grid even, so it's linear and has its own matrix. That matrix is called the <b>product</b>. If A goes first and B second, we write <b>BA</b>, because it acts on a vector as B(A<b>v</b>). The order looks backwards, but it's the same as writing f(g(x)) for functions.</p>
+  <p><b>Computing it without memorising.</b> To get the product, follow î and ĵ through both steps:</p>
+  <ul><li>First column of BA = where î ends up = B·(first column of A).</li>
+  <li>Second column of BA = B·(second column of A).</li></ul>
+  <p>Each of those is an ordinary matrix-times-vector product, which you know how to do from chapter 3.</p>
+  <p><b>Order matters.</b> Rotating then shearing is usually different from shearing then rotating, so in general AB ≠ BA. <b>Grouping doesn't matter:</b> (AB)C = A(BC). Both mean "apply C, then B, then A" in that order. You can see it without any algebra.</p>
+  <figure class="fig" data-fig="compose"><figcaption>A happens first, then B. <b>Step through</b> plays A, then B. <b>Product in one go</b> applies BA directly, and you'll see it ends in the same place. <b>Swap order</b> exchanges A and B so you can see that AB ≠ BA.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>Rotate, then shear</h4>
+  <p>R = <m>0 −1; 1 0</m> (rotate 90°), S = <m>1 1; 0 1</m> (shear). Rotate first, so the product is SR.</p>
+  <ul><li>î: R sends it to (0, 1), then S sends (0, 1) to (1, 1).</li>
+  <li>ĵ: R sends it to (−1, 0), then S sends (−1, 0) to (−1, 0).</li></ul>
+  <p>So SR = <m>1 −1; 1 0</m>. In the other order, RS = <m>0 −1; 1 1</m>. They're different.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"AB means do A first."</b> It means do B first, because AB<b>v</b> = A(B<b>v</b>).</li>
+    <li><b>"You multiply matching entries."</b> That's a different, rarely used operation (the Hadamard product). The real product composes transformations.</li>
+    <li><b>"AB = 0 means A = 0 or B = 0."</b> No. <m>0 1; 0 0</m> squared is the zero matrix.</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Compute <m>1 2; 3 4</m><m>5 6; 7 8</m>.</p><div class="sol"><p>Columns: the left matrix times (5, 7) is (5 + 14, 15 + 28) = (19, 43), and times (6, 8) is (6 + 16, 18 + 32) = (22, 50). Result <m>19 22; 43 50</m>.</p></div></div>
+    <div class="q" data-l="1"><p>In the product ABC, which transformation happens first?</p><div class="sol"><p><b>C</b>, then B, then A. Read right to left.</p></div></div>
+    <div class="q" data-l="2"><p>A = <m>2 0; 1 1</m>, B = <m>1 3; −1 0</m>. Where does î go under AB? Then write out all of AB.</p><div class="sol"><p>B first: î → (1, −1). Then A: 1·(2, 1) + (−1)·(0, 1) = (2, 0). ĵ: B sends it to (3, 0), then A gives 3·(2, 1) = (6, 3). So AB = <m>2 6; 0 3</m>, and î goes to <b>(2, 0)</b>.</p></div></div>
+    <div class="q" data-l="2"><p>Compute the shear-then-rotate product RS for R = <m>0 −1; 1 0</m> and S = <m>1 1; 0 1</m>, and confirm it differs from SR = <m>1 −1; 1 0</m>.</p><div class="sol"><p>S first. î → (1, 0) → R gives (0, 1). ĵ → (1, 1) → R gives 1·(0,1) + 1·(−1,0) = (−1, 1). So RS = <m>0 −1; 1 1</m> ≠ SR.</p></div></div>
+    <div class="q" data-l="3"><p>Find a nonzero 2×2 matrix A with A² = 0. Describe what it does geometrically.</p><div class="sol"><p><m>0 1; 0 0</m>: î → (0, 0) and ĵ → (1, 0) = î. It flattens the plane onto the x-axis, and the x-axis then gets sent to 0. Applying it twice sends everything to 0.</p></div></div>
+    <div class="q" data-l="3"><p>Explain without any algebra why (AB)C = A(BC).</p><div class="sol"><p>Both sides describe the same thing: apply C, then B, then A. Brackets only change how you group the description, not what happens to the vector, so the results must agree.</p></div></div>
+    <div class="q" data-l="4"><p>Multiply rotation matrices R(β)R(α) to derive the cosine addition formula.</p><div class="sol"><p>Rotating by α and then by β is a rotation by α + β, so R(β)R(α) = R(α+β). The top-left entry of the product is (row 1 of R(β))·(column 1 of R(α)) = cos β cos α − sin β sin α. The top-left entry of R(α+β) is cos(α+β). So <b>cos(α+β) = cos α cos β − sin α sin β</b>. The bottom-left entry gives sin(α+β) = sin α cos β + cos α sin β.</p></div></div>
+    <div class="q" data-l="4"><p>For square matrices, show that AB = I forces BA = I too.</p><div class="sol"><p>Determinants multiply (chapter 6): det(A)·det(B) = det(I) = 1, so det A ≠ 0 and A has an inverse A⁻¹. Multiply AB = I on the left by A⁻¹: B = A⁻¹. Then BA = A⁻¹A = I.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch4"> Mark chapter 4 as done</label>
+</section>
+
+<!-- ===================== CHAPTER 5 ===================== -->
+<section class="chapter" id="ch5" data-toc="5 · 3D transformations" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 5</div><h2>Three-dimensional linear transformations</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=rHLEWRxRGiM" target="_blank" rel="noopener"><span class="play"></span>Watch: Three-dimensional linear transformations | Chapter 5</a></header>
+  <p class="tldr">Same ideas, one more arrow. A 3×3 matrix has three columns: where <span class="ci">î</span>, <span class="cj">ĵ</span> and <span class="ck">k̂</span> land.</p>
+  <p>In 3D there are three basis vectors: <span class="ci">î</span> = (1,0,0), <span class="cj">ĵ</span> = (0,1,0) and <span class="ck">k̂</span> = (0,0,1). A linear transformation of space keeps grid planes flat, parallel and evenly spaced, and fixes the origin. Any vector (x, y, z) is xî + yĵ + zk̂, so it lands at x·T(î) + y·T(ĵ) + z·T(k̂). Those three landing spots are the three columns of a 3×3 matrix.</p>
+  <p>Composition works the same way: the product of 3×3 matrices means "do the right one first", and you can compute it column by column. 3D transformations are everywhere in computer graphics, robotics and physics. Every camera view in a video game is built by multiplying 3×3 (or 4×4) matrices.</p>
+  <figure class="fig" data-fig="three"><figcaption>Drag in the scene to turn the camera (on a phone, swipe sideways). Pick a preset or type a 3×3 matrix, then press <b>Play</b> to watch the unit cube and the floor grid move. The readout gives det, the factor by which volumes scale (next chapter).</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>Apply a 3×3 matrix</h4>
+  <p>Say î → (1, 0, 2), ĵ → (0, 1, 0) and k̂ → (−1, 0, 1). The matrix is <m>1 0 −1; 0 1 0; 2 0 1</m>. The vector (1, 2, 3) lands at</p>
+  <div class="eq">1·(1,0,2) + 2·(0,1,0) + 3·(−1,0,1) = (1 − 3, 2, 2 + 3) = (−2, 2, 5).</div></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"3D needs a whole new theory."</b> It doesn't. Columns, combinations and composition work identically. Only the pictures get harder.</li>
+    <li><b>"3D rotations commute because 2D ones do."</b> 2D rotations commute with each other; 3D rotations about different axes don't (see Q6).</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Apply <m>2 0 1; 0 1 0; −1 0 3</m> to (1, −1, 2).</p><div class="sol"><p>1·(2, 0, −1) + (−1)·(0, 1, 0) + 2·(1, 0, 3) = (2 + 2, −1, −1 + 6) = <b>(4, −1, 5)</b>.</p></div></div>
+    <div class="q" data-l="1"><p>Write the matrix that rotates 90° about the z-axis (x-axis towards y-axis).</p><div class="sol"><p>î → (0, 1, 0), ĵ → (−1, 0, 0), k̂ stays: <m>0 −1 0; 1 0 0; 0 0 1</m>.</p></div></div>
+    <div class="q" data-l="2"><p>Which matrix flattens space onto the xy-plane (drops the z-coordinate to 0)?</p><div class="sol"><p>î and ĵ stay, k̂ → 0: <m>1 0 0; 0 1 0; 0 0 0</m>.</p></div></div>
+    <div class="q" data-l="2"><p>The matrix <m>2 0 0; 0 3 0; 0 0 0.5</m> scales each axis. By what factor does it change volumes?</p><div class="sol"><p>The unit cube becomes a 2 × 3 × 0.5 box, with volume <b>3</b>.</p></div></div>
+    <div class="q" data-l="3"><p>A = <m>1 0 0; 0 0 −1; 0 1 0</m> (90° about x) and B = <m>0 −1 0; 1 0 0; 0 0 1</m> (90° about z). Compute AB.</p><div class="sol"><p>B first. î → B gives (0,1,0) → A gives column 2 of A = (0, 0, 1). ĵ → (−1,0,0) → minus column 1 of A = (−1, 0, 0). k̂ → (0,0,1) → column 3 of A = (0, −1, 0). So AB = <m>0 −1 0; 0 0 −1; 1 0 0</m>.</p></div></div>
+    <div class="q" data-l="3"><p>Now compute BA and confirm 3D rotations don't commute.</p><div class="sol"><p>A first. î → (1,0,0) → B gives (0, 1, 0). ĵ → (0,0,1) → B gives (0, 0, 1). k̂ → (0,−1,0) → B gives −(−1, 0, 0) = (1, 0, 0). So BA = <m>0 0 1; 1 0 0; 0 1 0</m>, which is different from AB.</p></div></div>
+    <div class="q" data-l="4"><p>AB from Q5 is itself a rotation. Find its axis (the line that stays fixed) and its angle.</p><div class="sol"><p>Solve AB·(x, y, z) = (x, y, z), that is, (−y, −z, x) = (x, y, z). So x = −y, y = −z and z = x. Taking x = 1 gives y = −1 and z = 1, so the axis is the line through <b>(1, −1, 1)</b>. Check: AB(1, −1, 1) = (1, −1, 1) ✓.</p><p>For the angle, a rotation by θ has trace 1 + 2cos θ. The trace (sum of the diagonal) is 0 + 0 + 0 = 0, so cos θ = −½ and <b>θ = 120°</b>.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch5"> Mark chapter 5 as done</label>
+</section>
+
+<!-- ===================== CHAPTER 6 ===================== -->
+<section class="chapter" id="ch6" data-toc="6 · The determinant" data-group="The 16 chapters" data-progress>
+  <header><div class="chno">Chapter 6</div><h2>The determinant</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=Ip3X9LOh2dk" target="_blank" rel="noopener"><span class="play"></span>Watch: The determinant | Chapter 6</a></header>
+  <p class="tldr">The determinant is the factor by which a transformation scales areas (2D) or volumes (3D). It's negative when space gets flipped over, and zero when space is squashed into fewer dimensions.</p>
+  <p>Some transformations stretch space and some squash it. The determinant measures by how much: watch the unit square, whose area starts at 1. Its new area is the determinant, and every other region scales by the same factor. <a href="#q-det">Your question #1</a> above proves that this factor is ad − bc for <m>a b; c d</m>.</p>
+  <ul>
+    <li><b>det = 3</b>: every area triples.</li>
+    <li><b>det = 0.5</b>: every area halves.</li>
+    <li><b>det = 0</b>: the plane gets squashed onto a line (or a point). Very useful to detect, as the next chapter shows.</li>
+    <li><b>det &lt; 0</b>: orientation flips, like turning the sheet face-down. Before, ĵ was counter-clockwise from î; afterwards it's clockwise. The size of the number is still the area factor.</li>
+  </ul>
+  <p>In 3D, det is the volume factor (unit cube → parallelepiped). A negative sign means a right-handed set of axes became left-handed.</p>
+  <p><b>det(AB) = det(A)·det(B)</b>, and you barely need to prove it: do B, areas scale by det B; then do A, they scale by det A. In total they've scaled by the product.</p>
+  <figure class="fig" data-fig="det"><figcaption>Choose a matrix and scrub the slider from identity to the full transformation. The unit square (gold) and a circle (teal) both scale by the same factor, det. The fill turns purple when orientation flips.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>2×2 and 3×3</h4>
+  <p>det <m>2 1; −1 3</m> = 2·3 − 1·(−1) = 7: areas get 7 times bigger.</p>
+  <p>For 3×3, expand along the top row with alternating signs:</p>
+  <div class="eq">det <m>1 2 0; 0 1 3; 2 0 1</m> = 1·(1·1 − 3·0) − 2·(0·1 − 3·2) + 0·(…) = 1 + 12 = 13.</div></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"det(A + B) = det A + det B."</b> False. Try A = B = I in 2D: det(2I) = 4, but 1 + 1 = 2.</li>
+    <li><b>"det = 0 means the matrix is all zeros."</b> <m>1 2; 2 4</m> has det 0 and plenty of nonzero entries. It just squashes the plane onto a line.</li>
+    <li><b>"Negative area is nonsense, so ignore the sign."</b> The sign carries real information (orientation). Take the absolute value only when you want plain area.</li>
+  </ul></div>
+  <h3>Practice</h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>det <m>3 1; 2 4</m> = ?</p><div class="sol"><p>3·4 − 1·2 = <b>10</b>.</p></div></div>
+    <div class="q" data-l="1"><p>det <m>2 4; 1 2</m> = ? What does the transformation do to the plane?</p><div class="sol"><p>2·2 − 4·1 = <b>0</b>. Both columns lie on the line through (2, 1), so the whole plane is squashed onto that line.</p></div></div>
+    <div class="q" data-l="1"><p>det <m>0 1; 1 0</m> = ? Interpret it.</p><div class="sol"><p>0 − 1 = <b>−1</b>. It's the mirror across y = x: areas are unchanged, but orientation flips.</p></div></div>
+    <div class="q" data-l="2"><p>A shape of area 5 goes through <m>3 1; 2 4</m>. What is its new area?</p><div class="sol"><p>Areas scale by |det| = 10, so <b>50</b>.</p></div></div>
+    <div class="q" data-l="2"><p>det A = 3 and det B = −2. Find det(AB), det(BA) and det(A²).</p><div class="sol"><p>det(AB) = det(BA) = 3·(−2) = <b>−6</b> (scaling factors multiply in either order). det(A²) = 3·3 = <b>9</b>.</p></div></div>
+    <div class="q" data-l="2"><p>det <m>1 2 3; 0 4 5; 0 0 6</m> = ?</p><div class="sol"><p>For a triangular matrix, the determinant is the product of the diagonal: 1·4·6 = <b>24</b>. (Expanding down the first column gives 1·(4·6 − 5·0) = 24 too.)</p></div></div>
+    <div class="q" data-l="3"><p>det <m>2 1 0; 1 3 1; 0 1 2</m> = ?</p><div class="sol"><p>Expand along the top row: 2·(3·2 − 1·1) − 1·(1·2 − 1·0) + 0 = 2·5 − 2 = <b>8</b>.</p></div></div>
+    <div class="q" data-l="3"><p>For an n×n matrix A, what is det(kA)? Explain it with volumes.</p><div class="sol"><p>kA scales every one of the n column vectors by k, and each one scales the volume by k. So det(kA) = <b>kⁿ det A</b>. In 2D: det(2A) = 4 det A.</p></div></div>
+    <div class="q" data-l="4"><p>Show det(A⁻¹) = 1 / det A, and explain why a matrix with det 0 has no inverse.</p><div class="sol"><p>A⁻¹A = I, so det(A⁻¹)·det(A) = det I = 1, which gives det(A⁻¹) = 1/det A. If det A = 0, that equation would say something × 0 = 1, which is impossible, so no inverse exists. Geometrically, a squashed plane can't be un-squashed into a function, because many points landed on the same spot.</p></div></div>
+  </div>
+  <label class="donebox"><input type="checkbox" data-done="ch6"> Mark chapter 6 as done</label>
+</section>

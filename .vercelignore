@@ -1,0 +1,12 @@
+# Source, tools and checks: kept in git, not published to the website
+src/
+tools/
+design/
+frozen/
+build.py
+Makefile
+requirements.txt
+ROADMAP.md
+README.md
+.venv/
+.smoke/
