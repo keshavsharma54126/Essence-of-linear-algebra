@@ -20,5 +20,6 @@ run_chrome_test() {
 sleep 1
 run_chrome_test smoke_pwa.mjs
 run_chrome_test smoke_python.mjs
+run_chrome_test smoke_game.mjs
 kill "$SERVER" 2>/dev/null
 exit $STATUS

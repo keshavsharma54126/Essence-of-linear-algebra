@@ -3,6 +3,7 @@
   "private": true,
   "description": "Build-time tools for Math for ML (KaTeX renders math into the static pages).",
   "dependencies": {
+    "@sqlite.org/sqlite-wasm": "3.54.1-build1",
     "katex": "0.16.11"
   }
 }

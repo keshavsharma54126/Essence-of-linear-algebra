@@ -134,6 +134,8 @@ p1 = one(p1, '@media print{', '.homelink{color:inherit;text-decoration:none}.hom
 # ---------- PWA: manifest, Apple tags, install button ----------
 p1 = one(p1, '<meta name="twitter:image:alt"', '''<link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/game/game.css">
+<script src="../assets/game/game.js" defer></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Math for ML">
@@ -298,5 +300,7 @@ SKIP_MODULES = os.environ.get('MFML_SKIP_MODULES') == '1'   # test the site shel
 MODULES = [] if (SKIP_MODULES and not MODULE_ONLY) else build_modules.build_all(MOD_CTX, only=MODULE_ONLY)
 if not MODULE_ONLY and not POS:
     import build_home
-    build_home.build_site(dict(ROOT=ROOT, HOME_META=HOME_META, TOKENS=TOKENS, PWA=PWA_JS),
+    PROFILE_META = share_meta(SITE + 'profile/', SITE + 'og-math-for-ml.jpg', 'Your profile · Math for ML', 'Your level, XP, streak, quests and achievements in Math for ML, stored in a local SQLite database on your device.', HOME_ALT)
+    build_home.build_site(dict(ROOT=ROOT, HOME_META=HOME_META, PROFILE_META=PROFILE_META, TOKENS=TOKENS, PWA=PWA_JS),
                           [] if SKIP_MODULES else build_modules.list_modules(ROOT))
+

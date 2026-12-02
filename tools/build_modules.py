@@ -109,7 +109,7 @@ def build_module(m, ctx):
             '<title>%s · Math for ML</title>\n%s\n<link rel="manifest" href="../manifest.webmanifest">\n<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">\n'
             '<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
             '<meta name="apple-mobile-web-app-title" content="Math for ML">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n'
-            '<link rel="stylesheet" href="../assets/katex/katex.min.css">\n<style>\n%s\n'
+            '<link rel="stylesheet" href="../assets/katex/katex.min.css">\n<link rel="stylesheet" href="../assets/game/game.css">\n<script src="../assets/game/game.js" defer></script>\n<style>\n%s\n'
             '.katex{font-size:1.06em}.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:10px 0}\n'
             '.hero .chno{margin-top:6px}.pillrow .vid{margin:0 6px 6px 0}main p code,main li code,.box code{overflow-wrap:anywhere}\n</style>\n</head>\n%s\n') % (esc(m['title']), meta, ctx['CSS'], top)
     assert script.lstrip().startswith('<script>')

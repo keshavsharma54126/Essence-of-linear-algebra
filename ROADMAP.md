@@ -89,6 +89,10 @@ Each module has 10–16 chapters, figures, MCQs with mistake explanations and hi
 
 ---
 
+## Game layer ✅ (v2.1)
+
+XP, levels, daily streaks, combos, daily quests, ~30 achievements, a top-bar HUD, celebrations and a `/profile/` page, all stored local-first in SQLite (WASM + OPFS) with export, import and reset and a read-only SQL playground. It covers part of Phase 1.8 (motivation layer) and works across all modules without touching the frozen Linear Algebra content. Next ideas: spaced review of missed questions (the `questions` table already records every attempt), optional sync between devices, and sound effects.
+
 ## Phase 3: Platform features
 
 | # | Feature | Size |

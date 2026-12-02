@@ -58,11 +58,27 @@ def build_site(ctx, modules):
         home = home.replace(k, v)
     open(os.path.join(root, 'index.html'), 'w', encoding='utf-8').write(home)
 
+    # game layer: copy the worker and styles, fill in the module list, build the profile page
+    gdir = os.path.join(root, 'assets', 'game'); os.makedirs(gdir, exist_ok=True)
+    for f in ('db-worker.js', 'game.css'):
+        open(os.path.join(gdir, f), 'w', encoding='utf-8').write(open(os.path.join(root, 'src', 'game', f), encoding='utf-8').read())
+    reg = [{'slug': m['slug'], 'ns': m['ns'], 'title': m['title'], 'chapters': m['chapters'], 'path': m['slug'] + '/'} for m in live]
+    game = open(os.path.join(root, 'src', 'game', 'game.js'), encoding='utf-8').read()
+    assert game.count('const MODULES = __MODULES__;') == 1
+    open(os.path.join(gdir, 'game.js'), 'w', encoding='utf-8').write(game.replace('const MODULES = __MODULES__;', 'const MODULES = ' + json.dumps(reg, ensure_ascii=False) + ';'))
+    prof = open(os.path.join(root, 'src', 'profile', 'index.html'), encoding='utf-8').read()
+    for k, v in {'{{META}}': ctx['PROFILE_META'], '{{TOKENS}}': ctx['TOKENS'], '{{PWA_JS}}': ctx['PWA'].replace('__SW_PATH__', '../sw.js')}.items():
+        assert prof.count(k) == 1, k
+        prof = prof.replace(k, v)
+    os.makedirs(os.path.join(root, 'profile'), exist_ok=True)
+    open(os.path.join(root, 'profile', 'index.html'), 'w', encoding='utf-8').write(prof)
+
     # service worker: every page, plus the files every page needs offline
-    pages = ['./'] + ['%s/' % m['slug'] for m in live]
+    pages = ['./', 'profile/'] + ['%s/' % m['slug'] for m in live]
     fonts = sorted('assets/katex/fonts/' + f for f in os.listdir(os.path.join(root, 'assets', 'katex', 'fonts')) if f.endswith('.woff2'))
     assets = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png',
-              'icons/apple-touch-icon.png', 'assets/katex/katex.min.css'] + fonts
+              'icons/apple-touch-icon.png', 'assets/katex/katex.min.css', 'assets/game/game.js', 'assets/game/game.css', 'assets/game/db-worker.js',
+              'assets/sqlite/sqlite3.mjs', 'assets/sqlite/sqlite3.wasm'] + fonts
     version = 'mfml-core-' + hashlib.sha1(json.dumps([pages, assets]).encode()).hexdigest()[:10]
     sw = open(os.path.join(root, 'src', 'shared', 'sw.template.js'), encoding='utf-8').read()
     sw = sw.replace('__VERSION__', version).replace('__PAGES__', json.dumps(pages)).replace('__ASSETS__', json.dumps(assets, indent=2))

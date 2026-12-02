@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your profile · Math for ML</title>
+<meta name="description" content="Your level, XP, streak, quests and achievements in Math for ML, stored in a local SQLite database on your device.">
+<link rel="canonical" href="https://learnlinearalgebra.vercel.app/profile/">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23111827%22%2F%3E%3Cpath%20d%3D%22M14%2050%20L44%2040%20L34%2014%20L4%2024%20Z%22%20fill%3D%22%23ffc24f%22%20fill-opacity%3D%22.35%22%20stroke%3D%22%23ffc24f%22%20stroke-width%3D%222.5%22%20transform%3D%22translate%288%200%29%22%2F%3E%3Cpath%20d%3D%22M22%2050%20L50%2040%22%20stroke%3D%22%234fd48e%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M22%2050%20L12%2024%22%20stroke%3D%22%23ff6f6f%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Math for ML">
+<meta property="og:title" content="Your profile · Math for ML">
+<meta property="og:description" content="Your level, XP, streak, quests and achievements in Math for ML, stored in a local SQLite database on your device.">
+<meta property="og:url" content="https://learnlinearalgebra.vercel.app/profile/">
+<meta property="og:image" content="https://learnlinearalgebra.vercel.app/og-math-for-ml.jpg">
+<meta property="og:image:secure_url" content="https://learnlinearalgebra.vercel.app/og-math-for-ml.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Banner: &quot;Math for ML&quot;. A transformed grid with the basis vectors i-hat and j-hat spanning a shaded parallelogram, a gradient formula and a Python attention function, with the list of modules.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your profile · Math for ML">
+<meta name="twitter:description" content="Your level, XP, streak, quests and achievements in Math for ML, stored in a local SQLite database on your device.">
+<meta name="twitter:image" content="https://learnlinearalgebra.vercel.app/og-math-for-ml.jpg">
+<meta name="twitter:image:alt" content="Banner: &quot;Math for ML&quot;. A transformed grid with the basis vectors i-hat and j-hat spanning a shaded parallelogram, a gradient formula and a Python attention function, with the list of modules.">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Math for ML">
+<link rel="stylesheet" href="../assets/game/game.css">
+<script src="../assets/game/game.js" defer></script>
+<style>
+:root{
+  --bg:#fbfaf7; --bg2:#f3f0e9; --card:#ffffff; --ink:#1c1e23; --ink2:#41464f; --muted:#6b7180;
+  --line:#e2ded4; --acc:#2a66d4; --acc-soft:rgba(42,102,212,.10);
+  --i:#1a9850; --j:#d43d3d; --k:#2a66d4; --v:#c98200; --w:#8e44c4; --s:#0f8a8a;
+  --grid:rgba(30,40,60,.09); --grid-axis:rgba(30,40,60,.5); --tgrid:rgba(42,102,212,.45);
+  --fill:rgba(201,130,0,.20); --fillneg:rgba(142,68,196,.22); --canvas:#ffffff; --halo:#ffffff;
+  --good:#1a9850; --bad:#c0392b; --warn:#b26b00;
+  --l1:#1a9850; --l2:#2a66d4; --l3:#b26b00; --l4:#c0392b;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 18px rgba(0,0,0,.05);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#111318; --bg2:#161920; --card:#1a1d25; --ink:#e9e7e2; --ink2:#c5c8d0; --muted:#949ba8;
+    --line:#2b303b; --acc:#7aa9ff; --acc-soft:rgba(122,169,255,.12);
+    --i:#4fd48e; --j:#ff6f6f; --k:#7aa9ff; --v:#ffc24f; --w:#cf93ff; --s:#45d0d0;
+    --grid:rgba(220,226,238,.08); --grid-axis:rgba(220,226,238,.5); --tgrid:rgba(122,169,255,.5);
+    --fill:rgba(255,194,79,.20); --fillneg:rgba(207,147,255,.24); --canvas:#0d0f14; --halo:#0d0f14;
+    --good:#4fd48e; --bad:#ff7b6b; --warn:#ffb347;
+    --l1:#4fd48e; --l2:#7aa9ff; --l3:#ffb347; --l4:#ff7b6b;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 18px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111318; --bg2:#161920; --card:#1a1d25; --ink:#e9e7e2; --ink2:#c5c8d0; --muted:#949ba8;
+  --line:#2b303b; --acc:#7aa9ff; --acc-soft:rgba(122,169,255,.12);
+  --i:#4fd48e; --j:#ff6f6f; --k:#7aa9ff; --v:#ffc24f; --w:#cf93ff; --s:#45d0d0;
+  --grid:rgba(220,226,238,.08); --grid-axis:rgba(220,226,238,.5); --tgrid:rgba(122,169,255,.5);
+  --fill:rgba(255,194,79,.20); --fillneg:rgba(207,147,255,.24); --canvas:#0d0f14; --halo:#0d0f14;
+  --good:#4fd48e; --bad:#ff7b6b; --warn:#ffb347;
+  --l1:#4fd48e; --l2:#7aa9ff; --l3:#ffb347; --l4:#ff7b6b;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 18px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif;-webkit-text-size-adjust:100%}
+h1,h2,h3,button,.topbar,footer,label{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc)}
+[hidden]{display:none!important}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:8px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-size:14px}
+.brand{font-weight:800;font-size:15px;margin-right:auto}
+.brand a{color:inherit;text-decoration:none}.brand a:hover{color:var(--acc)}.crumb{color:var(--muted);font-weight:500}
+.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer}
+.iconbtn:hover{border-color:var(--acc)}
+#installBtn{border-color:var(--acc);color:var(--acc);font-weight:600}
+@media (max-width:520px){#installBtn .lbl{display:none}}
+@media (display-mode:standalone){#installBtn{display:none!important}}
+.btn{display:inline-block;font:600 14px ui-sans-serif,system-ui,sans-serif;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--acc)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0d0f14}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:#0d0f14}}
+.wrap{max-width:1040px;margin:0 auto;padding:12px clamp(16px,4vw,40px) 60px}
+.installhelp{position:fixed;top:56px;right:12px;z-index:60;width:min(360px,calc(100vw - 24px));font:14.5px/1.5 ui-sans-serif,system-ui,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow)}
+.installhelp h4{margin:0 0 6px;font-size:16px}.installhelp p{margin:6px 0}
+.muted{color:var(--muted)}
+footer{color:var(--muted);font-size:13.5px;padding:24px 0;border-top:1px solid var(--line);margin-top:30px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><a href="../">Math for ML</a> <span class="crumb">/ Your profile</span></div>
+  <button class="iconbtn" id="installBtn" hidden aria-label="Install this app">⬇<span class="lbl"> Install app</span></button>
+  <button class="iconbtn" id="themeBtn" aria-label="Change theme">◐ Auto</button>
+</header>
+<div id="installHelp" class="installhelp" hidden role="dialog" aria-label="How to install">
+  <h4>Install this app</h4>
+  <p><b>iPhone / iPad (Safari):</b> tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</p>
+  <p><b>Android (Chrome):</b> open the ⋮ menu and choose <b>Install app</b>.</p>
+  <p><b>Desktop (Chrome / Edge):</b> click the install icon in the address bar.</p>
+  <button type="button" class="btn primary">Got it</button>
+</div>
+<main class="wrap">
+  <div id="gmProfile"><p class="muted">Loading your progress… (This page needs a modern browser with JavaScript; your progress is stored in a local SQLite database on this device.)</p></div>
+  <footer>Your progress lives only on this device, in a SQLite database inside your browser. Nothing is uploaded. Use “Download my data” to back it up or move it to another device.</footer>
+</main>
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const root=document.documentElement,themeBtn=$('#themeBtn');let mode=store.get('la-theme')||'auto';
+function applyTheme(){if(mode==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',mode);themeBtn.textContent={auto:'◐ Auto',light:'☀ Light',dark:'☾ Dark'}[mode];}
+themeBtn.addEventListener('click',()=>{mode={auto:'light',light:'dark',dark:'auto'}[mode]||'auto';store.set('la-theme',mode);applyTheme();});
+applyTheme();
+/* ============================== PWA: install + offline ============================== */
+(function(){
+  const btn=$('#installBtn'),help=$('#installHelp');if(!btn||!help)return;let deferred=null;
+  const web=/^https?:$/.test(location.protocol);
+  const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(web&&'serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('../sw.js').catch(e=>console.warn('Service worker registration failed:',e));});}
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone)btn.hidden=false;});
+  window.addEventListener('appinstalled',()=>{btn.hidden=true;help.hidden=true;deferred=null;});
+  if(web&&ios&&!standalone)btn.hidden=false;
+  btn.addEventListener('click',async()=>{
+    if(deferred){const d=deferred;deferred=null;d.prompt();try{const c=await d.userChoice;if(c&&c.outcome==='accepted')btn.hidden=true;}catch(e){}}
+    else help.hidden=!help.hidden;});
+  $('button',help).addEventListener('click',()=>{help.hidden=true;});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')help.hidden=true;});
+})();
+
+})();
+</script>
+</body>
+</html>
