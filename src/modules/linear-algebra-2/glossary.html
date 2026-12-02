@@ -1,0 +1,39 @@
+<section class="extra" id="glossary" data-toc="Glossary" data-group="Reference">
+  <h2>Glossary</h2>
+  <dl class="gloss">
+    <dt>Alternating least squares (ALS)</dt><dd>Fitting a factorization \(UV^\top\) by freezing one factor, solving a least-squares problem for the other, and alternating. (Ch 12)</dd>
+    <dt>Broadcasting</dt><dd>Combining arrays of different shapes by aligning them from the right and stretching size-1 axes. (Ch 11)</dd>
+    <dt>Cholesky factorization</dt><dd>\(S=LL^\top\) with \(L\) lower triangular; exists exactly when \(S\) is positive definite. (Ch 5)</dd>
+    <dt>Condition number \(\kappa\)</dt><dd>\(\sigma_{\max}/\sigma_{\min}\): the worst-case factor by which solving \(A\mathbf x=\mathbf b\) magnifies relative errors. (Ch 10)</dd>
+    <dt>Covariance matrix</dt><dd>\(C=X_c^\top X_c/(n-1)\) for centred data; symmetric and positive semidefinite. (Ch 8)</dd>
+    <dt>Eckart–Young theorem</dt><dd>The truncated SVD \(A_k\) is the closest rank-\(k\) matrix to \(A\) in the spectral and Frobenius norms. (Ch 7)</dd>
+    <dt>einsum</dt><dd>Einstein-summation notation for tensor operations: name each axis with a letter; letters absent from the output are summed. (Ch 11)</dd>
+    <dt>Explained variance ratio</dt><dd>The fraction of total variance captured by a principal component: \(\sigma_i^2/\sum_j\sigma_j^2\). (Ch 8)</dd>
+    <dt>Frobenius norm</dt><dd>\(\|A\|_F=\sqrt{\sum a_{ij}^2}=\sqrt{\sum\sigma_i^2}\). (Ch 7, 10)</dd>
+    <dt>Gram–Schmidt</dt><dd>Turning independent vectors into an orthonormal basis of the same span by subtracting projections and normalising. (Ch 3)</dd>
+    <dt>Least squares</dt><dd>Choosing \(\hat{\mathbf x}\) to minimise \(|A\mathbf x-\mathbf b|^2\); solved by the normal equations, QR or the SVD. (Ch 2)</dd>
+    <dt>LoRA</dt><dd>Low-Rank Adaptation: fine-tuning a frozen weight \(W_0\) by learning a low-rank update \(BA\). (Ch 12)</dd>
+    <dt>Low-rank approximation</dt><dd>Replacing a matrix by one of small rank, usually the truncated SVD. (Ch 7)</dd>
+    <dt>Matrix factorization</dt><dd>Writing a matrix as a product of simpler or thinner matrices, e.g. \(QR\), \(U\Sigma V^\top\), \(UV^\top\). (Ch 3, 6, 12)</dd>
+    <dt>Normal equations</dt><dd>\(A^\top A\hat{\mathbf x}=A^\top\mathbf b\): the condition that the residual is perpendicular to every column of \(A\). (Ch 2)</dd>
+    <dt>Orthogonal complement</dt><dd>All vectors perpendicular to a subspace; e.g. the null space is the orthogonal complement of the row space. (Ch 1)</dd>
+    <dt>Orthogonal matrix</dt><dd>A square matrix with orthonormal columns: \(Q^\top Q=I\), so \(Q^{-1}=Q^\top\). A rotation, reflection or both. (Ch 1)</dd>
+    <dt>Orthonormal</dt><dd>Unit length and mutually perpendicular. (Ch 1)</dd>
+    <dt>Outer product</dt><dd>\(\mathbf u\mathbf v^\top\): a rank-one matrix whose rows are all multiples of \(\mathbf v^\top\). (Ch 7)</dd>
+    <dt>PCA (principal component analysis)</dt><dd>Finding orthonormal directions of maximum variance in centred data; computed from the SVD of the data matrix. (Ch 8)</dd>
+    <dt>Positive definite / semidefinite</dt><dd>A symmetric \(S\) with \(\mathbf x^\top S\mathbf x&gt;0\) (resp. \(\ge0\)) for all \(\mathbf x\neq\mathbf 0\); equivalently all eigenvalues \(&gt;0\) (resp. \(\ge0\)). (Ch 5)</dd>
+    <dt>Projection matrix</dt><dd>\(P\) with \(P^2=P=P^\top\); maps every vector to its closest point in a subspace. (Ch 2)</dd>
+    <dt>Pseudoinverse \(A^+\)</dt><dd>\(V\Sigma^+U^\top\); \(A^+\mathbf b\) is the minimum-norm least-squares solution. (Ch 9)</dd>
+    <dt>QR decomposition</dt><dd>\(A=QR\) with orthonormal columns in \(Q\) and upper-triangular \(R\). (Ch 3)</dd>
+    <dt>Quadratic form</dt><dd>\(\mathbf x^\top S\mathbf x\), a function made only of degree-2 terms. (Ch 5)</dd>
+    <dt>Rayleigh quotient</dt><dd>\(\mathbf x^\top S\mathbf x/\mathbf x^\top\mathbf x\); its maximum and minimum are the largest and smallest eigenvalues. (Ch 4)</dd>
+    <dt>Ridge regression</dt><dd>Least squares with a penalty \(\lambda|\mathbf w|^2\): \((A^\top A+\lambda I)\mathbf w=A^\top\mathbf b\); improves conditioning. (Ch 10, 12)</dd>
+    <dt>Singular values / vectors</dt><dd>\(\sigma_i\ge0\), \(\mathbf u_i\), \(\mathbf v_i\) with \(A\mathbf v_i=\sigma_i\mathbf u_i\): the stretches and the input/output directions of the SVD. (Ch 6)</dd>
+    <dt>Spectral norm</dt><dd>\(\|A\|_2=\sigma_1\), the largest factor by which \(A\) stretches a vector. (Ch 6, 10)</dd>
+    <dt>Spectral theorem</dt><dd>Every real symmetric matrix is \(Q\Lambda Q^\top\) with orthogonal \(Q\) and real diagonal \(\Lambda\). (Ch 4)</dd>
+    <dt>SVD</dt><dd>Singular value decomposition \(A=U\Sigma V^\top\): every matrix is rotate, stretch, rotate. (Ch 6)</dd>
+    <dt>Symmetric matrix</dt><dd>\(S=S^\top\). (Ch 4)</dd>
+    <dt>Tensor</dt><dd>In ML, an array with any number of axes, such as (batch, tokens, features). (Ch 11)</dd>
+    <dt>Whitening</dt><dd>Transforming data so its features are uncorrelated with unit variance, using the eigen-decomposition of the covariance. (Ch 8, final tests)</dd>
+  </dl>
+</section>

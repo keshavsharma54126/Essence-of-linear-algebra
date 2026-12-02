@@ -155,8 +155,8 @@ def covariance_matrix(X):
 
 # ---------------- Chapter 5 ----------------
 prob('probability-ch5a', 'ch5', 'The Gaussian density and areas under it',
- r'''<ul><li><code>normal_pdf(x, mu=0, sigma=1)</code>: \(\frac{1}{\sigma\surd(2\pi)}e^{-(x-\mu)^2/(2\sigma^2)}\). It should work when <code>x</code> is a number <em>or</em> a numpy array (use <code>np.exp</code>).</li>
-<li><code>normal_cdf(x, mu=0, sigma=1)</code>: \(P(X \le x) = \frac12\big(1 + \operatorname{erf}\big(\frac{x-\mu}{\sigma\surd 2}\big)\big)\), using <code>math.erf</code>.</li>
+ r'''<ul><li><code>normal_pdf(x, mu=0, sigma=1)</code>: \(\frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/(2\sigma^2)}\). It should work when <code>x</code> is a number <em>or</em> a numpy array (use <code>np.exp</code>).</li>
+<li><code>normal_cdf(x, mu=0, sigma=1)</code>: \(P(X \le x) = \frac12\big(1 + \operatorname{erf}\big(\frac{x-\mu}{\sigma\sqrt{2}}\big)\big)\), using <code>math.erf</code>.</li>
 <li><code>prob_between(a, b, mu=0, sigma=1)</code>: \(P(a \le X \le b)\).</li></ul>''',
 '''
 import math
@@ -229,7 +229,7 @@ def dice_sum_pmf(n):
 # ---------------- Chapter 7 ----------------
 prob('probability-ch7a', 'ch7', 'Sampling a multivariate Gaussian',
  r'''<ul><li><code>sample_mvn(mu, Sigma, n, seed=0)</code>: return an <code>(n, d)</code> array of samples from \(\mathcal N(\boldsymbol\mu, \Sigma)\). Use <code>rng = np.random.default_rng(seed)</code>, draw standard normals \(\mathbf z\) with <code>rng.standard_normal((n, d))</code>, and set \(\mathbf x = \boldsymbol\mu + L\mathbf z\) where \(\Sigma = LL^\top\) (<code>np.linalg.cholesky</code>). With rows as samples that's <code>mu + Z @ L.T</code>.</li>
-<li><code>mvn_pdf(x, mu, Sigma)</code>: the density \(\frac{1}{\surd((2\pi)^d \det\Sigma)}\exp\!\big(-\tfrac12(\mathbf x-\boldsymbol\mu)^\top\Sigma^{-1}(\mathbf x-\boldsymbol\mu)\big)\) at one point.</li></ul>''',
+<li><code>mvn_pdf(x, mu, Sigma)</code>: the density \(\frac{1}{\sqrt{(2\pi)^d \det\Sigma}}\exp\!\big(-\tfrac12(\mathbf x-\boldsymbol\mu)^\top\Sigma^{-1}(\mathbf x-\boldsymbol\mu)\big)\) at one point.</li></ul>''',
 '''
 import numpy as np
 

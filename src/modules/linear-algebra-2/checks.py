@@ -169,3 +169,53 @@ assert 4 * (1024 + 1024) == 8192 and close(8192 / 1024**2, 0.0078, 1e-4)        
 Bm = np.random.default_rng(11).normal(size=(1000, 8)); Am = np.random.default_rng(12).normal(size=(8, 1000)); assert np.linalg.matrix_rank(Bm @ Am) == 8  # Q3
 assert 2 * 4096 * 256 == 2097152 and close(2097152 / 16777216, 1 / 8)                                            # Q7
 assert close(8 * 8192 / 4096**2 * 100, 0.390625) and close(8 * 4096 / 4096**2 * 100, 0.1953125)                   # Q8
+
+# ================= Final test 1 =================
+assert np.array([3, 0, -1]) @ [1, 2, 3] == 0 and [np.array(v) @ [1, 2, 3] for v in ([2, 1, 0], [0, 1, 1], [1, -1, 1])] == [4, 5, 2]
+a, bb = np.array([1, 1.]), np.array([1, 3.]); p = a @ bb / (a @ a) * a; assert close(p, [2, 2]) and close((bb - p) @ a, 0)
+assert close(np.array([1, 2.]) @ [2, 3] / (np.array([1, 2.]) @ [1, 2]), 1.6)
+Q_, R_ = gs([[1, 0], [1, 2]]); assert close(np.array([0, 2]) - R_[0, 1] * Q_[:, 0], [-1, 1])
+assert close(2 * 3 * 0.5, 3)
+assert close(sorted(np.linalg.eigvalsh([[3, 4], [4, -3]])), [-5, 5])
+assert min(np.linalg.eigvalsh([[2, 1], [1, 1]])) > 0 and all(min(np.linalg.eigvalsh(m)) < 0 for m in ([[1, 2], [2, 1]], [[0, 1], [1, 0]], [[-1, 0], [0, 2]]))
+assert close(sorted(np.linalg.eigvalsh([[3, 1], [1, 3]])), [2, 4]) and close(qf(np.array([[3, 1], [1, 3.]]), np.array([1, -1]) / sqrt(2)), 2)
+assert close(np.linalg.svd([[0, 3], [-2, 0]], compute_uv=False), [3, 2])
+assert close(sqrt(2**2 + 1**2), sqrt(5)) and close(9 / 10, 0.9)
+assert close(np.linalg.pinv([[0, 0], [0, 4.]]), [[0, 0], [0, .25]]) and close(np.linalg.cond(np.diag([4, .5])), 8)
+assert sh((3, 1, 5), (4, 1)) == (3, 4, 5) and 20 * (1000 + 500) == 30000
+assert close(np.linalg.solve([[2, 1], [0, 1.]], [4, 1]), [1.5, 1])                                   # M1
+assert close(8 / 0.5, 16) and 3**2 + 1**2 == 10                                                      # M3, M4
+Xb = np.zeros((32, 512)); assert ((Xb @ np.zeros((8, 512)).T) @ np.zeros((1024, 8)).T).shape == (32, 1024)   # M6
+# ================= Final test 2 =================
+q1_, q2_ = np.array([0, 1.]), np.array([-1, 0.]); assert close([q1_ @ [3, 5], q2_ @ [3, 5]], [5, -3]) and close(5 * q1_ - 3 * q2_, [3, 5])
+assert close(sqrt(4 + 9 + 36), 7)
+assert close(sorted(np.linalg.eigvalsh([[1, 2], [2, 4]])), [0, 5]) and close(sorted(1 / np.array([4, .5])), [.25, 2])
+for cv in (1.01, 3): assert min(np.linalg.eigvalsh([[4, 2], [2, cv]])) > 0
+assert min(np.linalg.eigvalsh([[4, 2], [2, 1.]])) <= 1e-12
+assert close(np.linalg.cholesky([[4, 2], [2, 5.]]), [[2, 0], [1, 2]])
+assert close(np.linalg.norm([[0, 6], [0, 0.]], 2), 6) and close(sqrt(9 + 16), 5) and close(16 / 25, .64) and close(400 / 100, 4)
+assert close(np.linalg.pinv([[3], [4.]]), [[.12, .16]])
+xv = np.array([3, -4.]); assert np.abs(xv).max() <= np.linalg.norm(xv) <= np.abs(xv).sum()
+Ae, Be = np.arange(6.).reshape(2, 3), np.arange(6., 12).reshape(2, 3); assert close(np.einsum('ij,ij->', Ae, Be), (Ae * Be).sum())
+assert close(np.linalg.norm([15, 8]), 17)                                                            # M1
+assert close(np.linalg.svd([[2, 1], [1, 2.]], compute_uv=False), [3, 1])                             # M2
+assert close(100 / 1, 100) and close(sqrt(100), 10) and close(3**2 + 4**2, 25)                       # M3, M4
+s_ = np.array([10, 1, 1e-12]); assert close(max(1 / s_[s_ > 1e-8 * s_[0]]), 1)                       # M5
+# ================= Final test 3 =================
+assert close(np.array([1, -1]) @ [1, 1], 0) and close(np.mean([2, 4, 9]), 5)
+assert np.linalg.matrix_rank(np.random.default_rng(13).normal(size=(3, 5))) == 3 and 5 - 3 == 2
+assert close(np.outer([.6, .8], [.6, .8]), [[.36, .48], [.48, .64]])
+Q_, R_ = gs([[2, 1, 1], [0, 1, 1], [0, 0, 1]]); assert close(Q_[:, 2], [0, 0, 1])
+assert close(sorted(np.linalg.eigvalsh([[2, 3], [3, 2]])), [-1, 5]) and close(4 * 2 * 0.5, 4)
+assert close(np.linalg.svd(np.diag([5, 2.]), compute_uv=False), [5, 2])
+assert close(np.log10(np.linalg.cond(np.diag([1, 1e-4]))), 4)
+assert sh((8, 1, 6, 1), (7, 1, 5)) == (8, 7, 6, 5) and 16 / 8 == 2 and 10 * 2001 == 20010
+assert close(np.linalg.cond(np.diag([1, 1e-4]))**2, 1e8)                                             # M1
+Ar = np.random.default_rng(14).normal(size=(6, 3)); assert close(np.linalg.svd(np.linalg.qr(Ar)[1], compute_uv=False), np.linalg.svd(Ar, compute_uv=False))  # M2
+F = np.random.default_rng(15).normal(size=(50, 2)); F = np.column_stack([F, F[:, 0] + F[:, 1]]); assert abs(min(np.linalg.eigvalsh(np.cov(F.T)))) < 1e-10  # M3
+sA = np.array([4, .5]); assert close(max(1 / sA), 2)                                                 # M4
+assert close(2 * 2048 * 128 / 2048**2, 1 / 8)                                                        # M5
+Qs_, _ = np.linalg.qr(np.random.default_rng(16).normal(size=(4, 4))); lam_ = np.array([1., 2, 3, 4])
+assert close((Qs_ * lam_) @ Qs_.T, Qs_ @ np.diag(lam_) @ Qs_.T) and not close((lam_[:, None] * Qs_) @ Qs_.T, Qs_ @ np.diag(lam_) @ Qs_.T)  # M6
+
+print('linear-algebra-2 checks: ok')

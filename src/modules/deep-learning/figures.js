@@ -96,7 +96,7 @@ FIG.dlSoftmax=function(fig){
   const st={z:[2,1,0,-1],T:1,y:0};
   const LX=[-3.3,-2.5,-1.7,-0.9],PX=[0.9,1.7,2.5,3.3];
   const ctrl=panel(fig,'ctrl'),read=panel(fig,'read');
-  const P=new Plane(fig,{range:3.9,hint:'drag the logits',draw:p=>{
+  const P=new Plane(fig,{range:3.9,draw:p=>{
     const col=p.col,pr=dlSoftmax(st.z.map(v=>v/st.T)),base=-3.2,top=3.2,ph=v=>base+v*(top-base);
     p.bg();
     p.label([-2.1,3.6],'logits z',col.ink2,{size:13});p.label([2.1,3.6],'probabilities p',col.ink2,{size:13});
@@ -139,7 +139,7 @@ FIG.dlBackprop=function(fig){
     const col=p.col,W=p.W,H=p.H,s=st.step,r=comp(),R=Math.max(17,Math.min(26,W/26)),fs=Math.max(10,Math.min(13,W/50));
     const N={x1:[0.09*W,0.3*H],x2:[0.09*W,0.72*H],h1:[0.4*W,0.3*H],h2:[0.4*W,0.72*H],y:[0.7*W,0.51*H],L:[0.91*W,0.51*H]};
     const edge=(a,b,on,lab,grad)=>{const[x0,y0]=N[a],[x1,y1]=N[b];dlSeg(p,x0,y0,x1,y1,on?col.ink2:col.line,on?2:1.2);
-      if(lab!=null){const f=Math.abs(y1-y0)>H*0.2?0.24:0.45,mx=x0+(x1-x0)*f,my=y0+(y1-y0)*f-9;p.text(mx,my,lab,col.ink2,{size:fs});if(grad!=null)p.text(mx,my+fs+3,grad,col.bad,{size:fs,weight:'700'});}};
+      if(lab!=null){const f=Math.abs(y1-y0)>H*0.3?0.24:0.5,mx=x0+(x1-x0)*f,my=y0+(y1-y0)*f-9;p.text(mx,my,lab,col.ink2,{size:fs});if(grad!=null)p.text(mx,my+fs+3,grad,col.bad,{size:fs,weight:'700'});}};
     const node=(k,txt,on,sub,grad)=>{const[x,y]=N[k],c=p.ctx;c.save();c.beginPath();c.arc(x,y,R,0,Math.PI*2);c.fillStyle=on?col.fill:col.canvas;c.fill();c.lineWidth=2;c.strokeStyle=on?col.v:col.line;c.stroke();c.restore();
       p.text(x,y-R-9,sub,col.ink2,{size:fs});if(on)p.text(x,y,txt,col.ink,{size:fs+1,weight:'700'});if(grad!=null)p.text(x,y+R+11,grad,col.bad,{size:fs,weight:'700'});};
     const g=(cond,v)=>cond?'∇ '+fmt(v,2):null;
@@ -147,13 +147,13 @@ FIG.dlBackprop=function(fig){
     edge('x1','h2',s>=2,'w₂₁='+fmt(st.W[1][0]),g(s>=8,r.dW[1][0]));edge('x2','h2',s>=2,'w₂₂='+fmt(st.W[1][1]),g(s>=8,r.dW[1][1]));
     edge('h1','y',s>=3,'v₁='+fmt(st.v[0]),g(s>=6,r.dv[0]));edge('h2','y',s>=3,'v₂='+fmt(st.v[1]),g(s>=6,r.dv[1]));edge('y','L',s>=4,null);
     node('x1',fmt(st.x[0]),true,'x₁');node('x2',fmt(st.x[1]),true,'x₂');
-    node('h1',fmt(r.h[0],2),s>=1,'z₁='+(s>=1?fmt(r.z[0],2):'?')+' b₁='+fmt(st.b[0]),s>=7?'∇z '+fmt(r.dz[0],2):(s>=6?'∇h '+fmt(r.dh[0],2):null));
-    node('h2',fmt(r.h[1],2),s>=2,'z₂='+(s>=2?fmt(r.z[1],2):'?')+' b₂='+fmt(st.b[1]),s>=7?'∇z '+fmt(r.dz[1],2):(s>=6?'∇h '+fmt(r.dh[1],2):null));
-    node('y',fmt(r.y,2),s>=3,'y (c='+fmt(st.c)+')',s>=5?'∇ '+fmt(r.dy,2):null);
+    node('h1',fmt(r.h[0],2),s>=1,'z₁='+(s>=1?fmt(r.z[0],2):'?')+(W<520?'':' b₁='+fmt(st.b[0])),s>=7?'∇z '+fmt(r.dz[0],2):(s>=6?'∇h '+fmt(r.dh[0],2):null));
+    node('h2',fmt(r.h[1],2),s>=2,'z₂='+(s>=2?fmt(r.z[1],2):'?')+(W<520?'':' b₂='+fmt(st.b[1])),s>=7?'∇z '+fmt(r.dz[1],2):(s>=6?'∇h '+fmt(r.dh[1],2):null));
+    node('y',fmt(r.y,2),s>=3,W<520?'y':'y (c='+fmt(st.c)+')',s>=5?'∇ '+fmt(r.dy,2):null);
     node('L',fmt(r.L,3),s>=4,'L (t='+fmt(st.t)+')',s>=5?'∇ 1':null);
     let h='<b>Step '+s+' / 8.</b> '+STEPS[s];
     if(s>=8)h+='<br>∇W₁ = [['+fmt(r.dW[0][0],2)+', '+fmt(r.dW[0][1],2)+'], ['+fmt(r.dW[1][0],2)+', '+fmt(r.dW[1][1],2)+']], ∇b₁ = '+vs(r.db)+', ∇v = '+vs(r.dv)+', ∇c = '+fmt(r.dc,2);
-    h+='<br><span class="muted">loss now: '+fmt(r.L,4)+'. Red numbers (∇) are gradients ∂L/∂(that quantity).</span>';
+    h+='<br><span class="muted">loss now: '+fmt(r.L,4)+'. Biases b = '+vs(st.b)+', c = '+fmt(st.c)+'. Red numbers (∇) are gradients ∂L/∂(that quantity).</span>';
     read.innerHTML=h;
   }});
   const g=group(ctrl);
@@ -343,7 +343,7 @@ FIG.dlAttn=function(fig){
   const weights=()=>st.Q.map((q,i)=>{const sc=st.K.map((k,j)=>(st.causal&&j>i)?-Infinity:st.s*st.s*V.dot(q,k)/(st.scale?Math.SQRT2:1));const m=Math.max(...sc),e=sc.map(v=>v===-Infinity?0:Math.exp(v-m)),z=e.reduce((a,b)=>a+b);return{sc,w:e.map(v=>v/z)};});
   let O=[0,0];
   const ctrl=panel(fig,'ctrl'),read=panel(fig,'read');
-  const P=new Plane(fig,{range:3.1,hint:'drag the selected query (purple) or any key (gold)',draw:p=>{
+  const P=new Plane(fig,{range:3.1,hint:'drag q or the keys',draw:p=>{
     const col=p.col,W=p.W,H=p.H;O=[-(W/2/p.s)/2,-0.1];const at=v=>V.add(O,v),A=weights();
     p.bg();dlRect(p,W/2,0,W/2,H,col.canvas,0.85);dlSeg(p,W/2,0,W/2,H,col.line,1.5);
     const cx=p.X(O[0]),cy=p.Y(O[1]);p.dot(O,col.ink2,3);
@@ -355,7 +355,7 @@ FIG.dlAttn=function(fig){
       for(let j=0;j<5;j++){const w=A[i].w[j],masked=A[i].sc[j]===-Infinity;dlRect(p,x0+j*c,y0+i*c,c,c,masked?col.line:col.v,masked?0.35:0.08+0.92*w);dlStroke(p,x0+j*c,y0+i*c,c,c,col.canvas,1);
         if(c>26&&!masked)p.text(x0+j*c+c/2,y0+i*c+c/2,fmt(w,2),col.ink,{size:10});}}
     dlStroke(p,x0,y0+st.sel*c,5*c,c,col.w,2.5);
-    p.text(x0+2.5*c,y0+5*c+14,'rows: who looks · columns: looked at',col.muted,{size:11});
+    p.text(x0+2.5*c,y0+5*c+14,narrow?'row looks at column':'rows: who looks · columns: looked at',col.muted,{size:11});
     const r=A[st.sel];
     read.innerHTML='<b class="cw">'+T[st.sel]+'</b> scores q·k'+(st.scale?'/√2':'')+(st.s!==1?' (× '+fmt(st.s*st.s,2)+')':'')+': '+r.sc.map((v,j)=>T[j]+' '+(v===-Infinity?'−∞':fmt(v,2))).join(', ')+
       '<br>weights (softmax of the row): '+r.w.map((v,j)=>T[j]+' <b>'+fmt(v,2)+'</b>').join(', ')+'<br><span class="muted">Each row sums to 1. The output for '+T[st.sel]+' is Σ weight × value of each token.</span>';

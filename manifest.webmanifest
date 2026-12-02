@@ -52,6 +52,66 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Calculus & Backpropagation",
+      "short_name": "Calculus & Backpropagati",
+      "url": "calculus/",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Probability, Statistics & Information Theory",
+      "short_name": "Probability, Statistics ",
+      "url": "probability/",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Optimization",
+      "short_name": "Optimization",
+      "url": "optimization/",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Linear Algebra II",
+      "short_name": "Linear Algebra II",
+      "url": "linear-algebra-2/",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Deep Learning & Transformer Math",
+      "short_name": "Deep Learning & Transfor",
+      "url": "deep-learning/",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "screenshots": [

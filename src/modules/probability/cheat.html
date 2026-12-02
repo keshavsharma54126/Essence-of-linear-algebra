@@ -20,15 +20,15 @@
       <p>\(\operatorname{Var}(X + Y) = \operatorname{Var}X + \operatorname{Var}Y + 2\operatorname{Cov}(X, Y)\), \(\rho = \frac{\operatorname{Cov}}{\sigma_X\sigma_Y}\)</p></div>
     <div class="box"><h4>Continuous &amp; Gaussian</h4>
       <p>\(P(a \le X \le b) = \int_a^b f(x)\,dx\); densities can exceed 1</p>
-      <p>\(\mathcal N(\mu, \sigma^2)\): \(\frac{1}{\sigma\surd(2\pi)}e^{-(x-\mu)^2/2\sigma^2}\); \(z = (x - \mu)/\sigma\)</p>
+      <p>\(\mathcal N(\mu, \sigma^2)\): \(\frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}\); \(z = (x - \mu)/\sigma\)</p>
       <p>±1σ: 68.3%, ±2σ: 95.4%, ±3σ: 99.7%</p></div>
     <div class="box"><h4>Sums &amp; the CLT</h4>
       <p>\(P(X + Y = s) = \sum_k P(X = k)P(Y = s - k)\) (convolution)</p>
       <p>Independent: means add, variances add; Gaussian + Gaussian = Gaussian</p>
-      <p>\(\bar X_n \approx \mathcal N(\mu, \sigma^2/n)\): error shrinks like \(1/\surd n\)</p></div>
+      <p>\(\bar X_n \approx \mathcal N(\mu, \sigma^2/n)\): error shrinks like \(1/\sqrt{n}\)</p></div>
     <div class="box"><h4>Multivariate Gaussian</h4>
       <p>\(\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)\), symmetric, PSD; \(\operatorname{Var}(\mathbf u^\top\mathbf x) = \mathbf u^\top\Sigma\mathbf u\)</p>
-      <p>Contours: ellipses along eigenvectors of \(\Sigma\), semi-axes \(\surd{\lambda_i}\)</p>
+      <p>Contours: ellipses along eigenvectors of \(\Sigma\), semi-axes \(\sqrt{\lambda_i}\)</p>
       <p>\(\operatorname{Cov}(A\mathbf x) = A\Sigma A^\top\); sample \(\boldsymbol\mu + L\mathbf z\), \(LL^\top = \Sigma\)</p></div>
     <div class="box"><h4>Maximum likelihood</h4>
       <p>\(\hat\theta = \arg\max \prod_i p(x_i \mid \theta) = \arg\min\,[-\sum_i \log p(x_i \mid \theta)]\)</p>

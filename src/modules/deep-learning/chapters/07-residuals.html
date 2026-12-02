@@ -24,7 +24,7 @@
   <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
     <li><b>"Residual connections add parameters."</b> The skip itself is a plain addition with no weights (unless shapes differ and a projection is needed).</li>
     <li><b>"They help because the network can copy its input."</b> Being able to start near the identity helps, but the main effect is on the gradient: the \(I\) in \(I + F'\) gives every layer a direct line to the loss.</li>
-    <li><b>"Residual networks can't have exploding gradients."</b> Factors like \(1 + F'\) can still compound if \(F'\) is consistently positive and big. That's why they're combined with normalization and careful initialization (GPT-2's \(1/\surd(2L)\) scaling, chapter 5).</li>
+    <li><b>"Residual networks can't have exploding gradients."</b> Factors like \(1 + F'\) can still compound if \(F'\) is consistently positive and big. That's why they're combined with normalization and careful initialization (GPT-2's \(1/\sqrt{2L}\) scaling, chapter 5).</li>
     <li><b>"\(F(\mathbf{x})\) can have any shape."</b> It must match \(\mathbf{x}\) so the two can be added.</li>
   </ul></div>
   <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4><p>ResNet-152 (152 layers) won ImageNet in 2015 thanks to residual blocks. Every transformer is a residual network: GPT-3 has 96 layers, each adding attention and MLP outputs into a 12,288-dimensional residual stream. Interpretability research reads the residual stream as a shared "workspace" that blocks communicate through, which is the picture 3Blue1Brown uses too.</p></div>

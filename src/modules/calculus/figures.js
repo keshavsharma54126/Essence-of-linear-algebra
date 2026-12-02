@@ -29,7 +29,7 @@ function calcBox(p, x, y, w, h, fill, stroke, alpha){
 /* ============================== CH1: secant -> tangent, with zoom ============================== */
 FIG.calcSecant = function(fig){
   const f = x => 0.2 * x * x * x - 1.1 * x + 0.6, df = x => 0.6 * x * x - 1.1;
-  const st = {a: 1.4, h: 1.3, zoom: 1}; let cancel = null;
+  const st = {a: 0.4, h: 1.3, zoom: 1}; let cancel = null;
   const ctrl = panel(fig, 'ctrl'), read = panel(fig, 'read');
   // when zoom > 1 the view is centred on (a, f(a)) and magnified
   const map = (x, y) => st.zoom > 1.001 ? [(x - st.a) * st.zoom, (y - f(st.a)) * st.zoom] : [x, y];
@@ -46,7 +46,7 @@ FIG.calcSecant = function(fig){
       p.ctx.save(); p.ctx.strokeStyle = col.w; p.ctx.lineWidth = 1.5; p.ctx.setLineDash([3, 3]); p.ctx.beginPath(); p.seg([b, f(a)], [b, f(b)]); p.ctx.stroke(); p.ctx.restore();
       if (Math.abs(st.h) > 0.35){ p.label([a + st.h / 2, f(a) - 0.25 * Math.sign(f(b) - f(a) || 1)], 'h', col.w, {size: 12}); p.label([b + 0.3, (f(a) + f(b)) / 2], 'Δf', col.w, {size: 12}); }
     }
-    read.innerHTML = 'a = ' + fmt(a) + ', h = ' + fmt(st.h, 3) + '<br>secant slope [f(a+h) − f(a)] / h = [' + fmt(f(b), 3) + ' − ' + fmt(f(a), 3) + '] / ' + fmt(st.h, 3) + ' = <b class="cw">' + fmt(ms, 4) + '</b>' +
+    read.innerHTML = 'a = ' + fmt(a) + ', h = ' + fmt(st.h, 3) + '<br>secant slope [f(a+h) − f(a)] / h = [' + fmt(f(b), 3) + ' − ' + fp(+f(a).toFixed(3)) + '] / ' + fmt(st.h, 3) + ' = <b class="cw">' + fmt(ms, 4) + '</b>' +
       '<br>tangent slope f′(a) = <b style="color:var(--s)">' + fmt(mt, 4) + '</b> &nbsp; <span class="muted">gap = ' + fmt(ms - mt, 4) + '</span>' +
       (Math.abs(mt) < 0.05 ? '<br><span class="good">The tangent is flat here: f′(a) ≈ 0, a local peak or valley.</span>' : '');
   }});
@@ -58,7 +58,7 @@ FIG.calcSecant = function(fig){
   const zs = slider(g, 'zoom', 1, 40, 0.5, 1, v => { cancel && cancel(); st.zoom = v; P.render(); });
   button(g, 'Shrink h', () => { cancel && cancel(); const h0 = st.h; cancel = tween(1800, t => { st.h = h0 * Math.pow(0.005 / h0, t); hs.set(st.h); P.render(); }); }, 'primary');
   button(g, 'Zoom in', () => { cancel && cancel(); const z0 = st.zoom; cancel = tween(1800, t => { st.zoom = z0 + (30 - z0) * t; zs.set(st.zoom); P.render(); }); });
-  button(g, 'Reset', () => { cancel && cancel(); st.a = 1.4; st.h = 1.3; st.zoom = 1; hs.set(1.3); zs.set(1); P.render(); });
+  button(g, 'Reset', () => { cancel && cancel(); st.a = 0.4; st.h = 1.3; st.zoom = 1; hs.set(1.3); zs.set(1); P.render(); });
 };
 
 /* ============================== CH2: growing square ============================== */
@@ -173,7 +173,7 @@ FIG.calcChain = function(fig){
 /* ============================== CH3: product rule rectangle ============================== */
 FIG.calcProduct = function(fig){
   const f = x => x, df = x => 1, g = x => 1 + Math.sin(x), dg = x => Math.cos(x);
-  const st = {x: 2.2, dx: 0.5}; const o = [-2.4, -1.6];
+  const st = {x: 0.9, dx: 0.6}; const o = [-1.6, -1.6];
   const ctrl = panel(fig, 'ctrl'), read = panel(fig, 'read');
   const P = new Plane(fig, {range: 3, hint: 'drag the corner to change x', draw: p => {
     const col = p.col, x = st.x, F = f(x), G = g(x), F2 = f(x + st.dx), G2 = g(x + st.dx), dF = F2 - F, dG = G2 - G, X = o[0], Y = o[1];
@@ -236,7 +236,9 @@ FIG.calcLimit = function(fig){
   const P = new Plane(fig, {range: 3.2, hint: 'drag the purple point toward the hole', draw: p => {
     const col = p.col, F = FN[st.k], c = p.ctx;
     const map = (x, y) => [x + F.off[0], (y + F.off[1]) * F.sy];
-    p.bg();
+    { const g = p.ctx; g.save(); g.strokeStyle = col.grid; g.lineWidth = 1; g.beginPath();
+      for (let k = -12; k <= 12; k++){ const X = Math.round(p.X(k)) + .5, Y = Math.round(p.Y(k)) + .5; g.moveTo(X, 0); g.lineTo(X, p.H); g.moveTo(0, Y); g.lineTo(p.W, Y); } g.stroke(); g.restore(); }
+    const hp = map(F.a, F.L); p.text(p.X(hp[0]), p.H - 12, 'x = ' + fmt(F.a), col.muted, {size: 11}); p.text(8, p.Y(hp[1]) - 10, 'L = ' + fmt(F.L), col.muted, {size: 11, align: 'left'});
     const dl = findDelta(F), Y1 = map(0, F.L + st.eps)[1], Y0 = map(0, F.L - st.eps)[1];
     c.save(); c.globalAlpha = .18; c.fillStyle = col.v; c.fillRect(0, p.Y(Y1), p.W, p.Y(Y0) - p.Y(Y1));
     if (dl > 0){ c.fillStyle = col.s; c.globalAlpha = .2; const xa = p.X(F.a - dl + F.off[0]), xb = p.X(F.a + dl + F.off[0]); c.fillRect(xa, 0, xb - xa, p.H); } c.restore();
@@ -310,7 +312,7 @@ FIG.calcTaylor = function(fig){
     calcPlot(p, x => x < F.lo ? NaN : F.f(x), col.k, 4, {alpha: .55, n: 600});
     calcPlot(p, poly, col.v, 2.6, {n: 600});
     p.dot([st.a, F.f(st.a)], col.w, 5);
-    const terms = []; for (let k = 0; k <= Math.min(st.n, 5); k++){ const c = F.dk(k, st.a) / fact(k); if (Math.abs(c) > 1e-10) terms.push(fmt(c, 4) + (k ? (st.a === 0 ? (k > 1 ? 'x' + '⁰¹²³⁴⁵'[k] : 'x') : '(x − ' + fmt(st.a) + ')' + (k > 1 ? '⁰¹²³⁴⁵'[k] : '')) : '')); }
+    const terms = []; for (let k = 0; k <= Math.min(st.n, 5); k++){ const c = F.dk(k, st.a) / fact(k); if (Math.abs(c) > 1e-10) terms.push((k && Math.abs(Math.abs(c) - 1) < 1e-12 ? (c < 0 ? '−' : '') : fmt(c, 4)) + (k ? (st.a === 0 ? (k > 1 ? 'x' + '⁰¹²³⁴⁵'[k] : 'x') : '(x − ' + fmt(st.a) + ')' + (k > 1 ? '⁰¹²³⁴⁵'[k] : '')) : '')); }
     const x1 = st.a + 0.5, x2 = st.a + 2;
     read.innerHTML = 'degree ' + st.n + ' around a = ' + fmt(st.a) + ': P(x) = ' + (terms.join(' + ').replace(/\+ −/g, '− ') || '0') + (st.n > 5 ? ' + …' : '') +
       '<br>error at a + 0.5: <b>' + fmt(Math.abs(poly(x1) - F.f(x1)), 6) + '</b> &nbsp; error at a + 2: <b>' + fmt(Math.abs(poly(x2) - F.f(x2)), 4) + '</b>' +
@@ -328,7 +330,7 @@ function calcHeat(p, f, lo, hi, cell){
   const c = p.ctx, col = p.col; cell = cell || 7; c.save(); c.fillStyle = col.i;
   for (let py = 0; py < p.H; py += cell) for (let px = 0; px < p.W; px += cell){
     const [x, y] = p.inv(px + cell / 2, py + cell / 2), v = (f(x, y) - lo) / (hi - lo);
-    c.globalAlpha = 0.05 + 0.5 * clamp(v, 0, 1); c.fillRect(px, py, cell + 0.5, cell + 0.5);
+    c.globalAlpha = 0.04 + 0.42 * clamp(v, 0, 1); c.fillRect(px, py, cell, cell);
   }
   c.restore();
 }
@@ -355,7 +357,7 @@ FIG.calcGradient = function(fig){
       g: (x, y) => { const A = 3 * Math.exp(-((x - 1.5) ** 2 + (y - 0.5) ** 2) / 1.2), B = 2 * Math.exp(-((x + 1.8) ** 2 + (y + 0.8) ** 2) / 0.9);
         return [-A * 2 * (x - 1.5) / 1.2 - B * 2 * (x + 1.8) / 0.9, -A * 2 * (y - 0.5) / 1.2 - B * 2 * (y + 0.8) / 0.9]; }, lo: 0, hi: 3, lv: [0.2, 0.5, 0.9, 1.3, 1.7, 2.1, 2.5, 2.85]}
   };
-  const st = {k: 'stretched bowl', pt: [-2.6, 1.2], lr: 0.3, path: []}; let cancel = null;
+  const st = {k: 'stretched bowl', pt: [-2.2, 0.8], lr: 0.3, path: []}; let cancel = null;
   const ctrl = panel(fig, 'ctrl'), read = panel(fig, 'read');
   const P = new Plane(fig, {range: 3, hint: 'drag the gold point', draw: p => {
     const col = p.col, F = FN[st.k], [x, y] = st.pt, fv = F.f(x, y), g = F.g(x, y), gn = Math.hypot(g[0], g[1]);
@@ -461,8 +463,8 @@ FIG.calcSoftmax = function(fig){
   const P = new Plane(fig, {range: 3, draw: p => {
     const col = p.col, c = p.ctx, W = p.W, H = p.H, pr = soft(st.z), g = pr.map((v, i) => v - (i === st.k ? 1 : 0));
     const L = -Math.log(pr[st.k]), n = 4, left = 64, right = W - 16, slot = (right - left) / n, bw = Math.min(70, slot * 0.55);
-    const top0 = 34, top1 = H * 0.5 - 10, mid2 = H * 0.75 + 4, half2 = H * 0.2;
-    p.text(10, 16, 'softmax probabilities ŷ', col.ink2, {align: 'left', size: 12}); p.text(10, H * 0.5 + 10, 'gradient ŷ − y  (descent moves each logit the opposite way)', col.ink2, {align: 'left', size: 12});
+    const top0 = 34, top1 = H * 0.47 - 12, mid2 = H * 0.78, half2 = H * 0.14;
+    p.text(10, 16, 'softmax probabilities ŷ', col.ink2, {align: 'left', size: 12}); p.text(10, top1 + 42, W < 560 ? 'gradient ŷ − y' : 'gradient ŷ − y  (descent moves each logit the opposite way)', col.ink2, {align: 'left', size: 12});
     c.save(); c.strokeStyle = col.gridaxis; c.lineWidth = 1; c.beginPath(); c.moveTo(left - 8, top1 + .5); c.lineTo(right, top1 + .5); c.moveTo(left - 8, mid2 + .5); c.lineTo(right, mid2 + .5); c.stroke();
     c.setLineDash([3, 4]); c.strokeStyle = col.grid; c.beginPath(); c.moveTo(left - 8, top0); c.lineTo(right, top0); c.moveTo(left - 8, mid2 - half2); c.lineTo(right, mid2 - half2); c.moveTo(left - 8, mid2 + half2); c.lineTo(right, mid2 + half2); c.stroke(); c.restore();
     p.text(left - 12, top0, '1', col.muted, {align: 'right', size: 11}); p.text(left - 12, top1, '0', col.muted, {align: 'right', size: 11});
@@ -471,7 +473,7 @@ FIG.calcSoftmax = function(fig){
       const cx = left + slot * (i + 0.5), hgt = pr[i] * (top1 - top0), isK = i === st.k;
       c.save(); c.fillStyle = isK ? col.s : col.i; c.globalAlpha = .75; c.fillRect(cx - bw / 2, top1 - hgt, bw, hgt); c.restore();
       p.text(cx, Math.max(top0 + 8, top1 - hgt - 10), fmt(pr[i], 3), isK ? col.s : col.i, {size: 12, weight: '700'});
-      p.text(cx, top1 + 13, names[i] + (isK ? ' ✓' : '') + '  z=' + fmt(st.z[i], 2), isK ? col.s : col.ink2, {size: 11});
+      p.text(cx, top1 + 12, names[i] + (isK ? ' ✓' : ''), isK ? col.s : col.ink2, {size: 11}); p.text(cx, top1 + 25, 'z = ' + fmt(st.z[i], 2), col.muted, {size: 10});
       const gh = g[i] * half2;
       c.save(); c.fillStyle = g[i] < 0 ? col.good : col.bad; c.globalAlpha = .7; c.fillRect(cx - bw / 2, Math.min(mid2, mid2 - gh), bw, Math.abs(gh)); c.restore();
       p.text(cx, mid2 - gh + (g[i] < 0 ? 12 : -10), (g[i] >= 0 ? '+' : '') + fmt(g[i], 3), g[i] < 0 ? col.good : col.bad, {size: 12, weight: '700'});
@@ -494,7 +496,7 @@ FIG.calcGraph = function(fig){
   const st = {v: Object.assign({}, init), t: 0, lr: 0.5, hist: []};
   // node layout (fractions of width/height) and wiring
   const N = {
-    x1: {pos: [0.08, 0.1], lab: 'x₁'}, w1: {pos: [0.08, 0.3], lab: 'w₁'}, x2: {pos: [0.08, 0.52], lab: 'x₂'}, w2: {pos: [0.08, 0.72], lab: 'w₂'}, b: {pos: [0.08, 0.92], lab: 'b'},
+    x1: {pos: [0.09, 0.08], lab: 'x₁'}, w1: {pos: [0.09, 0.28], lab: 'w₁'}, x2: {pos: [0.09, 0.5], lab: 'x₂'}, w2: {pos: [0.09, 0.7], lab: 'w₂'}, b: {pos: [0.09, 0.92], lab: 'b'},
     n1: {pos: [0.32, 0.2], lab: 'n₁ = x₁·w₁', ins: ['x1', 'w1']}, n2: {pos: [0.32, 0.62], lab: 'n₂ = x₂·w₂', ins: ['x2', 'w2']},
     s: {pos: [0.53, 0.5], lab: 's = n₁+n₂+b', ins: ['n1', 'n2', 'b']}, o: {pos: [0.72, 0.5], lab: 'o = tanh s', ins: ['s']},
     y: {pos: [0.72, 0.86], lab: 'y (target)'}, L: {pos: [0.91, 0.5], lab: 'L = (o−y)²', ins: ['o', 'y']}
@@ -510,7 +512,7 @@ FIG.calcGraph = function(fig){
   const ctrl = panel(fig, 'ctrl'), read = panel(fig, 'read');
   const P = new Plane(fig, {range: 3, draw: p => {
     const col = p.col, c = p.ctx, W = p.W, H = p.H, [val, grd] = compute(), small = W < 560;
-    const bw = Math.min(118, W * 0.15), bh = small ? 40 : 46, pos = k => [N[k].pos[0] * W, 14 + N[k].pos[1] * (H - 40)];
+    const bw = Math.min(112, W * 0.16), bh = small ? 40 : 46, pos = k => [Math.max(bw / 2 + 4, Math.min(W - bw / 2 - 4, N[k].pos[0] * W)), 14 + N[k].pos[1] * (H - 40)];
     const shownV = k => !N[k].ins || forward.indexOf(k) < st.t;
     const bstep = st.t - forward.length, shownG = k => backward.some((grp, i) => i < bstep && grp.indexOf(k) >= 0);
     const active = st.t === 0 ? [] : st.t <= forward.length ? [forward[st.t - 1]] : backward[bstep - 1];

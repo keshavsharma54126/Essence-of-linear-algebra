@@ -244,8 +244,8 @@ for k in P:
 
 # ---------------- Chapter 5 ----------------
 prob('deep-learning-ch5a', 'ch5', 'He initialization keeps the signal alive',
- r'''<ul><li><code>he_init(fan_in, fan_out, rng)</code>: return a <code>(fan_in, fan_out)</code> matrix of normal random numbers with mean 0 and standard deviation \(\surd(2/\text{fan\_in})\). Use the generator you're given, e.g. <code>rng.standard_normal(...)</code>.</li>
-<li><code>layer_rms(X, Ws)</code>: push the batch <code>X</code> through the layers \(H \leftarrow \mathrm{ReLU}(HW)\) (no biases) for each <code>W</code> in the list <code>Ws</code>, and return a list with the root-mean-square \(\surd(\mathrm{mean}(H^2))\) of the activations after each layer.</li></ul>
+ r'''<ul><li><code>he_init(fan_in, fan_out, rng)</code>: return a <code>(fan_in, fan_out)</code> matrix of normal random numbers with mean 0 and standard deviation \(\sqrt{2/\text{fan\_in}}\). Use the generator you're given, e.g. <code>rng.standard_normal(...)</code>.</li>
+<li><code>layer_rms(X, Ws)</code>: push the batch <code>X</code> through the layers \(H \leftarrow \mathrm{ReLU}(HW)\) (no biases) for each <code>W</code> in the list <code>Ws</code>, and return a list with the root-mean-square \(\sqrt{\mathrm{mean}(H^2)}\) of the activations after each layer.</li></ul>
 <p>The tests build 30-layer networks and check that He keeps the RMS near its starting value while a fixed small standard deviation makes it vanish.</p>''',
 '''
 import numpy as np
@@ -494,7 +494,7 @@ assert r == 'd', f"the nearest vector is c itself, but a, b, c must be excluded;
 
 # ---------------- Chapter 10 ----------------
 prob('deep-learning-ch10a', 'ch10', 'Scaled dot-product attention with a causal mask',
- r'''<p>Write <code>attention(Q, K, V, causal=False)</code> for <code>Q</code>, <code>K</code> of shape <code>(T, dk)</code> and <code>V</code> of shape <code>(T, dv)</code>. Return <code>(out, A)</code>: the output \(AV\) (shape <code>(T, dv)</code>) and the weight matrix \(A = \mathrm{softmax}(QK^\top/\surd(d_k))\) (shape <code>(T, T)</code>, softmax over each row).</p>
+ r'''<p>Write <code>attention(Q, K, V, causal=False)</code> for <code>Q</code>, <code>K</code> of shape <code>(T, dk)</code> and <code>V</code> of shape <code>(T, dv)</code>. Return <code>(out, A)</code>: the output \(AV\) (shape <code>(T, dv)</code>) and the weight matrix \(A = \mathrm{softmax}(QK^\top/\sqrt{d_k})\) (shape <code>(T, T)</code>, softmax over each row).</p>
 <p>If <code>causal</code> is true, position \(i\) may only attend to positions \(j\le i\): set the other scores to <code>-np.inf</code> before the softmax (<code>np.triu(np.ones((T, T)), k=1)</code> marks them). Remember to subtract each row's max for stability.</p>''',
 '''
 import numpy as np
@@ -543,7 +543,7 @@ assert not np.any(np.isnan(A)) and np.allclose(A[0], [1, 0]) and np.allclose(A[1
 prob('deep-learning-ch11a', 'ch11', 'Multi-head attention: the reshape and the heads',
  r'''<ul><li><code>split_heads(X, h)</code>: reshape <code>(T, d)</code> to <code>(h, T, d//h)</code>. Head <code>i</code> must get columns <code>i*dk</code> to <code>(i+1)*dk</code> (reshape to <code>(T, h, dk)</code>, then transpose).</li>
 <li><code>merge_heads(H)</code>: the inverse, <code>(h, T, dk)</code> to <code>(T, h*dk)</code>.</li>
-<li><code>mha(X, Wq, Wk, Wv, Wo, h, causal=True)</code>: compute \(Q=XW_q\), \(K=XW_k\), \(V=XW_v\) (all <code>(d, d)</code> matrices), split each into heads, run scaled dot-product attention in every head (scale by \(1/\surd(d_k)\), causal mask if asked), merge, and multiply by \(W_o\). Return shape <code>(T, d)</code>.</li></ul>
+<li><code>mha(X, Wq, Wk, Wv, Wo, h, causal=True)</code>: compute \(Q=XW_q\), \(K=XW_k\), \(V=XW_v\) (all <code>(d, d)</code> matrices), split each into heads, run scaled dot-product attention in every head (scale by \(1/\sqrt{d_k}\), causal mask if asked), merge, and multiply by \(W_o\). Return shape <code>(T, d)</code>.</li></ul>
 <p><i>Hint:</i> <code>Qh @ Kh.transpose(0, 2, 1)</code> gives all heads' <code>(T, T)</code> score matrices at once.</p>''',
 '''
 import numpy as np

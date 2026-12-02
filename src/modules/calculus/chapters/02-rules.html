@@ -12,7 +12,7 @@
   <p>A <b>cube</b> works the same way. Grow the side of \(x^3\) by \(dx\) and the main new volume is three thin slabs, one on each visible face, each \(x^2\,dx\). The edges and corner are \(dx^2\) and \(dx^3\) pieces, negligible. So \(\frac{d}{dx}x^3 = 3x^2\).</p>
   <p>The pattern is the <b>power rule</b>:</p>
   \[\frac{d}{dx}x^n = n\,x^{n-1}.\]
-  <p>Algebraically: \((x+dx)^n\) expands to \(x^n + n\,x^{n-1}dx + (\text{terms with } dx^2 \text{ or more})\). Only the one term with exactly one \(dx\) survives the division and the limit. The rule also works for negative and fractional powers: \(\frac{1}{x}=x^{-1}\) has derivative \(-x^{-2}=-\frac{1}{x^2}\), and \(\surd x =x^{1/2}\) has derivative \(\frac12x^{-1/2}=\frac{1}{2\surd x }\).</p>
+  <p>Algebraically: \((x+dx)^n\) expands to \(x^n + n\,x^{n-1}dx + (\text{terms with } dx^2 \text{ or more})\). Only the one term with exactly one \(dx\) survives the division and the limit. The rule also works for negative and fractional powers: \(\frac{1}{x}=x^{-1}\) has derivative \(-x^{-2}=-\frac{1}{x^2}\), and \(\sqrt{x} =x^{1/2}\) has derivative \(\frac12x^{-1/2}=\frac{1}{2\sqrt{x} }\).</p>
   <p>Two rules let you combine pieces:</p>
   <ul>
     <li><b>Constants scale:</b> \(\frac{d}{dx}[c\,f(x)] = c\,f'(x)\). Stretch a graph vertically by 3 and every slope triples.</li>
@@ -24,13 +24,13 @@
   <p>Check the picture: at \(\theta=0\) you're moving straight up, so \(\sin\) grows at full speed (slope \(\cos0=1\)); at the top, \(\theta=\pi/2\), you're moving sideways and the height has stopped changing (slope \(\cos\frac{\pi}{2}=0\)). These only hold with angles in <b>radians</b>, where arc length equals angle.</p>
   <figure class="fig" data-fig="calcSquare"><figcaption>A square of side \(x\) grows by \(dx\). The gold strips are the \(2x\,dx\) that the derivative keeps; the red corner is the \(dx^2\) it throws away. Shrink \(dx\) and watch the corner's share of the new area vanish.</figcaption></figure>
   <figure class="fig" data-fig="calcTracer"><figcaption>Pick a function, then drag the gold point along it. The teal tangent line's slope is plotted below as a purple dot; press <b>Trace</b> to sweep the point and draw the whole derivative curve. For \(\sin\) the purple curve is \(\cos\); for \(x^2\) it's the line \(2x\).</figcaption></figure>
-  <div class="box example"><h4><span class="tag">Worked example</span>Differentiate \(f(x)=3x^4-5x^2+2\surd x +\sin x\)</h4>
+  <div class="box example"><h4><span class="tag">Worked example</span>Differentiate \(f(x)=3x^4-5x^2+2\sqrt{x} +\sin x\)</h4>
   <p>Take it term by term (sums add) and pull constants out (constants scale):</p>
   <ul><li>\(3x^4\to 3\cdot4x^3=12x^3\)</li>
   <li>\(-5x^2\to -5\cdot2x=-10x\)</li>
-  <li>\(2\surd x =2x^{1/2}\to 2\cdot\frac12x^{-1/2}=\frac{1}{\surd x }\)</li>
+  <li>\(2\sqrt{x} =2x^{1/2}\to 2\cdot\frac12x^{-1/2}=\frac{1}{\sqrt{x} }\)</li>
   <li>\(\sin x\to\cos x\)</li></ul>
-  <p>So \(f'(x)=12x^3-10x+\frac{1}{\surd x }+\cos x\). At \(x=1\): \(12-10+1+\cos1\approx 3.540\). A quick numeric check with \(h=10^{-5}\) agrees to many digits.</p></div>
+  <p>So \(f'(x)=12x^3-10x+\frac{1}{\sqrt{x} }+\cos x\). At \(x=1\): \(12-10+1+\cos1\approx 3.540\). A quick numeric check with \(h=10^{-5}\) agrees to many digits.</p></div>
   <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
     <li><b>"\(\frac{d}{dx}x^n = x^{n-1}\)."</b> Don't drop the \(n\) in front: there are \(n\) faces that grow, not one.</li>
     <li><b>"\(\frac{d}{dx}\frac{1}{x} = \frac{1}{1}\) or \(\ln x\)."</b> Write it as \(x^{-1}\) and apply the power rule: \(-x^{-2}\). (\(\ln x\) is what you <em>integrate</em> \(\frac1x\) to; chapter 4.)</li>
@@ -46,8 +46,8 @@
     <div class="q" data-l="2"><p>For \(f(x)=3x^2+2x-7\), what is \(f'(1)\)?</p><ol class="opts"><li data-c>8</li><li>5</li><li>6</li><li>−2</li></ol><div class="sol"><p>\(f'(x)=6x+2\), so \(f'(1)=8\). The constant \(-7\) contributes nothing.</p></div></div>
     <div class="q" data-l="2"><p>What is the derivative of \(f(x)=\frac{1}{x}\) at \(x=2\)?</p><ol class="opts"><li data-c>\(-0.25\)</li><li>\(0.5\)</li><li>\(-0.5\)</li><li>\(0.25\)</li></ol><div class="sol"><p>\(x^{-1}\to -x^{-2}=-\frac{1}{x^2}=-\frac14\). The curve \(1/x\) is decreasing for \(x>0\), so a negative slope makes sense.</p></div></div>
     <div class="q" data-l="3"><p>A square has side 3 cm. The side grows by 0.01 cm. Using the derivative (the two strips), by about how much does the area grow?</p><ol class="opts"><li data-c>0.06 cm²</li><li>0.03 cm²</li><li>0.0001 cm²</li><li>0.09 cm²</li></ol><div class="sol"><p>\(dA\approx2x\,dx=2\cdot3\cdot0.01=0.06\). The exact change is \(3.01^2-9=0.0601\); the missing 0.0001 is the corner \(dx^2\).</p></div></div>
-    <div class="q" data-l="3"><p>What is \(\frac{d}{dx}\surd x \) at \(x=4\)?</p><ol class="opts"><li data-c>\(0.25\)</li><li>\(2\)</li><li>\(0.5\)</li><li>\(4\)</li></ol><div class="sol"><p>\(x^{1/2}\to\frac12x^{-1/2}=\frac{1}{2\surd x }=\frac{1}{4}\).</p></div></div>
-    <div class="q" data-l="4"><p>On \(0\le x\le\pi\), where is the graph of \(g(x)=\sin x+\cos x\) flat (zero slope)?</p><ol class="opts"><li data-c>\(x=\pi/4\)</li><li>\(x=\pi/2\)</li><li>\(x=0\)</li><li>\(x=3\pi/4\)</li></ol><div class="sol"><p>\(g'(x)=\cos x-\sin x=0\) when \(\cos x=\sin x\), i.e. \(\tan x=1\), so \(x=\pi/4\) in that range. That's the peak of \(g\), with height \(\surd 2 \). (At \(3\pi/4\), \(\cos=-\sin\), which makes \(g\) itself zero, not its slope.)</p></div></div>
+    <div class="q" data-l="3"><p>What is \(\frac{d}{dx}\sqrt{x} \) at \(x=4\)?</p><ol class="opts"><li data-c>\(0.25\)</li><li>\(2\)</li><li>\(0.5\)</li><li>\(4\)</li></ol><div class="sol"><p>\(x^{1/2}\to\frac12x^{-1/2}=\frac{1}{2\sqrt{x} }=\frac{1}{4}\).</p></div></div>
+    <div class="q" data-l="4"><p>On \(0\le x\le\pi\), where is the graph of \(g(x)=\sin x+\cos x\) flat (zero slope)?</p><ol class="opts"><li data-c>\(x=\pi/4\)</li><li>\(x=\pi/2\)</li><li>\(x=0\)</li><li>\(x=3\pi/4\)</li></ol><div class="sol"><p>\(g'(x)=\cos x-\sin x=0\) when \(\cos x=\sin x\), i.e. \(\tan x=1\), so \(x=\pi/4\) in that range. That's the peak of \(g\), with height \(\sqrt{2} \). (At \(3\pi/4\), \(\cos=-\sin\), which makes \(g\) itself zero, not its slope.)</p></div></div>
   </div>
   <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
   <div class="codeprob" data-prob="calculus-ch2a"></div>

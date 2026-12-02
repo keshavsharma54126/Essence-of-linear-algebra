@@ -1,0 +1,54 @@
+<section class="extra" id="cheat" data-toc="Cheat sheet" data-group="Reference">
+  <h2>One-page cheat sheet</h2>
+  <p class="muted">The whole module, compressed. On paper, it prints on its own (figures hidden).</p>
+  <div class="cheat">
+    <div class="box"><h4>Orthogonality (ch 1)</h4>
+      <p>\(\mathbf v\perp\mathbf w\iff\mathbf v\cdot\mathbf w=0\); then \(|\mathbf v+\mathbf w|^2=|\mathbf v|^2+|\mathbf w|^2\).</p>
+      <p>Orthonormal basis: coordinates \(c_i=\mathbf q_i\cdot\mathbf x\), i.e. \(\mathbf c=Q^\top\mathbf x\).</p>
+      <p>Orthogonal \(Q\): \(Q^\top Q=I\), \(Q^{-1}=Q^\top\), keeps lengths and angles, \(\det Q=\pm1\).</p>
+      <p>Null space ⟂ row space; column space ⟂ null space of \(A^\top\).</p></div>
+    <div class="box"><h4>Projections &amp; least squares (ch 2)</h4>
+      <p>Onto a line: \(\mathbf p=\frac{\mathbf a\cdot\mathbf b}{\mathbf a\cdot\mathbf a}\mathbf a\), \(P=\frac{\mathbf a\mathbf a^\top}{\mathbf a^\top\mathbf a}\).</p>
+      <p>Normal equations: \(A^\top A\hat{\mathbf x}=A^\top\mathbf b\); \(P=A(A^\top A)^{-1}A^\top\); with orthonormal \(Q\): \(P=QQ^\top\).</p>
+      <p>\(P^2=P=P^\top\); residual \(\mathbf e\perp\) every column: \(A^\top\mathbf e=\mathbf 0\).</p></div>
+    <div class="box"><h4>Gram–Schmidt &amp; QR (ch 3)</h4>
+      <p>\(\mathbf v_j=\mathbf a_j-\sum_{i&lt;j}(\mathbf q_i\cdot\mathbf a_j)\mathbf q_i\), \(\mathbf q_j=\mathbf v_j/|\mathbf v_j|\).</p>
+      <p>\(A=QR\): \(r_{ij}=\mathbf q_i\cdot\mathbf a_j\), \(r_{jj}=|\mathbf v_j|\), \(R\) upper triangular.</p>
+      <p>Least squares: solve \(R\hat{\mathbf x}=Q^\top\mathbf b\) (no \(A^\top A\)).</p></div>
+    <div class="box"><h4>Symmetric matrices (ch 4)</h4>
+      <p>\(S=S^\top\Rightarrow\) real \(\lambda\)'s, orthonormal eigenvectors.</p>
+      <p>\(S=Q\Lambda Q^\top=\sum\lambda_i\mathbf q_i\mathbf q_i^\top\); \(f(S)=Qf(\Lambda)Q^\top\).</p>
+      <p>Unit circle → ellipse with axes \(|\lambda_i|\) along \(\mathbf q_i\). Use <code>np.linalg.eigh</code> (ascending).</p></div>
+    <div class="box"><h4>Positive definite (ch 5)</h4>
+      <p>\(q(\mathbf x)=\mathbf x^\top S\mathbf x=\sum\lambda_ic_i^2\).</p>
+      <p>PD \(\iff\) all \(\lambda&gt;0\) \(\iff\) leading minors \(&gt;0\) \(\iff\) Cholesky \(S=LL^\top\) \(\iff\) \(S=A^\top A\), independent columns.</p>
+      <p>2×2: \(a&gt;0\) and \(ac-b^2&gt;0\). Saddle = indefinite. \(\nabla q=2S\mathbf x\).</p></div>
+    <div class="box"><h4>SVD (ch 6)</h4>
+      <p>\(A=U\Sigma V^\top\): rotate, stretch by \(\sigma_1\ge\sigma_2\ge\dots\ge0\), rotate.</p>
+      <p>\(A\mathbf v_i=\sigma_i\mathbf u_i\); \(\sigma_i^2\) = eigenvalues of \(A^\top A\).</p>
+      <p>rank = # nonzero \(\sigma\); \(\|A\|_2=\sigma_1\); \(|\det A|=\prod\sigma_i\). numpy returns <code>U, s, Vh</code> with <code>Vh</code> = \(V^\top\).</p></div>
+    <div class="box"><h4>Low rank (ch 7)</h4>
+      <p>\(A=\sum\sigma_i\mathbf u_i\mathbf v_i^\top\); \(A_k\) = first \(k\) terms, stored in \(k(m+n+1)\) numbers.</p>
+      <p>Eckart–Young: \(\|A-A_k\|_2=\sigma_{k+1}\), \(\|A-A_k\|_F=\sqrt{\sum_{i&gt;k}\sigma_i^2}\), and nothing of rank \(k\) does better.</p>
+      <p>Energy kept \(=\sum_{i\le k}\sigma_i^2/\sum\sigma_i^2\).</p></div>
+    <div class="box"><h4>PCA (ch 8)</h4>
+      <p>Centre: \(X_c=X-\boldsymbol\mu\). SVD \(X_c=U\Sigma V^\top\).</p>
+      <p>Directions = rows of \(V^\top\); variances \(\sigma_i^2/(n-1)\); scores \(X_cV=U\Sigma\); ratio \(\sigma_i^2/\sum\sigma_j^2\).</p>
+      <p>Standardise if units differ.</p></div>
+    <div class="box"><h4>Pseudoinverse (ch 9)</h4>
+      <p>\(A^+=V\Sigma^+U^\top=\sum_{\sigma_i\ne0}\frac1{\sigma_i}\mathbf v_i\mathbf u_i^\top\).</p>
+      <p>\(A^+\mathbf b\) = least-squares solution of smallest norm. \(AA^+\) projects onto the column space, \(A^+A\) onto the row space.</p>
+      <p>Tall: \((A^\top A)^{-1}A^\top\). Wide: \(A^\top(AA^\top)^{-1}\). Invertible: \(A^{-1}\).</p></div>
+    <div class="box"><h4>Norms &amp; conditioning (ch 10)</h4>
+      <p>\(\|\mathbf x\|_1=\sum|x_i|\), \(\|\mathbf x\|_2=\sqrt{\sum x_i^2}\), \(\|\mathbf x\|_\infty=\max|x_i|\).</p>
+      <p>\(\kappa=\sigma_{\max}/\sigma_{\min}\); \(\frac{\|\delta\mathbf x\|}{\|\mathbf x\|}\le\kappa\frac{\|\delta\mathbf b\|}{\|\mathbf b\|}\); lose \(\approx\log_{10}\kappa\) digits.</p>
+      <p>\(\kappa(A^\top A)=\kappa(A)^2\). Ridge: \((\sigma_1^2+\lambda)/(\sigma_n^2+\lambda)\).</p></div>
+    <div class="box"><h4>Tensors (ch 11)</h4>
+      <p>Broadcasting: align shapes from the <b>right</b>; sizes equal or one is 1; result takes the max.</p>
+      <p><code>(n,)</code> vs <code>(n,1)</code> → <code>(n,n)</code>: silent bug. Use <code>keepdims=True</code>.</p>
+      <p>einsum: letters missing from the output are summed. <code>'ij,jk-&gt;ik'</code> matmul, <code>'ii-&gt;'</code> trace, <code>'bhqd,bhkd-&gt;bhqk'</code> attention.</p></div>
+    <div class="box"><h4>Factorizations in ML (ch 12)</h4>
+      <p>\(M\approx UV^\top\), \(\hat r_{ij}=\mathbf u_i\cdot\mathbf v_j\); fit observed entries only (ALS = alternating ridge regressions).</p>
+      <p>LoRA: \(W=W_0+\frac\alpha rBA\), params \(r(d+k)\) vs \(dk\); \(B=0\) at start; merge after training.</p></div>
+  </div>
+</section>

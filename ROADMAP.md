@@ -72,6 +72,8 @@ A piece of work is done only when all of these hold:
 
 ## Phase 2: New modules
 
+**Status:** 2.1–2.5 done (v2.0). Calculus, Probability, Optimization, Linear Algebra II and Deep Learning are live: 12 chapters each, 3Blue1Brown videos wherever they cover the topic plus Karpathy, StatQuest, Brunton, Strang, Khan Academy and Andrew Ng, every module passing `check_module --online` and the real-Chrome sweep. 2.6 (extras) and the Phase 1 interactivity features are next. The shared engine and KaTeX (from Phase 0) are in place.
+
 Each module has 10–16 chapters, figures, MCQs with mistake explanations and hints, coding problems, an "in ML & deep learning" box per chapter, practice mode, and 5–10 full tests (single- and multi-concept, MCQ + coding). Each ends with a **capstone project** built in browser Python.
 
 | # | Module | Signature playgrounds | Capstone | Size |

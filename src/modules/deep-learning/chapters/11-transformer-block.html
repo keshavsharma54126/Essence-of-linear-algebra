@@ -22,7 +22,7 @@
   <p>Batch \(B = 2\), sequence \(T = 10\), width \(d = 64\), heads \(h = 4\) (so \(d_k = 16\)).</p>
   <ul><li>Input \(X\): \((2, 10, 64)\). After LN: same shape.</li>
   <li>\(Q, K, V\): each \((2, 10, 64)\), reshaped to \((2, 4, 10, 16)\).</li>
-  <li>Scores \(QK^\top/\surd 16\): \((2, 4, 10, 10)\), one 10 × 10 matrix per example per head. After softmax, times \(V\): \((2, 4, 10, 16)\).</li>
+  <li>Scores \(QK^\top/\sqrt{16}\): \((2, 4, 10, 10)\), one 10 × 10 matrix per example per head. After softmax, times \(V\): \((2, 4, 10, 16)\).</li>
   <li>Merge heads: \((2, 10, 64)\); times \(W_O\): \((2, 10, 64)\); add to \(X\).</li>
   <li>MLP: \((2, 10, 64)\to(2, 10, 256)\to(2, 10, 64)\); add to \(X\).</li></ul>
   <p>Parameters (no biases): attention \(4\cdot64^2 = 16{,}384\), MLP \(8\cdot64^2 = 32{,}768\).</p></div>

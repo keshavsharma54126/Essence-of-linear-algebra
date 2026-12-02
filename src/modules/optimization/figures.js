@@ -80,7 +80,7 @@ FIG.optLandscape=function(fig){
     p.dot(best,col.i,5);p.label([best[0]+0.05,best[1]-0.28],'best',col.i,{size:12});
     if(st.grad){const g=G(st.w,st.b),n=Math.hypot(g[0],g[1]);if(n>1e-6){const k=Math.min(1.2,0.25*n)/n;p.arrow([st.w,st.b],[st.w-k*g[0],st.b-k*g[1]],col.j,2.5,'−∇L');}}
     // inset: the data and the current line
-    const bw=Math.min(170,p.W*0.36),bh=bw*0.72,ox=10,oy=10;c.save();c.fillStyle=col.canvas;c.globalAlpha=0.92;c.fillRect(ox,oy,bw,bh);c.globalAlpha=1;c.strokeStyle=col.line;c.strokeRect(ox+.5,oy+.5,bw,bh);
+    const bw=Math.min(170,p.W*0.36),bh=bw*0.72,ox=p.W-bw-10,oy=10;c.save();c.fillStyle=col.canvas;c.globalAlpha=0.92;c.fillRect(ox,oy,bw,bh);c.globalAlpha=1;c.strokeStyle=col.line;c.strokeRect(ox+.5,oy+.5,bw,bh);
     const mx=x=>ox+bw/2+x*bw/6,my=y=>oy+bh/2-y*bh/8;c.beginPath();c.rect(ox,oy,bw,bh);c.clip();
     c.strokeStyle=col.gridaxis;c.lineWidth=1;c.beginPath();c.moveTo(ox,my(0));c.lineTo(ox+bw,my(0));c.moveTo(mx(0),oy);c.lineTo(mx(0),oy+bh);c.stroke();
     X.forEach((x,i)=>{const yh=st.w*x+st.b;c.strokeStyle=col.j;c.globalAlpha=.6;c.beginPath();c.moveTo(mx(x),my(Y[i]));c.lineTo(mx(x),my(yh));c.stroke();c.globalAlpha=1;
@@ -111,7 +111,7 @@ FIG.optGD=function(fig){
     const col=p.col;optHeat(p,f,{key:'himm',scale:0.3});
     optPath(p,st.path,col.v,2.2);
     const q=st.path[st.path.length-1];
-    if(st.arrow&&optFinite(q)){const d=g(q[0],q[1]),n=Math.hypot(d[0],d[1]);if(n>1e-6){const k=Math.min(0.9,0.12*n)/n;p.arrow(q,[q[0]-k*d[0],q[1]-k*d[1]],col.j,2.2);}}
+    if(st.arrow&&optFinite(q)){const d=g(q[0],q[1]),n=Math.hypot(d[0],d[1]);if(n>1e-6){const k=Math.min(0.9,0.25+0.2*n)/n;p.arrow(q,[q[0]-k*d[0],q[1]-k*d[1]],col.j,2.2);}}
     const fv=optFinite(q)?f(q[0],q[1]):Infinity,d=optFinite(q)?g(q[0],q[1]):[NaN,NaN];
     const sts=st.status==='diverged'?'<span class="bad">diverged: the steps overshoot and grow. Lower η.</span>':st.status==='converged'?'<span class="good">converged: the gradient is (almost) zero, so the steps have stopped.</span>':st.status?'<span class="warn">'+st.status+'</span>':'';
     read.innerHTML='step <b>'+(st.path.length-1)+'</b> &nbsp; position '+(optFinite(q)?vs(q):'off the map')+' &nbsp; loss f = <span class="big">'+fmt(fv,4)+'</span> &nbsp; |∇f| = '+fmt(Math.hypot(d[0],d[1]),4)+
@@ -138,7 +138,7 @@ FIG.optLR1D=function(fig){
     for(let k=0;k+1<pts.length&&k<14;k++)p.arrow([pts[k],sh(pts[k]**2)],[pts[k+1],sh(pts[k+1]**2)],col.v,1.8,null,{alpha:Math.max(.25,1-k*0.06)});
     pts.slice(0,15).forEach((x,k)=>p.dot([x,sh(x*x)],k?col.v:col.j,k?3:5));
     const r=1-2*st.lr,a=Math.abs(r);
-    const kind=st.lr<0.2?['crawls: each step only shrinks x a little','warn']:a<1e-9?['one step lands exactly on the minimum','good']:r>0?['smooth: x shrinks the same way every step','good']:a<1?['zig-zags across the bottom but still shrinks','good']:a===1?['bounces forever between ±x','warn']:['diverges: every step overshoots by more','bad'];
+    const kind=st.lr<0.08?['crawls: each step only shrinks x a little','warn']:a<1e-9?['one step lands exactly on the minimum','good']:r>0?['smooth: x shrinks the same way every step','good']:a<1?['zig-zags across the bottom but still shrinks','good']:a===1?['bounces forever between ±x','warn']:['diverges: every step overshoots by more','bad'];
     const x10=st.x0*Math.pow(r,10);
     read.innerHTML='f(x) = x², f′(x) = 2x, so one step is x ← x − η·2x = <b>(1 − 2η)·x = '+fmt(r,3)+'·x</b><br>'+
       '|1 − 2η| = '+fmt(a,3)+' → <span class="'+kind[1]+'">'+kind[0]+'</span> &nbsp; after 10 steps x = '+(Math.abs(x10)<1e5?fmt(x10,4):'huge')+
@@ -358,7 +358,7 @@ FIG.optSaddle=function(fig){
 /* ------------------------------------------------------------------ CH9: L1 diamond vs L2 circle */
 FIG.optL1L2=function(fig){
   const th=0.45,c0=Math.cos(th),s0=Math.sin(th);
-  const st={c:[2.2,1.1],t:1.2,mode:'l1',stat:''};
+  const st={c:[2.6,0.5],t:1.2,mode:'l1',stat:''};
   const f=(x,y)=>{const dx=x-st.c[0],dy=y-st.c[1],u=c0*dx+s0*dy,v=-s0*dx+c0*dy;return u*u+3*v*v;};
   const solve=(c,t,mode)=>{const ff=(x,y)=>{const dx=x-c[0],dy=y-c[1],u=c0*dx+s0*dy,v=-s0*dx+c0*dy;return u*u+3*v*v;};
     const inside=mode==='l1'?Math.abs(c[0])+Math.abs(c[1])<=t:Math.hypot(c[0],c[1])<=t;if(inside)return c.slice();

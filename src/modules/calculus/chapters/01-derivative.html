@@ -1,6 +1,4 @@
 <!-- ===================== CHAPTER 1 ===================== -->
-<style>/* Keep KaTeX's visually hidden MathML copy from reporting off-screen boxes when an inline formula wraps; screen readers still read it. */
-.katex .katex-mathml math{transform:scale(0);transform-origin:0 0}</style>
 <section class="chapter" id="ch1" data-toc="1 · Derivatives as slopes" data-group="Chapters" data-progress>
   <header><div class="chno">Chapter 1</div><h2>Derivatives: slopes and rates of change</h2>
   <a class="vid" href="https://www.youtube.com/watch?v=WUvTyaaNkzM" target="_blank" rel="noopener"><span class="play"></span>Watch: The essence of calculus (3Blue1Brown)</a>
@@ -21,7 +19,7 @@
     <li><b>Sensitivity:</b> near \(a\), a small nudge \(\Delta x\) in the input changes the output by about \(f'(a)\,\Delta x\). In symbols, \(\Delta f \approx f'(a)\,\Delta x\). This is the reading that machine learning lives on.</li>
   </ul>
   <p>Why does a curve have a slope at all? Zoom in on any smooth curve far enough and it looks like a straight line. The derivative is the slope of that line. This "locally linear" picture comes back in every chapter of this module: the gradient, the Jacobian and backpropagation are all just "zoom in until it looks linear, then use the linear part".</p>
-  <figure class="fig" data-fig="calcSecant"><figcaption>Drag the gold point along the curve. The purple dashed line is the secant through a second point a distance \(h\) further on; the teal line is the tangent. Shrink \(h\) with the slider (or press <b>Shrink h</b>) and watch the secant slope converge to the tangent slope \(f'(a)\). Tick <b>zoom</b> to magnify around the point: the curve straightens into its tangent.</figcaption></figure>
+  <figure class="fig" data-fig="calcSecant"><figcaption>Drag the gold point along the curve. The purple dashed line is the secant through a second point a distance \(h\) further on; the teal line is the tangent. Shrink \(h\) with the slider (or press <b>Shrink h</b>) and watch the secant slope converge to the tangent slope \(f'(a)\). Raise <b>zoom</b> (or press <b>Zoom in</b>) to magnify around the point: the curve straightens into its tangent.</figcaption></figure>
   <div class="box example"><h4><span class="tag">Worked example</span>The slope of \(x^2\) at \(x=3\), from scratch</h4>
   <p>Take \(f(x)=x^2\) and \(a=3\). The secant slope is</p>
   \[\frac{(3+h)^2-3^2}{h}=\frac{9+6h+h^2-9}{h}=\frac{6h+h^2}{h}=6+h.\]

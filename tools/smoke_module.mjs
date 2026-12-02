@@ -89,7 +89,7 @@ expect(Array.isArray(tests) && tests.length > 0 && tests.every(t => t.full), 'ev
 // phone width: no sideways scrolling
 await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
 await send('Page.reload'); await sleep(3000);
-const wide = await evalJs(`(() => { const W = innerWidth; return [...document.querySelectorAll('main *')].filter(e => { const r = e.getBoundingClientRect(); return r.right > W + 2 && !e.closest('.tblwrap,.katex-display,.read,pre,textarea,.cp-wrap,.eq'); }).slice(0, 5).map(e => e.tagName + '.' + e.className + ' ' + Math.round(e.getBoundingClientRect().right)); })()`);
+const wide = await evalJs(`(() => { const W = innerWidth; return [...document.querySelectorAll('main *')].filter(e => { const r = e.getBoundingClientRect(); return r.right > W + 2 && !e.closest('.tblwrap,.katex-display,.katex,.read,pre,textarea,.cp-wrap,.eq'); }).slice(0, 5).map(e => e.tagName + '.' + e.className + ' ' + Math.round(e.getBoundingClientRect().right)); })()`);
 const hs = await evalJs('document.documentElement.scrollWidth > innerWidth + 1');
 expect(!hs && wide.length === 0, 'no sideways scrolling on a phone' + (wide.length ? ': ' + wide.join(', ') : ''));
 

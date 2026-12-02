@@ -26,7 +26,7 @@ T1_Q = [
   Q(['ch4'], 'single', r'\(y = \mathrm{ReLU}(wx)\) with \(w = -1\), \(x = 2\), and \(\partial L/\partial y = 5\). What is \(\partial L/\partial w\)?',
     ['0', '10', '−10', '5'], r'\(wx = -2 \lt 0\), so ReLU is in its flat region and its slope is 0. The gradient is \(5\cdot0\cdot2 = 0\).'),
   Q(['ch5'], 'single', r'What standard deviation does He initialization give a ReLU layer with fan-in 512?',
-    ['0.0625', '0.0442', '0.0039', '0.125'], r'\(\surd(2/512) = \surd(1/256) = 1/16 = 0.0625\). (0.0442 is \(\surd(1/512)\); 0.0039 is the variance.)'),
+    ['0.0625', '0.0442', '0.0039', '0.125'], r'\(\sqrt{2/512} = \sqrt{1/256} = 1/16 = 0.0625\). (0.0442 is \(\sqrt{1/512}\); 0.0039 is the variance.)'),
   Q(['ch6'], 'single', r'Apply layer norm (\(\gamma=1\), \(\beta=0\), no \(\varepsilon\)) to \((0, 0, 6)\).',
     ['about (−0.707, −0.707, 1.414)', '(0, 0, 1)', '(−2, −2, 4)', 'about (−0.577, −0.577, 1.155)'],
     r'Mean 2, deviations \((-2, -2, 4)\), variance \((4+4+16)/3 = 8\), std \(\approx 2.828\). Divide: \((-0.707, -0.707, 1.414)\).'),
@@ -35,7 +35,7 @@ T1_Q = [
   Q(['ch8'], 'single', r'What is the valid convolution (deep-learning style, no flip) of \((2, 0, 1, 3)\) with the kernel \((1, 2)\)?',
     ['(2, 2, 7)', '(4, 1, 5)', '(2, 2, 7, 6)', '(4, 0, 2)'], r'\(y_i = 1\cdot x_i + 2\cdot x_{i+1}\): \(2+0 = 2\), \(0+2 = 2\), \(1+6 = 7\). Flipping the kernel would give (4, 1, 5).'),
   Q(['ch9'], 'single', r'What is the cosine similarity of \((1, 1)\) and \((-1, -1)\)?',
-    ['−1', '0', '1', '−2'], r'Dot product \(-2\), lengths \(\surd 2\) each: \(-2/2 = -1\). Exactly opposite directions.'),
+    ['−1', '0', '1', '−2'], r'Dot product \(-2\), lengths \(\sqrt{2}\) each: \(-2/2 = -1\). Exactly opposite directions.'),
   Q(['ch10'], 'single', r'With a causal mask and \(T = 4\) tokens, how many of the 16 attention weights can be nonzero?',
     ['10', '16', '4', '6'], r'Row \(i\) can see positions \(1..i\): \(1+2+3+4 = 10\). The other 6 are masked.'),
   Q(['ch12'], 'single', r'A sinusoidal pair has frequency \(\omega = \pi/2\). What is the pair \((\sin, \cos)\) at position 2?',
@@ -48,7 +48,7 @@ T1_Q = [
     ['Pre-activations are huge, tanh saturates at ±1, and gradients vanish because tanh′ ≈ 0', 'Activations explode to infinity', 'Everything is fine because tanh is bounded', 'All activations are exactly 0'],
     r'\(\mathrm{Var}(z) = 400\cdot1\cdot\mathbb{E}[x^2]\), so \(|z|\) is around 10 or more. tanh squashes that to ±1 (bounded, so no explosion), but its slope there is about 0: the gradient dies.'),
   Q(['ch10', 'ch9'], 'multi', r'A query \((1, 0)\) attends to two keys equal to the embeddings \((2, 0)\) and \((0, 2)\), with \(d_k = 2\) scaling. What weight goes to the first key?',
-    ['about 0.80', 'about 0.88', '0.5', '1'], r'Scores \((2, 0)/\surd 2 = (1.414, 0)\). Softmax: \(e^{1.414}/(e^{1.414}+1) \approx 4.11/5.11 \approx 0.80\). Without scaling it would be \(e^2/(e^2+1)\approx0.88\).'),
+    ['about 0.80', 'about 0.88', '0.5', '1'], r'Scores \((2, 0)/\sqrt{2} = (1.414, 0)\). Softmax: \(e^{1.414}/(e^{1.414}+1) \approx 4.11/5.11 \approx 0.80\). Without scaling it would be \(e^2/(e^2+1)\approx0.88\).'),
   Q(['ch11', 'ch6'], 'multi', r'A pre-norm block has width \(d = 256\), a \(4d\) MLP, no biases in its linear layers, and two layer norms with \(\gamma\) and \(\beta\). How many parameters?',
     ['787,456', '786,432', '262,144', '788,480'], r'Attention \(4d^2\) plus MLP \(8d^2\): \(12\cdot256^2 = 786{,}432\). Two layer norms add \(2\cdot2d = 1{,}024\). Total 787,456.'),
 ]
@@ -141,7 +141,7 @@ T2_Q = [
   Q(['ch4'], 'single', r'\(L = (3w)^2\). What is \(dL/dw\) at \(w = 1\)?',
     ['18', '6', '9', '3'], r'Chain rule: \(u = 3w\), \(L = u^2\), \(dL/dw = 2u\cdot3 = 18w = 18\).'),
   Q(['ch5'], 'single', r'What standard deviation does LeCun initialization (variance \(1/n\)) give a layer with fan-in 100?',
-    ['0.1', '0.01', '0.141', '1'], r'\(\surd(1/100) = 0.1\). (0.01 is the variance; 0.141 is He.)'),
+    ['0.1', '0.01', '0.141', '1'], r'\(\sqrt{1/100} = 0.1\). (0.01 is the variance; 0.141 is He.)'),
   Q(['ch6'], 'single', r'A batch-norm layer runs at inference time on a single example. Which mean and variance does it use?',
     ['Running averages collected during training', 'The single example’s own statistics', 'Mean 0 and variance 1', 'The statistics of the last training batch only'],
     r'One example has no meaningful batch statistics (its variance would be 0), so BN uses running averages accumulated in training.'),
@@ -154,20 +154,20 @@ T2_Q = [
   Q(['ch9'], 'single', r'A model ties its unembedding to its \(V\times d\) embedding matrix \(E\) (\(V = 1000\), \(d = 64\)). For a final vector \(\mathbf{h}\) of length 64, how many logits does \(\mathbf{h}E^\top\) give?',
     ['1000', '64', '64,000', '1064'], r'\(\mathbf{h}E^\top\) is \((1\times64)(64\times1000)\): one logit per vocabulary token, each a dot product with that token’s embedding.'),
   Q(['ch10'], 'single', r'A head has \(d_k = 256\). What are the attention scores divided by?',
-    ['16', '256', '128', '8'], r'\(\surd 256 = 16\).'),
+    ['16', '256', '128', '8'], r'\(\sqrt{256} = 16\).'),
   Q(['ch12'], 'single', r'RoPE uses \(\theta_i = 10000^{-2i/d}\). With \(d = 64\), what is \(\theta_{16}\)?',
     ['0.01', '0.1', '0.5', '0.0001'], r'\(10000^{-32/64} = 10000^{-1/2} = 0.01\) radians per position.'),
-  Q(['ch3', 'ch10'], 'multi', r'Dividing attention scores by \(\surd d_k\) before the softmax is the same as using softmax with which temperature, for \(d_k = 100\)?',
-    ['T = 10', 'T = 100', 'T = 0.1', 'T = 1'], r'\(\mathrm{softmax}(\mathbf{s}/\surd d_k)\) is softmax at temperature \(T = \surd d_k = 10\): it flattens the scores just enough to undo their growth with dimension.'),
-  Q(['ch5', 'ch7'], 'multi', r'GPT-2 scales the weights of layers that write into the residual stream by \(1/\surd(2L)\). For \(L = 12\) blocks, what factor is that?',
-    ['about 0.204', 'about 0.289', 'about 0.042', 'about 0.5'], r'\(2L = 24\) sublayers add into the stream; their variances add, so each is scaled by \(1/\surd 24 \approx 0.204\) to keep the total variance from growing with depth. (0.289 is \(1/\surd 12\).)'),
+  Q(['ch3', 'ch10'], 'multi', r'Dividing attention scores by \(\sqrt{d_k}\) before the softmax is the same as using softmax with which temperature, for \(d_k = 100\)?',
+    ['T = 10', 'T = 100', 'T = 0.1', 'T = 1'], r'\(\mathrm{softmax}(\mathbf{s}/\sqrt{d_k})\) is softmax at temperature \(T = \sqrt{d_k} = 10\): it flattens the scores just enough to undo their growth with dimension.'),
+  Q(['ch5', 'ch7'], 'multi', r'GPT-2 scales the weights of layers that write into the residual stream by \(1/\sqrt{2L}\). For \(L = 12\) blocks, what factor is that?',
+    ['about 0.204', 'about 0.289', 'about 0.042', 'about 0.5'], r'\(2L = 24\) sublayers add into the stream; their variances add, so each is scaled by \(1/\sqrt{24} \approx 0.204\) to keep the total variance from growing with depth. (0.289 is \(1/\sqrt{12}\).)'),
   Q(['ch4', 'ch8'], 'multi', r'\(y_i = k_0x_i + k_1x_{i+1}\) (valid convolution) on \(\mathbf{x} = (1, 2, 3, 4)\), and the loss is \(L = \sum_i y_i\). What is \(\partial L/\partial\mathbf{k}\)?',
     ['(6, 9)', '(10, 10)', '(1, 2)', '(3, 3)'], r'\(k_0\) multiplies \(x_0, x_1, x_2\) (one per output) and \(k_1\) multiplies \(x_1, x_2, x_3\). Shared weights add up their gradients: \((1+2+3,\ 2+3+4) = (6, 9)\).'),
   Q(['ch10', 'ch11'], 'multi', r'A causal model has 4 heads and processes \(T = 8\) tokens. How many unmasked attention weights does one layer compute in total?',
     ['144', '256', '36', '64'], r'Each head has \(1+2+\dots+8 = 36\) allowed (row, column) pairs; 4 heads give 144. (256 counts the masked ones too.)'),
   Q(['ch6', 'ch12'], 'multi', r'A 2D vector \((3, 4)\) goes through RMSNorm (\(\gamma = 1\)) and then a RoPE rotation by 90°. What comes out?',
     ['about (−1.131, 0.849)', 'about (0.849, 1.131)', '(−4, 3)', 'about (1.131, −0.849)'],
-    r'RMSNorm: divide by \(\surd((9+16)/2)\approx3.536\) to get \((0.849, 1.131)\). Rotating \((x, y)\) by 90° gives \((-y, x) = (-1.131, 0.849)\). The rotation keeps the length.'),
+    r'RMSNorm: divide by \(\sqrt{(9+16)/2}\approx3.536\) to get \((0.849, 1.131)\). Rotating \((x, y)\) by 90° gives \((-y, x) = (-1.131, 0.849)\). The rotation keeps the length.'),
 ]
 
 T2_CODE = [
@@ -265,13 +265,13 @@ T3_Q = [
     ['2', '0.01', '200', '4'], r'\(n\,\mathrm{Var}(w)\,\mathbb{E}[x^2] = 200\cdot0.02\cdot0.5 = 2\).'),
   Q(['ch6'], 'single', r'A feature has the value 4 for every example in a batch. What does batch norm produce for it before \(\gamma\) and \(\beta\)?',
     ['0 for every example', '1 for every example', '4 for every example', 'It divides by zero and gives NaN'],
-    r'Mean 4, variance 0: \((4-4)/\surd(0+\varepsilon) = 0\). The \(\varepsilon\) is what prevents a division by zero. After \(\gamma, \beta\) the output is just \(\beta\).'),
+    r'Mean 4, variance 0: \((4-4)/\sqrt{0+\varepsilon} = 0\). The \(\varepsilon\) is what prevents a division by zero. After \(\gamma, \beta\) the output is just \(\beta\).'),
   Q(['ch7'], 'single', r'A plain 10-layer chain has slope 2 at every layer (scalar picture). By what factor is the gradient at layer 1 scaled?',
     ['1024', '20', '2', '512'], r'\(2^{10} = 1024\): exploding instead of vanishing. Products are unforgiving in both directions.'),
   Q(['ch8'], 'single', r'Written as a matrix, a valid convolution with a length-3 kernel on length-10 signals has how many possibly nonzero entries?',
     ['24', '30', '100', '3'], r'It is \(8\times10\) (8 outputs), and each row holds the 3 kernel weights: \(8\cdot3 = 24\) entries, but only 3 distinct parameters.'),
   Q(['ch9'], 'single', r'What is the cosine similarity of \((1, 0, 1)\) and \((0, 1, 1)\)?',
-    ['0.5', '1', '0', '0.707'], r'Dot product 1, lengths \(\surd 2\) each: \(1/2 = 0.5\), an angle of 60°.'),
+    ['0.5', '1', '0', '0.707'], r'Dot product 1, lengths \(\sqrt{2}\) each: \(1/2 = 0.5\), an angle of 60°.'),
   Q(['ch10'], 'single', r'A row of attention scores is \((1, 1, 1, 1)\). What are the weights?',
     ['(0.25, 0.25, 0.25, 0.25)', '(1, 1, 1, 1)', '(1, 0, 0, 0)', '(0.1, 0.2, 0.3, 0.4)'], r'Equal scores give equal weights; they must sum to 1. The output is then the plain average of the values.'),
   Q(['ch11'], 'single', r'GPT-2 small has \(d = 768\) and 12 heads. What is the head size?',
@@ -295,7 +295,7 @@ T3_Q = [
 
 T3_CODE = [
   code('deep-learning-t3a', 'single', ['ch6'], 'RMSNorm',
-   r'''<p>Write <code>rms_norm(X, gamma, eps=1e-6)</code>: for each row \(\mathbf{x}\) of <code>X</code> (shape <code>(N, d)</code>), return \(\gamma\odot\mathbf{x}/\surd(\mathrm{mean}(\mathbf{x}^2) + \varepsilon)\). No mean is subtracted.</p>''',
+   r'''<p>Write <code>rms_norm(X, gamma, eps=1e-6)</code>: for each row \(\mathbf{x}\) of <code>X</code> (shape <code>(N, d)</code>), return \(\gamma\odot\mathbf{x}/\sqrt{\mathrm{mean}(\mathbf{x}^2) + \varepsilon}\). No mean is subtracted.</p>''',
    '''
 import numpy as np
 
@@ -320,7 +320,7 @@ assert np.allclose(r, [[2.0, -3.0]]), f"got {r}"''')]),
   code('deep-learning-t3b', 'multi', ['ch6', 'ch7', 'ch10', 'ch11'], 'A pre-norm transformer block',
    r'''<p>Write <code>block(X, Wq, Wk, Wv, Wo, W1, W2)</code> for a single-head, causal, pre-norm transformer block on <code>X</code> of shape <code>(T, d)</code>:</p>
 <ol><li>\(A = \mathrm{LN}(X)\), where LN normalizes each row to mean 0 and variance 1 (<code>eps = 1e-5</code>, no \(\gamma, \beta\)).</li>
-<li>\(X \leftarrow X + \mathrm{Attn}(AW_q, AW_k, AW_v)\,W_o\), with causal scaled dot-product attention (scale \(1/\surd d \), since the head has the full width).</li>
+<li>\(X \leftarrow X + \mathrm{Attn}(AW_q, AW_k, AW_v)\,W_o\), with causal scaled dot-product attention (scale \(1/\sqrt{d} \), since the head has the full width).</li>
 <li>\(X \leftarrow X + \mathrm{ReLU}(\mathrm{LN}(X)\,W_1)\,W_2\).</li></ol>
 <p>Return the new <code>X</code>. Shapes: <code>Wq, Wk, Wv, Wo</code> are <code>(d, d)</code>, <code>W1</code> is <code>(d, 4d)</code>, <code>W2</code> is <code>(4d, d)</code>.</p>''',
    '''

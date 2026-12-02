@@ -155,7 +155,7 @@ footer{color:var(--muted);font-size:13.5px;padding:34px 0 50px;border-top:1px so
         <a class="btn" href="#modules">See all modules</a>
       </div>
       <div class="stats">
-        <span class="pill">1 module live</span><span class="pill">16 chapters</span><span class="pill">18 interactive figures</span><span class="pill">370 quiz questions</span><span class="pill">53 Python problems</span><span class="pill">10 full-length tests</span>
+        <span class="pill">6 modules live</span><span class="pill">76 chapters</span><span class="pill">89 interactive figures</span><span class="pill">1,114 quiz questions</span><span class="pill">149 Python problems</span><span class="pill">25 full-length tests</span>
       </div>
     </div>
     <div class="art" aria-hidden="true">
@@ -188,35 +188,45 @@ footer{color:var(--muted);font-size:13.5px;padding:34px 0 50px;border-top:1px so
         <div class="ui" style="font-size:13px"><span class="ptxt">0 / 16 chapters done</span><div class="bar"><span></span></div></div>
         <div class="foot"><a class="btn primary open" href="linear-algebra/">Open</a><span class="muted ui" style="font-size:13px">16 chapters · 10 tests</span></div>
       </div>
-      <div class="card soon">
-        <span class="tag planned">Planned</span>
+      <div class="card live" data-ns="calculus-" data-total="12">
+        <span class="tag live">Available now</span>
         <div class="num">MODULE 2</div>
         <h3>Calculus &amp; Backpropagation</h3>
-        <ul><li>Derivatives, gradients, the chain rule</li><li>Jacobians, Hessians, matrix calculus</li><li>Capstone: build a tiny autodiff engine and train a network</li></ul>
+        <div>Derivatives, gradients, Jacobians and Hessians, built up visually until you can write backpropagation yourself.</div>
+        <div class="ui" style="font-size:13px"><span class="ptxt">0 / 12 chapters done</span><div class="bar"><span></span></div></div>
+        <div class="foot"><a class="btn primary open" href="calculus/">Open</a><span class="muted ui" style="font-size:13px">12 chapters · 3 tests</span></div>
       </div>
-      <div class="card soon">
-        <span class="tag planned">Planned</span>
+      <div class="card live" data-ns="probability-" data-total="12">
+        <span class="tag live">Available now</span>
         <div class="num">MODULE 3</div>
         <h3>Probability, Statistics &amp; Information Theory</h3>
-        <ul><li>Gaussians, Bayes&#x27; rule, MLE and MAP</li><li>Entropy, cross-entropy, KL divergence</li><li>Why MSE and cross-entropy are the losses we use</li></ul>
+        <div>Probability, Bayes, Gaussians, maximum likelihood, entropy and KL divergence: the math that explains why ML losses look the way they do.</div>
+        <div class="ui" style="font-size:13px"><span class="ptxt">0 / 12 chapters done</span><div class="bar"><span></span></div></div>
+        <div class="foot"><a class="btn primary open" href="probability/">Open</a><span class="muted ui" style="font-size:13px">12 chapters · 3 tests</span></div>
       </div>
-      <div class="card soon">
-        <span class="tag planned">Planned</span>
+      <div class="card live" data-ns="optimization-" data-total="12">
+        <span class="tag live">Available now</span>
         <div class="num">MODULE 4</div>
         <h3>Optimization</h3>
-        <ul><li>Gradient descent, momentum, RMSProp, Adam</li><li>Convexity, saddle points, L1 vs L2</li><li>Optimizers racing on live loss surfaces</li></ul>
+        <div>How models actually learn: loss landscapes, gradient descent, momentum, Adam, convexity, regularization, constraints and Newton&#x27;s method, with figures you can drag.</div>
+        <div class="ui" style="font-size:13px"><span class="ptxt">0 / 12 chapters done</span><div class="bar"><span></span></div></div>
+        <div class="foot"><a class="btn primary open" href="optimization/">Open</a><span class="muted ui" style="font-size:13px">12 chapters · 3 tests</span></div>
       </div>
-      <div class="card soon">
-        <span class="tag planned">Planned</span>
+      <div class="card live" data-ns="linear-algebra-2-" data-total="12">
+        <span class="tag live">Available now</span>
         <div class="num">MODULE 5</div>
         <h3>Linear Algebra II</h3>
-        <ul><li>Orthogonality, QR, the SVD</li><li>PCA, low-rank approximation, pseudoinverse</li><li>Tensors, einsum and broadcasting</li></ul>
+        <div>Orthogonality, projections, least squares, the spectral theorem, the SVD, PCA, conditioning and tensor shapes: the linear algebra that machine learning actually runs on.</div>
+        <div class="ui" style="font-size:13px"><span class="ptxt">0 / 12 chapters done</span><div class="bar"><span></span></div></div>
+        <div class="foot"><a class="btn primary open" href="linear-algebra-2/">Open</a><span class="muted ui" style="font-size:13px">12 chapters · 3 tests</span></div>
       </div>
-      <div class="card soon">
-        <span class="tag planned">Planned</span>
+      <div class="card live" data-ns="deep-learning-" data-total="12">
+        <span class="tag live">Available now</span>
         <div class="num">MODULE 6</div>
         <h3>Deep Learning &amp; Transformer Math</h3>
-        <ul><li>Backprop by hand, initialization, normalization</li><li>Attention, multi-head, positional encodings</li><li>Capstone: a tested mini attention block</li></ul>
+        <div>The math inside neural networks and transformers: layers, activations, softmax, backprop, initialization, normalization, residuals, convolution, embeddings, attention and RoPE, with figures you can drag and Python you can run.</div>
+        <div class="ui" style="font-size:13px"><span class="ptxt">0 / 12 chapters done</span><div class="bar"><span></span></div></div>
+        <div class="foot"><a class="btn primary open" href="deep-learning/">Open</a><span class="muted ui" style="font-size:13px">12 chapters · 3 tests</span></div>
       </div>
     </div>
   </section>
@@ -224,7 +234,7 @@ footer{color:var(--muted);font-size:13.5px;padding:34px 0 50px;border-top:1px so
   <section>
     <h2>Suggested path</h2>
     <p class="sub">Each module builds on the ones before it. Transformers come last because they use everything.</p>
-    <div class="path"><span class="on">Linear Algebra</span><i>→</i><span>Calculus &amp; Backpropagation</span><i>→</i><span>Probability, Statistics &amp; Information Theory</span><i>→</i><span>Optimization</span><i>→</i><span>Linear Algebra II</span><i>→</i><span>Deep Learning &amp; Transformer Math</span></div>
+    <div class="path"><span class="on">Linear Algebra</span><i>→</i><span class="on">Calculus &amp; Backpropagation</span><i>→</i><span class="on">Probability, Statistics &amp; Information Theory</span><i>→</i><span class="on">Optimization</span><i>→</i><span class="on">Linear Algebra II</span><i>→</i><span class="on">Deep Learning &amp; Transformer Math</span></div>
   </section>
 
   <section>

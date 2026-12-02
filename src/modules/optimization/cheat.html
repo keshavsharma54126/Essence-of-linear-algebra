@@ -14,16 +14,16 @@
       <p>Stable iff \(\eta \lt 2/\lambda_{\max}\); best \(\eta^* = 2/(\lambda_{\min} + \lambda_{\max})\)</p>
       <p>Rate \((\kappa - 1)/(\kappa + 1)\), \(\kappa = \lambda_{\max}/\lambda_{\min}\)</p></div>
     <div class="box"><h4>Mini-batches (4)</h4>
-      <p>\(g_B = \frac1b\sum_{i\in B}\nabla\ell_i\): unbiased; std \(\propto 1/\surd{b}\)</p>
+      <p>\(g_B = \frac1b\sum_{i\in B}\nabla\ell_i\): unbiased; std \(\propto 1/\sqrt{b}\)</p>
       <p>Steps per epoch \(= \lceil N/b\rceil\). Linear scaling: \(\eta \propto b\).</p></div>
     <div class="box"><h4>Momentum (5)</h4>
       <p>\(v \leftarrow \beta v + \nabla f\); \(x \leftarrow x - \eta v\)</p>
       <p>Constant gradient: \(v \to g/(1 - \beta)\). Alternating: \(\approx g/(1 + \beta)\).</p>
       <p>Averaged form with \(\eta\) = summed form with \(\eta(1 - \beta)\).</p></div>
     <div class="box"><h4>RMSProp &amp; Adam (6)</h4>
-      <p>RMSProp: \(s \leftarrow \rho s + (1-\rho)g^2\), \(x \leftarrow x - \eta g/(\surd{s} + \epsilon)\)</p>
+      <p>RMSProp: \(s \leftarrow \rho s + (1-\rho)g^2\), \(x \leftarrow x - \eta g/(\sqrt{s} + \epsilon)\)</p>
       <p>Adam: \(m, v\) as EWAs of \(g, g^2\); \(\hat m = m/(1 - \beta_1^t)\), \(\hat v = v/(1 - \beta_2^t)\)</p>
-      <p>\(x \leftarrow x - \eta\hat m/(\surd{\hat v} + \epsilon)\); first step size = \(\eta\). Defaults 0.9, 0.999, 1e-8.</p></div>
+      <p>\(x \leftarrow x - \eta\hat m/(\sqrt{\hat v} + \epsilon)\); first step size = \(\eta\). Defaults 0.9, 0.999, 1e-8.</p></div>
     <div class="box"><h4>Convexity (7)</h4>
       <p>Chord: \(f(ta + (1-t)b) \le tf(a) + (1-t)f(b)\)</p>
       <p>Tangent: \(f(y) \ge f(x) + \nabla f(x)\cdot(y - x)\); Hessian PSD</p>

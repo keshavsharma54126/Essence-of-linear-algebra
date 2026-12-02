@@ -22,7 +22,8 @@ def list_modules(root, include_hidden=False):
         meta = json.load(open(mj, encoding='utf-8'))
         meta['slug'] = slug
         meta['dir'] = os.path.join(base, slug)
-        meta['chapter_files'] = sorted(f for f in os.listdir(os.path.join(base, slug, 'chapters')) if f.endswith('.html'))
+        cdir = os.path.join(base, slug, 'chapters')
+        meta['chapter_files'] = sorted(f for f in os.listdir(cdir) if f.endswith('.html')) if os.path.isdir(cdir) else []
         out.append(meta)
     return sorted(out, key=lambda m: m.get('number', 99))
 
@@ -110,7 +111,7 @@ def build_module(m, ctx):
             '<meta name="apple-mobile-web-app-title" content="Math for ML">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n'
             '<link rel="stylesheet" href="../assets/katex/katex.min.css">\n<style>\n%s\n'
             '.katex{font-size:1.06em}.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:10px 0}\n'
-            '.hero .chno{margin-top:6px}.pillrow .vid{margin:0 6px 6px 0}\n</style>\n</head>\n%s\n') % (esc(m['title']), meta, ctx['CSS'], top)
+            '.hero .chno{margin-top:6px}.pillrow .vid{margin:0 6px 6px 0}main p code,main li code,.box code{overflow-wrap:anywhere}\n</style>\n</head>\n%s\n') % (esc(m['title']), meta, ctx['CSS'], top)
     assert script.lstrip().startswith('<script>')
     html += hero + '\n'.join(chapters) + tests_sec + '\n'.join(extras) + res_sec + footer + '</div></main></div>\n' + script
     os.makedirs(os.path.join(root, slug), exist_ok=True)
