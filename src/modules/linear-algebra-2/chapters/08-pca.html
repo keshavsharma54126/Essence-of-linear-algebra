@@ -1,0 +1,61 @@
+<!-- ===================== CHAPTER 8 ===================== -->
+<section class="chapter" id="ch8" data-toc="8 · PCA via the SVD" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 8</div><h2>PCA through the SVD</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=FgakZw6K1QQ" target="_blank" rel="noopener"><span class="play"></span>Watch: Principal Component Analysis, step by step (StatQuest)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=fkf4IBRSeEc" target="_blank" rel="noopener"><span class="play"></span>Watch: Principal Component Analysis (Steve Brunton)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=FD4DeN81ODY" target="_blank" rel="noopener"><span class="play"></span>Watch: Principal Component Analysis (Visually Explained)</a></header>
+  <p class="tldr">PCA finds the orthonormal directions along which centred data varies the most. Take the SVD of the centred data matrix, \(X_c=U\Sigma V^\top\): the rows of \(V^\top\) are the principal directions, \(U\Sigma\) gives each point's coordinates along them, and \(\sigma_i^2/(n-1)\) is the variance each direction captures.</p>
+
+  <p>You have \(n\) data points with \(d\) features each, stored as the rows of an \(n\times d\) matrix \(X\). Maybe \(d=784\) pixel values per digit image, or \(d=50\) measurements per patient. You'd like a few new axes, combinations of the features, that capture as much of the data's spread as possible, so you can plot it, compress it or denoise it. That's <b>principal component analysis</b>.</p>
+  <h3>The recipe</h3>
+  <ol><li><b>Centre</b> the data: subtract each column's mean, \(X_c = X-\mathbf 1\boldsymbol\mu^\top\). PCA is about spread around the centre, not the location of the cloud.</li>
+  <li><b>Covariance:</b> \(C = \frac1{n-1}X_c^\top X_c\), a \(d\times d\) symmetric PSD matrix. Entry \((j,j)\) is the variance of feature \(j\); entry \((i,j)\) is the covariance of features \(i\) and \(j\).</li>
+  <li>The variance of the data along a unit direction \(\mathbf w\) is \(\frac1{n-1}|X_c\mathbf w|^2 = \mathbf w^\top C\,\mathbf w\), a quadratic form (chapter 5). It's maximised by the top eigenvector of \(C\) (the Rayleigh quotient from chapter 4), and the maximum variance is the top eigenvalue. The next-best direction perpendicular to it is the second eigenvector, and so on.</li></ol>
+  <p>So the principal directions are the eigenvectors of the covariance matrix: you saw this in <a href="../linear-algebra/#ch14">Module 1's PCA-from-scratch problem</a>. Now the SVD shortcut.</p>
+  <h3>PCA is the SVD of the centred data</h3>
+  <p>Take the SVD \(X_c=U\Sigma V^\top\). Then, as in chapter 6,</p>
+  \[C=\frac{1}{n-1}X_c^\top X_c = V\,\frac{\Sigma^\top\Sigma}{n-1}\,V^\top.\]
+  <p>That is the spectral decomposition of \(C\), handed to us for free. Reading it off:</p>
+  <ul><li><b>Principal directions</b> (also called components, or loadings) = the columns of \(V\) = the rows of <code>Vt</code>.</li>
+  <li><b>Variance along direction \(i\)</b> = \(\lambda_i = \sigma_i^2/(n-1)\).</li>
+  <li><b>Scores</b> (each point's coordinates along the principal axes) = \(X_cV = U\Sigma\).</li>
+  <li><b>Explained variance ratio</b> of component \(i\) = \(\sigma_i^2/\sum_j\sigma_j^2\).</li></ul>
+  <p>To reduce to \(k\) dimensions keep the first \(k\) scores, \(Z = X_cV_k\) (an \(n\times k\) matrix). To go back, \(\hat X = \mathbf 1\boldsymbol\mu^\top + ZV_k^\top\). By Eckart–Young (chapter 7), this reconstruction is the best rank-\(k\) approximation of the centred data: PCA minimises the total squared perpendicular distance from the points to a \(k\)-dimensional subspace.</p>
+  <p>Why go through the SVD rather than forming \(C\) and calling <code>eigh</code>? Forming \(X_c^\top X_c\) squares the condition number (chapter 10), losing accuracy for the small components, and when \(d\) is huge the \(d\times d\) matrix may not even fit in memory. scikit-learn's <code>PCA</code> uses the SVD.</p>
+  <figure class="fig" data-fig="la2PCA"><figcaption>Drag any of the gold data points, or press <b>New cloud</b>. The green and red arrows are the principal directions from the SVD of the centred data, drawn from the mean with length \(2\sqrt{\lambda_i}\) (two standard deviations). Tick <b>project onto PC1</b> to see each point's 1-D reconstruction: the residuals are perpendicular to PC1, and their total squared length is the variance PCA throws away.</figcaption></figure>
+
+  <div class="box example"><h4><span class="tag">Worked example</span>PCA of four points</h4>
+  <p>Points (2, 1), (−2, −1), (1, 2), (−1, −2). The mean is already (0, 0), so \(X_c=X\).</p>
+  <ul><li>\(X_c^\top X_c = \begin{bmatrix}4+4+1+1&amp;2+2+2+2\\8&amp;1+1+4+4\end{bmatrix}=\begin{bmatrix}10&amp;8\\8&amp;10\end{bmatrix}\), with eigenvalues 18 and 2, so \(\sigma_1=\sqrt{18}\), \(\sigma_2=\sqrt2\).</li>
+  <li>Principal directions: \(\mathbf v_1=\tfrac1{\sqrt2}(1,1)\), \(\mathbf v_2=\tfrac1{\sqrt2}(1,-1)\).</li>
+  <li>Variances (with \(n-1=3\)): \(18/3=6\) along PC1, \(2/3\) along PC2. PC1 explains \(18/20=90\%\).</li>
+  <li>Scores on PC1: \(X_c\mathbf v_1 = \tfrac{1}{\sqrt2}(3,-3,3,-3)\approx(2.12,-2.12,2.12,-2.12)\). Check: \(4\times4.5/3=6\) ✓.</li></ul>
+  <p>Compressing to one number per point keeps 90% of the variance.</p></div>
+
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"You can skip centring."</b> Without it the first "component" mostly points at the mean of the data, not along its spread.</li>
+    <li><b>"PCA is the same as the regression line."</b> Regression minimises vertical errors in \(y\) (chapter 2); PCA minimises perpendicular distances and treats all features alike. They give different lines.</li>
+    <li><b>"Units don't matter."</b> A feature measured in millimetres has a million times the variance of the same feature in kilometres and will dominate. Standardise (divide each feature by its standard deviation) when units differ; that's PCA on the correlation matrix.</li>
+    <li><b>"The sign of a component means something."</b> \(\mathbf v\) and \(-\mathbf v\) are equally valid; different libraries may flip them.</li>
+    <li><b>"PCA finds clusters or the most useful features for prediction."</b> It finds directions of large variance. Those can be irrelevant to the label you care about.</li>
+  </ul></div>
+
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p><b>Dimensionality reduction</b> before training or clustering, and <b>visualisation</b> of embeddings (often PCA to 50 dimensions, then t-SNE or UMAP). <b>Whitening</b>: rotate onto the principal axes and divide by \(\sqrt{\lambda_i}\) so the features are uncorrelated with unit variance. <b>Eigenfaces</b> for face recognition. <b>Analysing neural networks:</b> PCA of hidden activations or of word embeddings reveals the main directions of variation, and probing work finds concepts lying along a few directions. A linear autoencoder trained with squared error learns exactly the PCA subspace.</p></div>
+
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>What is the first step of PCA?</p><ol class="opts"><li data-c>Subtract the mean of each feature (column)</li><li>Normalise each data point (row) to length 1</li><li>Sort the data points</li><li>Compute the inverse of \(X\)</li></ol><div class="sol"><p>Centre each column. PCA measures spread around the mean. Normalising rows changes the data's geometry, and a data matrix usually has no inverse.</p></div></div>
+    <div class="q" data-l="2"><p>If \(X_c=U\Sigma V^\top\) (rows = data points), the principal directions are…</p><ol class="opts"><li data-c>the columns of \(V\) (rows of \(V^\top\))</li><li>the columns of \(U\)</li><li>the rows of \(X_c\)</li><li>the diagonal of \(\Sigma\)</li></ol><div class="sol"><p>\(V\) holds eigenvectors of \(X_c^\top X_c\propto C\), which live in feature space (length \(d\)). \(U\)'s columns have length \(n\): one entry per data point (they're the normalised scores).</p></div></div>
+    <div class="q" data-l="2"><p>A centred dataset with \(n=10\) points has singular values 6 and 3. What is the variance along PC1?</p><ol class="opts"><li data-c>4</li><li>3.6</li><li>6</li><li>36</li></ol><div class="sol"><p>\(\lambda_1=\sigma_1^2/(n-1)=36/9=4\). Dividing by \(n\) instead gives 3.6 (the biased version; numpy's <code>np.cov</code> uses \(n-1\)).</p></div></div>
+    <div class="q" data-l="2"><p>Same data. What fraction of the variance does PC1 explain?</p><ol class="opts"><li data-c>80%</li><li>66.7%</li><li>50%</li><li>90%</li></ol><div class="sol"><p>\(36/(36+9)=0.8\). Using the unsquared \(\sigma\)'s gives \(6/9\approx66.7\%\), which is wrong: variance goes with \(\sigma^2\).</p></div></div>
+    <div class="q" data-l="3"><p>The PCA scores (each point's coordinates along the principal axes) are…</p><ol class="opts"><li data-c>\(X_cV = U\Sigma\)</li><li>\(V^\top X_c\)</li><li>\(U^\top X_c\)</li><li>\(\Sigma V^\top\)</li></ol><div class="sol"><p>Coordinates in an orthonormal basis are dot products (chapter 1): row \(i\) of \(X_cV\) holds \(\mathbf x_i\cdot\mathbf v_j\). And \(X_cV=U\Sigma V^\top V=U\Sigma\). \(V^\top X_c\) doesn't even have matching shapes unless \(n=d\).</p></div></div>
+    <div class="q" data-l="3"><p>You run PCA on height (in mm) and weight (in kg) without standardising. What happens?</p><ol class="opts"><li data-c>PC1 points almost entirely along height, just because its numbers are bigger</li><li>Nothing; PCA is unit-free</li><li>PC1 points along weight because kg is the SI unit</li><li>PCA refuses to run on mixed units</li></ol><div class="sol"><p>Heights in mm have variances in the thousands, weights in kg in the tens to hundreds. Variance depends on units, so height dominates. Standardise first if the units are arbitrary.</p></div></div>
+    <div class="q" data-l="3"><p>For the points (2, 1), (−2, −1), (1, 2), (−1, −2), what fraction of the variance lies along PC1?</p><ol class="opts"><li data-c>90%</li><li>50%</li><li>80%</li><li>100%</li></ol><div class="sol"><p>\(X^\top X=\begin{bmatrix}10&amp;8\\8&amp;10\end{bmatrix}\), eigenvalues 18 and 2, so \(18/20=90\%\). (They don't all lie on a line, so it can't be 100%.)</p></div></div>
+    <div class="q" data-l="4"><p>A dataset has \(n=50\) points in \(d=1000\) dimensions. After centring, at most how many principal components have nonzero variance?</p><ol class="opts"><li data-c>49</li><li>50</li><li>1000</li><li>950</li></ol><div class="sol"><p>\(X_c\) is 50×1000, so its rank is at most 50. Centring makes the rows sum to zero, a dependency among them, so the rank drops to at most 49. At most 49 nonzero singular values, hence 49 components with positive variance.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="linear-algebra-2-ch8a"></div>
+  <div class="quizscore" data-sec="ch8"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch8"> Mark chapter 8 as done</label>
+</section>

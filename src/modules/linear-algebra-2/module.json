@@ -1,0 +1,24 @@
+{
+  "number": 5,
+  "title": "Linear Algebra II",
+  "short": "Orthogonality, projections, least squares, the spectral theorem, the SVD, PCA, conditioning and tensor shapes: the linear algebra that machine learning actually runs on.",
+  "lede": "Module 1 gave you the pictures: vectors, transformations, determinants, eigenvectors. This module turns them into the tools that machine learning uses every day. You'll see why perpendicular directions make everything easy, how least squares is just dropping a perpendicular, why every matrix is secretly <i>rotate, stretch, rotate</i> (\\(A=U\\Sigma V^\\top\\)), how that one fact gives you image compression, PCA and the pseudoinverse, why some problems turn tiny noise into huge errors, and how to keep tensor shapes straight in NumPy and PyTorch. It ends with the low-rank factorizations behind recommender systems and LoRA fine-tuning.",
+  "minutes_per_test": 50,
+  "playlists": [
+    {"title": "Steve Brunton: Singular Value Decomposition (playlist)", "url": "https://www.youtube.com/playlist?list=PLMrJAkhIeNNSVjnsviglFoY2nXildDCcv"},
+    {"title": "MIT 18.06 Linear Algebra, Gilbert Strang (playlist)", "url": "https://www.youtube.com/playlist?list=PLE7DDD91010BC51F8"},
+    {"title": "MIT 18.065 Matrix Methods for Data Analysis and ML (playlist)", "url": "https://www.youtube.com/playlist?list=PLUl4u3cNGP63oMNUHXqIUcrkS2PivhN3k"}
+  ],
+  "resources": [
+    {"title": "3Blue1Brown: Essence of Linear Algebra", "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab", "note": "3Blue1Brown's series, which Module 1 follows. Rewatch dot products, change of basis and eigenvectors before this module.", "top": true},
+    {"title": "Steve Brunton: SVD lecture series", "url": "https://www.youtube.com/playlist?list=PLMrJAkhIeNNSVjnsviglFoY2nXildDCcv", "note": "The clearest long-form treatment of the SVD, low-rank approximation, PCA and the pseudoinverse, with code.", "top": true},
+    {"title": "Gilbert Strang: MIT 18.06 lectures", "url": "https://www.youtube.com/playlist?list=PLE7DDD91010BC51F8", "note": "The classic course. Lectures 14 to 17 (orthogonality, projections, Gram–Schmidt), 25 to 29 (symmetric, positive definite, SVD) and 33 (pseudoinverse) match this module."},
+    {"title": "Gilbert Strang: MIT 18.065 Matrix Methods in Data Analysis, Signal Processing, and Machine Learning", "url": "https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/", "note": "Strang's course written for ML: SVD, Eckart–Young, conditioning, low rank."},
+    {"title": "NumPy: Broadcasting", "url": "https://numpy.org/doc/stable/user/basics.broadcasting.html", "note": "The official rules for combining arrays of different shapes."},
+    {"title": "NumPy: einsum", "url": "https://numpy.org/doc/stable/reference/generated/numpy.einsum.html", "note": "Reference for Einstein-summation strings, with many examples."},
+    {"title": "NumPy: linear algebra (numpy.linalg)", "url": "https://numpy.org/doc/stable/reference/routines.linalg.html", "note": "svd, qr, eigh, lstsq, pinv, norm, cond: everything used in this module's code."},
+    {"title": "LoRA: Low-Rank Adaptation of Large Language Models (Hu et al., 2021)", "url": "https://arxiv.org/abs/2106.09685", "note": "The paper behind chapter 12's low-rank fine-tuning."},
+    {"title": "Matrix Factorization Techniques for Recommender Systems (Koren, Bell, Volinsky)", "url": "https://datajobs.com/data-science-repo/Recommender-Systems-[Netflix].pdf", "note": "The Netflix Prize team's readable overview of latent-factor models."}
+  ],
+  "credits": "Part of Math for ML. Videos are linked, not copied; all explanations, figures and questions here are original."
+}

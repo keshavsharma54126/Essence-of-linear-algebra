@@ -1,0 +1,53 @@
+<!-- ===================== CHAPTER 10 ===================== -->
+<section class="chapter" id="ch10" data-toc="10 · Entropy & information" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 10</div><h2>Entropy and information</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=v68zYyaEmEA" target="_blank" rel="noopener"><span class="play"></span>Watch: Solving Wordle using information theory (3Blue1Brown)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=YtebGVx-Fxw" target="_blank" rel="noopener"><span class="play"></span>Watch: Entropy (for data science), clearly explained (StatQuest)</a></header>
+  <p class="tldr">The information in an event is how surprising it is, −log₂ p bits. Entropy is the average surprise of a distribution: how many yes/no questions you need, on average, to pin down the outcome. It's largest when everything is equally likely and zero when the outcome is certain.</p>
+  <p>Some news tells you a lot, some tells you almost nothing. "The sun rose today" carries no information; "it snowed in the Sahara" carries a lot. Claude Shannon's insight in 1948 was to measure information by surprise: rarer events are more informative. The <b>information content</b> (or <b>surprisal</b>) of an outcome with probability \(p\) is</p>
+  \[I(x) = -\log_2 p(x) \text{ bits}.\]
+  <p>Why the log? Because information from independent events should <em>add</em>: two independent coin flips carry twice the information of one, while their probabilities <em>multiply</em>, \(\frac12 \times \frac12 = \frac14\). The log turns multiplication into addition: \(-\log_2\frac14 = 2\) bits. A fair coin flip is 1 bit, an event with probability 1/8 is 3 bits, and a certain event is 0 bits.</p>
+  <p>Another way to see it: an outcome with probability \(1/2^k\) is like one of \(2^k\) equally likely options, and you'd need \(k\) yes/no questions, each halving the options, to identify it.</p>
+  <h3>Entropy</h3>
+  <p><b>Entropy</b> is the expected information, the average surprise you get per draw from a distribution:</p>
+  \[H(p) = \mathbb E[-\log_2 p(X)] = -\sum_x p(x)\log_2 p(x).\]
+  <p>(Outcomes with \(p(x) = 0\) contribute 0, since they never happen.) Entropy measures <b>uncertainty</b>:</p>
+  <ul>
+    <li>It's 0 when one outcome is certain: no surprise ever.</li>
+    <li>It's at most \(\log_2 K\) for \(K\) outcomes, reached only by the uniform distribution: maximum uncertainty.</li>
+    <li>For a coin with bias \(p\), \(H = -p\log_2 p - (1-p)\log_2(1-p)\), which peaks at 1 bit for a fair coin and drops to 0 at \(p = 0\) or 1.</li>
+  </ul>
+  <p>Shannon's <b>source coding theorem</b> makes this concrete: you can't compress draws from \(p\) into fewer than \(H(p)\) bits each on average, and you can get arbitrarily close. Common symbols get short codes, rare ones long codes, about \(-\log_2 p\) bits each.</p>
+  <p>Units: with \(\log_2\) you get <b>bits</b>; with the natural log, <b>nats</b> (1 nat ≈ 1.443 bits). ML code almost always uses natural logs, so losses are in nats.</p>
+  <h3>Information gain: Wordle and decision trees</h3>
+  <p>3Blue1Brown's Wordle solver picks the guess with the highest <b>expected information</b>. Each guess splits the remaining possible words into groups by the colour pattern you'd see. If a pattern leaves a fraction \(q\) of the words, seeing it gives \(-\log_2 q\) bits; averaging over patterns gives the entropy of the pattern distribution. A guess that splits the list evenly into many groups is worth many bits; one that usually tells you nothing is worth few.</p>
+  <p>Decision trees do exactly the same thing with data: they pick the split that most reduces the entropy of the labels, the <b>information gain</b> \(H(\text{parent}) - \sum_{\text{children}} \frac{n_c}{n}H(\text{child})\). This is a special case of <b>mutual information</b>, \(I(X; Y) = H(Y) - H(Y \mid X)\): how much knowing \(X\) reduces your uncertainty about \(Y\).</p>
+  <figure class="fig" data-fig="probEntropy"><figcaption>Drag the bar tops to reshape a categorical distribution (the rest rescale to keep the total at 1). Under each probability is its surprise in bits, and the readout gives the entropy, the probability-weighted average of those surprises. Press <b>Uniform</b> to hit the maximum log₂ K, and <b>Certain</b> to hit 0. Change the number of outcomes and see the maximum grow like log₂ K.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>Four symbols</h4>
+  <p>A source emits A, B, C, D with probabilities 1/2, 1/4, 1/8, 1/8.</p>
+  <ul><li>Surprises: 1, 2, 3 and 3 bits.</li>
+  <li>Entropy: \(\frac12 \cdot 1 + \frac14 \cdot 2 + \frac18 \cdot 3 + \frac18 \cdot 3 = 1.75\) bits.</li>
+  <li>A code that achieves it: A = 0, B = 10, C = 110, D = 111. Average length \(= 0.5 \cdot 1 + 0.25 \cdot 2 + 0.125 \cdot 3 \cdot 2 = 1.75\) bits, better than the 2 bits a fixed-length code needs.</li>
+  <li>If all four were equally likely, the entropy would be \(\log_2 4 = 2\) bits: the uneven source is more predictable.</li></ul></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Information means meaning."</b> Shannon information is only about probability. A random string of letters has more entropy per character than English text, because it's less predictable.</li>
+    <li><b>"More outcomes always means more entropy."</b> A 1000-sided die that almost always lands on 1 has lower entropy than a fair coin. Entropy depends on how the probability is spread.</li>
+    <li><b>"Entropy is a property of a single outcome."</b> A single outcome has a surprise. Entropy is the average over the whole distribution.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p>Decision trees and random forests split on information gain (or the closely related Gini impurity). Active learning picks the unlabelled examples where the model's prediction has the highest entropy. Reinforcement learning adds an <b>entropy bonus</b> to keep a policy exploring. The entropy of a language model's next-token distribution measures how unsure it is, and it's what temperature (chapter 12) turns up and down. Mutual information drives feature selection and contrastive learning objectives. And entropy is the baseline for the next chapter: cross-entropy and KL divergence measure how many <em>extra</em> bits a wrong model costs you.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>An event has probability 1/8. How much information (surprise) does seeing it carry?</p><ol class="opts"><li data-c>3 bits</li><li>8 bits</li><li>1/8 bit</li><li>−3 bits</li></ol><div class="sol"><p>\(-\log_2(1/8) = \log_2 8 = 3\) bits: it's like identifying one of 8 equally likely options.</p></div></div>
+    <div class="q" data-l="1"><p>What is the entropy of a fair coin flip?</p><ol class="opts"><li data-c>1 bit</li><li>0.5 bits</li><li>2 bits</li><li>0 bits</li></ol><div class="sol"><p>\(-\frac12\log_2\frac12 - \frac12\log_2\frac12 = \frac12 + \frac12 = 1\) bit.</p></div></div>
+    <div class="q" data-l="2"><p>What is the entropy of a uniform distribution over 32 outcomes?</p><ol class="opts"><li data-c>5 bits</li><li>32 bits</li><li>1/32 bit</li><li>16 bits</li></ol><div class="sol"><p>\(\log_2 32 = 5\) bits: five yes/no questions, each halving the options, find any one of 32.</p></div></div>
+    <div class="q" data-l="2"><p>What is the entropy of the distribution (0.5, 0.25, 0.25)?</p><ol class="opts"><li data-c>1.5 bits</li><li>1.585 bits</li><li>1 bit</li><li>2 bits</li></ol><div class="sol"><p>\(0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5\) bits. (1.585 = \(\log_2 3\) would be the uniform distribution over 3, the maximum.)</p></div></div>
+    <div class="q" data-l="3"><p>A coin lands heads 90% of the time. What is its entropy?</p><ol class="opts"><li data-c>About 0.469 bits</li><li>About 0.9 bits</li><li>About 0.152 bits</li><li>About 0.1 bits</li></ol><div class="sol"><p>\(-0.9\log_2 0.9 - 0.1\log_2 0.1 \approx 0.9 \times 0.152 + 0.1 \times 3.322 \approx 0.137 + 0.332 = 0.469\) bits. The rare tails is very surprising but happens rarely. (0.152 is only the surprise of heads.)</p></div></div>
+    <div class="q" data-l="3"><p>In a guessing game with 1000 equally likely answers, a question splits them into groups of 800 and 200 (you learn which group). What is the expected information?</p><ol class="opts"><li data-c>About 0.72 bits</li><li>1 bit</li><li>About 2.32 bits</li><li>About 0.32 bits</li></ol><div class="sol"><p>You land in the 800 group with probability 0.8 (gaining \(-\log_2 0.8 \approx 0.32\) bits) or the 200 group with probability 0.2 (gaining \(-\log_2 0.2 \approx 2.32\) bits). The average is \(0.8 \times 0.32 + 0.2 \times 2.32 \approx 0.72\) bits. An even 500/500 split would give the full 1 bit.</p></div></div>
+    <div class="q" data-l="4"><p>A node of a decision tree has 50% class A and 50% class B. A split sends half the data to a child that is 90% A and half to a child that is 90% B. What is the information gain?</p><ol class="opts"><li data-c>About 0.531 bits</li><li>About 0.469 bits</li><li>1 bit</li><li>0.8 bits</li></ol><div class="sol"><p>Parent entropy 1 bit. Each child has entropy \(H(0.9, 0.1) \approx 0.469\), and they're weighted ½ each, so the average child entropy is 0.469. Gain \(= 1 - 0.469 = 0.531\) bits. (0.469 is what's left, not what's gained.)</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="probability-ch10a"></div>
+  <div class="quizscore" data-sec="ch10"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch10"> Mark chapter 10 as done</label>
+</section>

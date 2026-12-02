@@ -1,0 +1,56 @@
+<!-- ===================== CHAPTER 8 ===================== -->
+<section class="chapter" id="ch8" data-toc="8 · Saddles & the Hessian" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 8</div><h2>Local minima, saddle points and the Hessian</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=LbBcuZukCAw" target="_blank" rel="noopener"><span class="play"></span>Watch: The Hessian matrix (Khan Academy)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=_Ffcr98c7EE" target="_blank" rel="noopener"><span class="play"></span>Watch: Multi-variable Optimization &amp; the Second Derivative Test (Dr. Trefor Bazett)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=fODpu1-lNTw" target="_blank" rel="noopener"><span class="play"></span>Watch: The Problem of Local Optima (DeepLearning.AI)</a></header>
+  <p class="tldr">Where the gradient is zero, the Hessian (the matrix of second derivatives) tells you what kind of flat spot you're on. All eigenvalues positive: a minimum. All negative: a maximum. Mixed signs: a saddle, which curves up in some directions and down in others. In high dimensions, saddles vastly outnumber bad local minima.</p>
+  <p>A point where \(\nabla f = 0\) is called a <b>critical point</b> (or stationary point). Gradient descent slows to a stop near every one of them, but they come in different kinds. In 1D, the second derivative sorts them: \(f'' \gt 0\) is a valley bottom, \(f'' \lt 0\) a hilltop. In many dimensions we need the second derivatives in every direction at once.</p>
+  <h3>The Hessian</h3>
+  <p>The <b>Hessian</b> of \(f(x_1, \dots, x_n)\) is the \(n \times n\) matrix of second partial derivatives,</p>
+  \[H_{ij} = \frac{\partial^2 f}{\partial x_i\,\partial x_j}.\]
+  <p>For smooth functions it's symmetric (\(H_{ij} = H_{ji}\)), so by the spectral theorem it has real eigenvalues and perpendicular eigenvectors. Its job is to describe <b>curvature</b>. Taylor's theorem to second order says</p>
+  \[f(x + d) \approx f(x) + \nabla f(x)\cdot d + \tfrac12\, d^\top H d .\]
+  <p>At a critical point the middle term vanishes, so near it the function is just the quadratic \(\tfrac12 d^\top H d\). Write \(d\) in the eigenvector basis, \(d = \sum c_i u_i\), and this becomes \(\tfrac12\sum_i \lambda_i c_i^2\): each eigenvector is a direction, and its eigenvalue is the curvature along it.</p>
+  <ul>
+    <li><b>All \(\lambda_i \gt 0\)</b> (positive definite): up in every direction. A <b>local minimum</b>.</li>
+    <li><b>All \(\lambda_i \lt 0\)</b>: down in every direction. A <b>local maximum</b>.</li>
+    <li><b>Some positive, some negative</b>: a <b>saddle point</b>, like a mountain pass or a horse saddle. Up along some eigenvectors, down along others.</li>
+    <li><b>Some \(\lambda_i = 0\)</b>: the test is inconclusive in those flat directions; higher-order terms decide.</li>
+  </ul>
+  <p>In 2D there's a shortcut: \(\det H = \lambda_1\lambda_2\) and \(\operatorname{tr} H = \lambda_1 + \lambda_2\). A negative determinant means opposite signs, so a saddle; a positive determinant with a positive trace means a minimum.</p>
+  <figure class="fig" data-fig="optSaddle"><figcaption>The surface \(f = \tfrac12(ax^2 + 2cxy + by^2)\), whose Hessian is \(\begin{pmatrix}a & c\\ c & b\end{pmatrix}\). Drag to rotate. The arrows on the floor are the Hessian's eigenvectors, labelled with their eigenvalues (green for positive, red for negative), and the thick curves are the surface sliced along them. Try the presets, then set \(a = b = 0.5\) and slowly raise \(c\): the bowl turns into a saddle exactly when \(c\) passes 0.5 and \(\det H\) changes sign.</figcaption></figure>
+  <h3>Saddles in high dimensions</h3>
+  <p>Here's a heuristic that changed how people think about neural network training. At a random critical point of a function of \(n\) variables, imagine each Hessian eigenvalue is equally likely to be positive or negative. Then the chance that <em>all</em> \(n\) are positive (a true minimum) is \(2^{-n}\). With \(n = 1000\) that's essentially zero: almost every critical point is a saddle. Real landscapes aren't that random, but the conclusion has held up in experiments: in big networks, critical points with high loss are overwhelmingly saddles, and the local minima that do exist tend to have loss close to the global one.</p>
+  <p>Saddles still cause trouble. Near one the gradient is tiny, so gradient descent can spend a long time on a <b>plateau</b> before it drifts off along a negative-curvature direction. What gets it off: the mini-batch noise of chapter 4 (any nudge along a downhill eigenvector grows), momentum that carries it through, and adaptive methods that boost the tiny gradients in flat directions.</p>
+  <div class="box example"><h4><span class="tag">Worked example</span>Find and classify the critical points</h4>
+  <p>Take \(f(x, y) = x^3 - 3x + y^2\).</p>
+  <ul>
+    <li><b>Gradient:</b> \(\nabla f = (3x^2 - 3,\ 2y)\). Setting it to zero gives \(x = \pm1\), \(y = 0\): critical points \((1, 0)\) and \((-1, 0)\).</li>
+    <li><b>Hessian:</b> \(H = \begin{pmatrix}6x & 0\\ 0 & 2\end{pmatrix}\).</li>
+    <li>At \((1, 0)\): eigenvalues \(6\) and \(2\), both positive. A local minimum, with \(f(1, 0) = 1 - 3 = -2\).</li>
+    <li>At \((-1, 0)\): eigenvalues \(-6\) and \(2\). A saddle: going along \(y\) is uphill, going along \(x\) is downhill. (\(f(-1,0) = 2\).)</li>
+  </ul>
+  <p>Note \((1, 0)\) is only a <em>local</em> minimum: \(f \to -\infty\) as \(x \to -\infty\). This \(f\) isn't convex, so there's no guarantee that local means global.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Zero gradient means a minimum."</b> It means a critical point: minimum, maximum or saddle. Check the Hessian.</li>
+    <li><b>"Check the signs of the diagonal entries."</b> The diagonal gives curvature along the coordinate axes only. \(\begin{pmatrix}1 & 2\\2 & 1\end{pmatrix}\) has a positive diagonal and is a saddle. Use eigenvalues (or the determinant in 2D).</li>
+    <li><b>"Neural nets get stuck in bad local minima all the time."</b> In large networks, slowdowns are much more often saddles and plateaus than bad minima.</li>
+    <li><b>"Gradient descent can never escape a saddle."</b> Exactly at one, the gradient is zero. But almost any perturbation along a negative-curvature direction grows, so noisy GD escapes. Saddles slow it down rather than trap it.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4><p>The Hessian's eigenvalues describe the "sharpness" of a minimum. Researchers track the top eigenvalue \(\lambda_{\max}\) during training (it can be estimated with Hessian-vector products without ever forming the matrix), and an observed effect called the "edge of stability" is that with gradient descent \(\lambda_{\max}\) rises until it hovers near \(2/\eta\): exactly chapter 3's stability limit. Flat minima (small eigenvalues) are associated with better generalization, which motivates methods like sharpness-aware minimization (SAM). The Hessian's condition number also explains why some networks train slowly, and it's the matrix that Newton's method (chapter 11) inverts.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>At a critical point the Hessian has eigenvalues 3 and −2. What kind of point is it?</p><ol class="opts"><li data-c>a saddle point</li><li>a local minimum</li><li>a local maximum</li><li>impossible to tell</li></ol><div class="sol"><p>Mixed signs: it curves up along one eigenvector and down along the other. That's a saddle.</p></div></div>
+    <div class="q" data-l="1"><p>The Hessian of a function is…</p><ol class="opts"><li data-c>the matrix of its second partial derivatives</li><li>the vector of its first partial derivatives</li><li>the inverse of its gradient</li><li>the matrix whose columns are its eigenvectors</li></ol><div class="sol"><p>\(H_{ij} = \partial^2 f/\partial x_i \partial x_j\). The vector of first derivatives is the gradient.</p></div></div>
+    <div class="q" data-l="2"><p>\(f(x,y) = x^2 - y^2\) has a critical point at the origin. Starting just next to it, which direction leads downhill fastest?</p><ol class="opts"><li data-c>along the \(y\)-axis (either way)</li><li>along the \(x\)-axis</li><li>along the line \(y = x\)</li><li>none: the origin is a minimum</li></ol><div class="sol"><p>\(H = \operatorname{diag}(2, -2)\). The eigenvalue −2 belongs to the \(y\) direction, where \(f = -y^2\) falls. Along \(y = x\), \(f = 0\): flat.</p></div></div>
+    <div class="q" data-l="2"><p>What are the eigenvalues of the Hessian of \(f(x, y) = x^2 + 4xy + y^2\)?</p><ol class="opts"><li data-c>6 and −2</li><li>2 and 2</li><li>4 and 0</li><li>6 and 2</li></ol><div class="sol"><p>\(H = \begin{pmatrix}2 & 4\\ 4 & 2\end{pmatrix}\) (note \(\partial^2 f/\partial x\partial y = 4\)). Eigenvalues \(2 \pm 4 = 6, -2\): the origin is a saddle.</p></div></div>
+    <div class="q" data-l="3"><p>At a critical point with \(H = \operatorname{diag}(4, -2)\), you move by \(d = (0.1, 0.1)\). By the second-order approximation, how much does \(f\) change?</p><ol class="opts"><li data-c>+0.01</li><li>+0.02</li><li>−0.01</li><li>+0.06</li></ol><div class="sol"><p>\(\tfrac12 d^\top H d = \tfrac12(4\cdot0.01 - 2\cdot0.01) = \tfrac12(0.02) = 0.01\). The uphill \(x\) part outweighs the downhill \(y\) part in this direction. (Forgetting the ½ gives 0.02.)</p></div></div>
+    <div class="q" data-l="3"><p>If each of the 10 Hessian eigenvalues at a random critical point were independently positive or negative with probability ½, what's the chance it's a local minimum?</p><ol class="opts"><li data-c>\(1/1024\)</li><li>\(1/20\)</li><li>\(1/2\)</li><li>\(1/100\)</li></ol><div class="sol"><p>All 10 must be positive: \((1/2)^{10} = 1/1024\). With millions of parameters, minima would be astronomically rare among critical points under this toy model; most are saddles.</p></div></div>
+    <div class="q" data-l="4"><p>For \(f(x,y) = x^3 - 3x + y^2\), what is the point \((-1, 0)\)?</p><ol class="opts"><li data-c>a saddle point</li><li>a local minimum</li><li>a local maximum</li><li>not a critical point</li></ol><div class="sol"><p>\(\nabla f(-1, 0) = (3 - 3, 0) = (0, 0)\), so it's critical. \(H = \operatorname{diag}(6x, 2) = \operatorname{diag}(-6, 2)\): mixed signs, so a saddle. (Its twin \((1, 0)\) is the local minimum.)</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="optimization-ch8a"></div>
+  <div class="quizscore" data-sec="ch8"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch8"> Mark chapter 8 as done</label>
+</section>

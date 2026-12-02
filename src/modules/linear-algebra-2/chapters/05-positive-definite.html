@@ -1,0 +1,63 @@
+<!-- ===================== CHAPTER 5 ===================== -->
+<section class="chapter" id="ch5" data-toc="5 · Positive definite" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 5</div><h2>Positive-definite matrices and quadratic forms</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=vF7eyJ2g3kU" target="_blank" rel="noopener"><span class="play"></span>Watch: Positive definite matrices and minima (MIT OCW, Gilbert Strang)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=xsP-S7yKaRA" target="_blank" rel="noopener"><span class="play"></span>Watch: Positive definite and semidefinite matrices (MIT 18.065, Gilbert Strang)</a></header>
+  <p class="tldr">A symmetric matrix \(S\) defines a "quadratic form" \(q(\mathbf x)=\mathbf x^\top S\mathbf x\), a bowl, a saddle or a dome. \(S\) is positive definite when the bowl points up in every direction: \(q(\mathbf x)&gt;0\) for all \(\mathbf x\neq\mathbf 0\), which happens exactly when all eigenvalues are positive.</p>
+
+  <h3>Quadratic forms</h3>
+  <p>For \(S=\begin{bmatrix}a&amp;b\\b&amp;c\end{bmatrix}\) and \(\mathbf x=(x,y)\),</p>
+  \[q(\mathbf x)=\mathbf x^\top S\,\mathbf x = ax^2 + 2bxy + cy^2.\]
+  <p>The diagonal entries give the squared terms; the off-diagonal entry (used twice) gives the cross term. Any expression with only degree-2 terms can be written this way, in any number of dimensions. The graph of \(q\) is a surface over the plane, and it comes in a few shapes:</p>
+  <ul><li><b>positive definite (PD)</b>: \(q&gt;0\) except at the origin. A bowl; the origin is the unique minimum.</li>
+  <li><b>positive semidefinite (PSD)</b>: \(q\ge0\). A bowl that may be flat along some direction (a trough).</li>
+  <li><b>indefinite</b>: \(q\) is positive in some directions and negative in others. A saddle.</li>
+  <li><b>negative definite</b>: \(q&lt;0\) except at the origin. A dome.</li></ul>
+  <h3>Eigenvalues tell you everything</h3>
+  <p>Use the spectral theorem (chapter 4): \(S=Q\Lambda Q^\top\). In the eigenvector coordinates \(\mathbf c=Q^\top\mathbf x\), the cross terms disappear:</p>
+  \[q(\mathbf x) = \mathbf x^\top Q\Lambda Q^\top\mathbf x = \mathbf c^\top\Lambda\mathbf c = \lambda_1c_1^2+\lambda_2c_2^2+\dots+\lambda_nc_n^2.\]
+  <p>A sum of squares weighted by the eigenvalues. It's positive for every nonzero \(\mathbf c\) exactly when every \(\lambda_i&gt;0\). One negative \(\lambda\) and you can walk downhill along its eigenvector: a saddle. A zero \(\lambda\) gives a flat direction. So:</p>
+  \[S \text{ is PD} \iff \text{all } \lambda_i &gt; 0 \qquad\qquad S\text{ is PSD}\iff\text{all }\lambda_i\ge0.\]
+  <p>The level curves \(q(\mathbf x)=1\) of a PD matrix are ellipses with axes along the eigenvectors and semi-axis lengths \(1/\sqrt{\lambda_i}\): a big eigenvalue means a steep direction and a narrow ellipse.</p>
+  <figure class="fig" data-fig="la2Quad"><figcaption>The colour shows \(q(\mathbf x)=\mathbf x^\top S\mathbf x\): blue where it's positive, red where it's negative, with stripes marking the level curves. Change \(a\), \(b\), \(c\) with the sliders or try the presets. Drag the gold point to read off \(q\); the arrow is the gradient \(2S\mathbf x\), pointing uphill, perpendicular to the level curves. The dashed lines are the eigenvector axes.</figcaption></figure>
+  <h3>Other tests that don't need eigenvalues</h3>
+  <p>All of these are equivalent ways to say "\(S\) is positive definite":</p>
+  <ol><li><b>Energy:</b> \(\mathbf x^\top S\mathbf x&gt;0\) for every \(\mathbf x\neq\mathbf 0\).</li>
+  <li><b>Eigenvalues:</b> all \(\lambda_i&gt;0\).</li>
+  <li><b>Leading minors</b> (Sylvester's test): the top-left 1×1, 2×2, …, \(n\times n\) determinants are all positive. For 2×2: \(a&gt;0\) and \(ac-b^2&gt;0\).</li>
+  <li><b>Cholesky:</b> \(S=LL^\top\) with \(L\) lower triangular with a positive diagonal. Computers test PD by just trying Cholesky: it fails exactly when \(S\) isn't PD.</li>
+  <li><b>Gram form:</b> \(S=A^\top A\) for some \(A\) with independent columns. Indeed \(\mathbf x^\top A^\top A\mathbf x = |A\mathbf x|^2\ge 0\), and it's 0 only if \(A\mathbf x=\mathbf 0\).</li></ol>
+  <p>That last one explains why \(A^\top A\) and covariance matrices are always at least PSD: they are sums of squares in disguise.</p>
+
+  <div class="box example"><h4><span class="tag">Worked example</span>Is \(S=\begin{bmatrix}2&amp;-1\\-1&amp;2\end{bmatrix}\) positive definite?</h4>
+  <ul><li><b>Quadratic form:</b> \(q = 2x^2-2xy+2y^2 = x^2 + y^2 + (x-y)^2\), a sum of squares that is zero only at the origin. PD ✓.</li>
+  <li><b>Minors:</b> \(a=2&gt;0\) and \(\det S = 4-1 = 3&gt;0\) ✓.</li>
+  <li><b>Eigenvalues:</b> trace 4, det 3, so \(\lambda = 3, 1\), both positive ✓. Eigenvectors \((1,-1)\) for 3 and \((1,1)\) for 1, so the level curve \(q=1\) is an ellipse reaching \(1/\sqrt3\approx0.577\) along \((1,-1)\) and \(1\) along \((1,1)\).</li>
+  <li><b>Cholesky:</b> \(L=\begin{bmatrix}\sqrt2&amp;0\\-1/\sqrt2&amp;\sqrt{3/2}\end{bmatrix}\). Check \(LL^\top\): top-left 2, off-diagonal \(\sqrt2\cdot(-1/\sqrt2)=-1\), bottom-right \(\tfrac12+\tfrac32=2\) ✓.</li></ul></div>
+
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Positive entries mean positive definite."</b> \(\begin{bmatrix}1&amp;3\\3&amp;1\end{bmatrix}\) has all positive entries, but \(q(1,-1)=1-6+1=-4\). Its eigenvalues are 4 and −2.</li>
+    <li><b>"A negative entry rules it out."</b> \(\begin{bmatrix}2&amp;-1\\-1&amp;2\end{bmatrix}\) above is PD. (Negative <em>diagonal</em> entries do rule it out: \(q(\mathbf e_i)=s_{ii}\).)</li>
+    <li><b>"Checking \(a&gt;0\) and \(c&gt;0\) is enough."</b> You need the determinant too: \(\begin{bmatrix}1&amp;2\\2&amp;1\end{bmatrix}\) has positive diagonal but \(\det=-3\).</li>
+    <li><b>"Positive determinant means PD."</b> \(-I\) (2×2) has determinant \(+1\) and is negative definite. Two negative eigenvalues multiply to a positive number.</li>
+  </ul></div>
+
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p><b>Minima of a loss:</b> near a critical point a loss looks like a quadratic form in the Hessian. A PD Hessian means a true local minimum; an indefinite one means a saddle point, and in high-dimensional deep nets most critical points are saddles. <b>Convexity:</b> a twice-differentiable function is convex exactly when its Hessian is PSD everywhere, which is why least squares (Hessian \(2A^\top A\)) has no bad local minima. <b>Covariance matrices</b> must be PSD, and a <b>multivariate Gaussian</b> needs a PD covariance \(\Sigma\); sampling it uses the Cholesky factor (\(\mathbf x=\boldsymbol\mu+L\mathbf z\)). <b>Mahalanobis distance</b> \(\sqrt{(\mathbf x-\boldsymbol\mu)^\top\Sigma^{-1}(\mathbf x-\boldsymbol\mu)}\) and <b>kernel matrices</b> in SVMs and Gaussian processes are PD quadratic forms too. And the ratio \(\lambda_{\max}/\lambda_{\min}\) of the Hessian decides how badly gradient descent zig-zags (chapter 10).</p></div>
+
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Write \(\mathbf x^\top S\mathbf x\) for \(S=\begin{bmatrix}1&amp;2\\2&amp;5\end{bmatrix}\) and \(\mathbf x=(x,y)\).</p><ol class="opts"><li data-c>\(x^2+4xy+5y^2\)</li><li>\(x^2+2xy+5y^2\)</li><li>\(x^2+4xy+5y\)</li><li>\(x+4xy+5y\)</li></ol><div class="sol"><p>\(ax^2+2bxy+cy^2\) with \(a=1,b=2,c=5\). The off-diagonal 2 appears twice, giving \(4xy\).</p></div></div>
+    <div class="q" data-l="2"><p>Is \(S=\begin{bmatrix}1&amp;2\\2&amp;5\end{bmatrix}\) positive definite?</p><ol class="opts"><li data-c>Yes: \(a=1&gt;0\) and \(\det S=1&gt;0\)</li><li>No: the off-diagonal entry is bigger than \(a\)</li><li>No: \(\det S = 9\)</li><li>We can't tell without computing the eigenvectors</li></ol><div class="sol"><p>Leading minors: \(1&gt;0\) and \(5-4=1&gt;0\). In fact \(x^2+4xy+5y^2=(x+2y)^2+y^2\). The size of off-diagonal entries alone doesn't decide anything.</p></div></div>
+    <div class="q" data-l="2"><p>For which \(b\) is \(\begin{bmatrix}1&amp;b\\b&amp;4\end{bmatrix}\) positive definite?</p><ol class="opts"><li data-c>\(-2&lt;b&lt;2\)</li><li>\(b&lt;4\)</li><li>\(-4&lt;b&lt;4\)</li><li>\(b&gt;0\)</li></ol><div class="sol"><p>\(a=1&gt;0\) always, and \(\det = 4-b^2&gt;0\iff |b|&lt;2\). At \(b=\pm2\) it's only semidefinite.</p></div></div>
+    <div class="q" data-l="3"><p>For \(S=\begin{bmatrix}1&amp;3\\3&amp;1\end{bmatrix}\), what is \(q(1,-1)\), and what shape is the graph of \(q\)?</p><ol class="opts"><li data-c>−4; a saddle</li><li>8; a bowl</li><li>−4; a dome</li><li>2; a bowl</li></ol><div class="sol"><p>\(q=x^2+6xy+y^2\), so \(q(1,-1)=1-6+1=-4\), while \(q(1,1)=8\). Positive one way, negative another: indefinite, a saddle. Eigenvalues: 4 and −2.</p></div></div>
+    <div class="q" data-l="3"><p>The level curve \(4x^2+y^2=1\) is an ellipse with semi-axes…</p><ol class="opts"><li data-c>½ along x and 1 along y</li><li>4 along x and 1 along y</li><li>2 along x and 1 along y</li><li>1 along x and ½ along y</li></ol><div class="sol"><p>\(S=\mathrm{diag}(4,1)\), semi-axes \(1/\sqrt{\lambda}\): \(1/\sqrt4=\tfrac12\) along x and 1 along y. Check: \((\tfrac12,0)\) gives \(4\cdot\tfrac14=1\) ✓. The steep direction (big λ) is the short axis.</p></div></div>
+    <div class="q" data-l="3"><p>For any matrix \(A\), the matrix \(A^\top A\) is…</p><ol class="opts"><li data-c>always positive semidefinite, and positive definite exactly when \(A\) has independent columns</li><li>always positive definite</li><li>positive definite exactly when \(A\) is square</li><li>indefinite unless \(A\) is symmetric</li></ol><div class="sol"><p>\(\mathbf x^\top A^\top A\mathbf x = |A\mathbf x|^2\ge0\). It equals 0 for some \(\mathbf x\neq\mathbf 0\) exactly when \(A\mathbf x=\mathbf 0\) has a nonzero solution, i.e. the columns are dependent.</p></div></div>
+    <div class="q" data-l="4"><p>A 2×2 PD matrix has eigenvalues 9 and 1. In its level curve \(\mathbf x^\top S\mathbf x=1\), what is the ratio of the longest axis to the shortest?</p><ol class="opts"><li data-c>3</li><li>9</li><li>1/3</li><li>81</li></ol><div class="sol"><p>Semi-axes are \(1/\sqrt1=1\) and \(1/\sqrt9=\tfrac13\), so the ratio is \(\sqrt{9/1}=3\). (The ratio of eigenvalues, 9, is the condition number; the axes' ratio is its square root.)</p></div></div>
+    <div class="q" data-l="4"><p>The gradient of \(q(\mathbf x)=\mathbf x^\top S\mathbf x\) is \(2S\mathbf x\). For \(S=\begin{bmatrix}2&amp;-1\\-1&amp;2\end{bmatrix}\), what is it at \(\mathbf x=(1,1)\)?</p><ol class="opts"><li data-c>(2, 2)</li><li>(1, 1)</li><li>(4, 4)</li><li>(2, −2)</li></ol><div class="sol"><p>\(S(1,1) = (2-1,\ -1+2) = (1,1)\), so \(2S\mathbf x=(2,2)\). Directly: \(q=2x^2-2xy+2y^2\), \(\partial q/\partial x = 4x-2y = 2\) and \(\partial q/\partial y=-2x+4y=2\) ✓. (1, 1) forgets the factor 2.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="linear-algebra-2-ch5a"></div>
+  <div class="quizscore" data-sec="ch5"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch5"> Mark chapter 5 as done</label>
+</section>

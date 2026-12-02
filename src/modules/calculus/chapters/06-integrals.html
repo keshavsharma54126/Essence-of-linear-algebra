@@ -1,0 +1,47 @@
+<!-- ===================== CHAPTER 6 ===================== -->
+<section class="chapter" id="ch6" data-toc="6 · Integrals &amp; the FTC" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 6</div><h2>Integrals and the fundamental theorem of calculus</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=rfG8ce4nNh0" target="_blank" rel="noopener"><span class="play"></span>Watch: Integration and the fundamental theorem of calculus (3Blue1Brown)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=FnJqaIESC2s" target="_blank" rel="noopener"><span class="play"></span>Watch: What does area have to do with slope? (3Blue1Brown)</a></header>
+  <p class="tldr">An integral adds up infinitely many thin slices: \(\int_a^bf(x)\,dx\) is the signed area under \(f\) from \(a\) to \(b\). The fundamental theorem says integrating and differentiating undo each other: the rate at which the area grows is the height of the curve. In ML, integrals are how you get probabilities and expectations from a density.</p>
+  <p>Derivatives answer "how fast is it changing?". Integrals answer the reverse: "I know the rate at every moment; how much has accumulated?". If a car's speed is \(v(t)\), then over a tiny time \(dt\) it travels about \(v(t)\,dt\). Add up all those little distances from \(t=a\) to \(t=b\) and you get the total distance:</p>
+  \[\int_a^b v(t)\,dt\;=\;\lim_{n\to\infty}\sum_{k=1}^{n}v(t_k)\,\Delta t,\qquad \Delta t=\frac{b-a}{n}.\]
+  <p>Each term \(v(t_k)\,\Delta t\) is a thin rectangle of height \(v(t_k)\) and width \(\Delta t\), so the sum is the area of a staircase that hugs the graph. As the rectangles get thinner, the staircase becomes the true <b>area under the curve</b>. (Area below the axis counts as negative, so it's really <em>signed</em> area.) The \(\int\) sign is a stretched S, for "sum"; the \(dx\) is the leftover width of each slice.</p>
+  <h3>The fundamental theorem: area grows at the speed of the height</h3>
+  <p>Fix the left end at \(a\) and let the right end move: \(A(x)=\int_a^xf(t)\,dt\) is the area accumulated so far. Push \(x\) a tiny bit further, to \(x+dx\). The new sliver of area is a thin strip of height about \(f(x)\) and width \(dx\), so \(dA\approx f(x)\,dx\), which means</p>
+  \[\frac{d}{dx}\int_a^xf(t)\,dt=f(x).\]
+  <p>That's the <b>fundamental theorem of calculus</b>. It turns the hard problem (adding infinitely many slices) into an easier one: find any function \(F\) whose derivative is \(f\) (an <b>antiderivative</b>), and then</p>
+  \[\int_a^bf(x)\,dx=F(b)-F(a).\]
+  <p>For example, \(\frac{x^3}{3}\) has derivative \(x^2\), so \(\int_0^1x^2\,dx=\frac13-0=\frac13\). Every derivative rule, read backwards, is an integration rule: \(\int x^n\,dx=\frac{x^{n+1}}{n+1}+C\) (for \(n\ne-1\)), \(\int e^x\,dx=e^x+C\), \(\int\frac1x\,dx=\ln x+C\) (for \(x>0\)), \(\int\cos x\,dx=\sin x+C\). The \(+C\) is there because constants have zero slope; it cancels in \(F(b)-F(a)\).</p>
+  <figure class="fig" data-fig="calcArea"><figcaption>Drag the gold handle to move the right end \(x\). The shaded region is the accumulated area \(A(x)\), approximated by \(n\) rectangles (use the slider). Tick <b>show A(x)</b> to draw the area function itself: its slope at \(x\) (teal) equals the height \(f(x)\) of the original curve, which is the fundamental theorem.</figcaption></figure>
+  <h3>Densities and expectations</h3>
+  <p>A continuous random variable, like a height or a measurement error, is described by a <b>probability density</b> \(p(x)\ge0\). Probabilities are <em>areas</em> under it: \(P(a\le X\le b)=\int_a^bp(x)\,dx\), and the total area is 1. The density itself isn't a probability (it can be bigger than 1); \(p(x)\,dx\) is the probability of landing in a thin slice. The <b>expected value</b> (mean) is the probability-weighted average of all values, a sum of "value × probability of the slice":</p>
+  \[\mathbb{E}[X]=\int x\,p(x)\,dx,\qquad \mathbb{E}[g(X)]=\int g(x)\,p(x)\,dx.\]
+  <div class="box example"><h4><span class="tag">Worked example</span>A triangular density</h4>
+  <p>Let \(p(x)=2x\) on \([0,1]\) (and 0 elsewhere). It's a valid density: \(\int_0^12x\,dx=[x^2]_0^1=1\). Then:</p>
+  <ul><li>\(P(X\le\frac12)=\int_0^{1/2}2x\,dx=\frac14\). Only a quarter of the mass is in the left half, because the density leans right.</li>
+  <li>\(\mathbb{E}[X]=\int_0^1x\cdot2x\,dx=\left[\frac{2x^3}{3}\right]_0^1=\frac23\).</li>
+  <li>\(\mathbb{E}[X^2]=\int_0^12x^3\,dx=\frac12\), so the variance is \(\mathbb{E}[X^2]-\mathbb{E}[X]^2=\frac12-\frac49=\frac1{18}\).</li></ul></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Integrals are always positive areas."</b> Regions below the axis count negatively: \(\int_0^{2\pi}\sin x\,dx=0\).</li>
+    <li><b>"A density value is a probability."</b> A uniform density on \([0,\frac12]\) has height 2. Probabilities are areas, so only \(p(x)\,dx\) is a probability.</li>
+    <li><b>"\(\int\frac1x\,dx=\frac{x^0}{0}\)."</b> The power rule fails at \(n=-1\); the answer is \(\ln|x|\).</li>
+    <li><b>"\(\frac{d}{dx}\int_a^xf(t)\,dt=f(x)-f(a)\)."</b> It's just \(f(x)\). The left end is fixed, so only the moving edge adds area.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p>Almost every loss is an <b>expectation</b>: the "true" objective is \(\mathbb{E}_{(x,y)\sim\text{data}}[\ell(f(x),y)]\), an integral over the data distribution. You can't compute it exactly, so you estimate it with an average over a mini-batch, which is a Monte Carlo estimate of the integral; <b>stochastic gradient descent</b> uses the batch average of gradients as an estimate of the gradient of that integral. Integrals also give normalising constants (why softmax divides by a sum, and why the Gaussian has a \(\frac{1}{\surd(2\pi)}\)), the <b>KL divergence</b> \(\int p\ln\frac pq\), the evidence lower bound in VAEs, and the cumulative distribution \(\Phi(x)=\int_{-\infty}^x\) of the Gaussian that defines the GELU activation \(x\,\Phi(x)\).</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>What is \(\int_0^2x\,dx\)?</p><ol class="opts"><li data-c>2</li><li>4</li><li>1</li><li>0</li></ol><div class="sol"><p>The region is a triangle with base 2 and height 2: area \(\frac12\cdot2\cdot2=2\). Or: \(\left[\frac{x^2}{2}\right]_0^2=2\).</p></div></div>
+    <div class="q" data-l="1"><p>What is \(\int_0^1x^2\,dx\)?</p><ol class="opts"><li data-c>\(\frac13\)</li><li>\(\frac12\)</li><li>1</li><li>2</li></ol><div class="sol"><p>An antiderivative is \(\frac{x^3}{3}\), so \(\frac13-0=\frac13\).</p></div></div>
+    <div class="q" data-l="2"><p>What is \(\int_0^\pi\sin x\,dx\)?</p><ol class="opts"><li data-c>2</li><li>0</li><li>1</li><li>\(\pi\)</li></ol><div class="sol"><p>An antiderivative of \(\sin\) is \(-\cos\): \(-\cos\pi-(-\cos0)=1+1=2\). (Over \([0,2\pi]\) it would be 0, because the second hump is below the axis.)</p></div></div>
+    <div class="q" data-l="2"><p>Let \(A(x)=\int_0^xt^2\,dt\). What is \(A'(2)\)?</p><ol class="opts"><li data-c>4</li><li>\(\frac83\)</li><li>8</li><li>2</li></ol><div class="sol"><p>The fundamental theorem: \(A'(x)=x^2\), so \(A'(2)=4\), with no integration needed. \(\frac83\) is \(A(2)\) itself, the area, not its rate of growth.</p></div></div>
+    <div class="q" data-l="3"><p>\(X\) is uniform on \([0,4]\). What is its density's height, and what is \(\mathbb{E}[X]\)?</p><ol class="opts"><li data-c>height \(\frac14\), mean 2</li><li>height 1, mean 2</li><li>height 4, mean 2</li><li>height \(\frac14\), mean \(\frac12\)</li></ol><div class="sol"><p>Total area must be 1: height × 4 = 1, so \(\frac14\). Mean \(\int_0^4x\cdot\frac14\,dx=\frac14\cdot8=2\), the middle, as symmetry says.</p></div></div>
+    <div class="q" data-l="3"><p>A trapezoid rule estimate of \(\int_0^2x^2\,dx\) with two strips (width 1) gives…</p><ol class="opts"><li data-c>3, versus the true \(\frac83\)</li><li>\(\frac83\) exactly</li><li>2, versus the true \(\frac83\)</li><li>4, versus the true \(\frac83\)</li></ol><div class="sol"><p>Strips: \(\frac{0+1}{2}\cdot1+\frac{1+4}{2}\cdot1=0.5+2.5=3\). The curve bends upward, so straight-line tops overestimate. True value \(\frac{8}{3}\approx2.667\).</p></div></div>
+    <div class="q" data-l="4"><p>For the density \(p(x)=3x^2\) on \([0,1]\), what is \(\mathbb{E}[X]\)?</p><ol class="opts"><li data-c>\(\frac34\)</li><li>\(\frac23\)</li><li>\(\frac12\)</li><li>1</li></ol><div class="sol"><p>Check it's a density: \(\int_0^13x^2\,dx=1\). Then \(\mathbb{E}[X]=\int_0^1x\cdot3x^2\,dx=\left[\frac{3x^4}{4}\right]_0^1=\frac34\). It leans right even more than \(2x\), so the mean is above \(\frac23\).</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="calculus-ch6a"></div>
+  <div class="quizscore" data-sec="ch6"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch6"> Mark chapter 6 as done</label>
+</section>

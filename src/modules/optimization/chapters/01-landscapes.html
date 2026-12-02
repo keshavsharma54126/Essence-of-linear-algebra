@@ -1,0 +1,57 @@
+<!-- ===================== CHAPTER 1 ===================== -->
+<section class="chapter" id="ch1" data-toc="1 · Loss landscapes" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 1</div><h2>What optimization is: losses and loss landscapes</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=AM6BY4btj-M" target="_blank" rel="noopener"><span class="play"></span>Watch: What Is Mathematical Optimization? (Visually Explained)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=IHZwWFHWa-w" target="_blank" rel="noopener"><span class="play"></span>Watch: Gradient descent, how neural networks learn (3Blue1Brown)</a></header>
+  <p class="tldr">A model has knobs (its parameters). A loss function turns "how wrong is the model on the data?" into one number. Training means turning the knobs to make that number as small as possible, and you can picture it as walking around a landscape looking for the lowest valley.</p>
+  <p>Every model in machine learning, from a straight line to a language model, has the same three ingredients:</p>
+  <ul>
+    <li><b>Parameters</b> \(\theta\) (theta): the numbers the model is allowed to change. A line \(\hat y = wx + b\) has two, \(w\) and \(b\). GPT-style models have billions.</li>
+    <li><b>Data</b>: examples \((x_i, y_i)\) of inputs and the answers we want.</li>
+    <li><b>A loss function</b> \(L(\theta)\): a single number that is small when the model's predictions \(\hat y_i\) match the answers \(y_i\) and big when they don't.</li>
+  </ul>
+  <p>The most common loss for predicting numbers is the <b>mean squared error</b> (MSE):</p>
+  \[L(w,b) = \frac{1}{n}\sum_{i=1}^{n} \big(\underbrace{w x_i + b}_{\hat y_i} - y_i\big)^2 .\]
+  <p>Each term is one error, squared. Squaring does two jobs: it makes every error count as positive (so a +2 miss and a −2 miss don't cancel), and it punishes big misses much more than small ones. For yes/no questions we'll later use other losses (like cross-entropy), but the story is the same: one number that measures badness.</p>
+  <p>Now the key picture. Fix the data. Then the loss depends only on the parameters. For the line, every choice of \((w, b)\) is a point on a flat map, and the loss at that point is a <b>height</b>. Plot the height over the whole map and you get a surface: the <b>loss landscape</b>. Training is the search for its lowest point.</p>
+  <p>Two words you'll see constantly:</p>
+  <ul>
+    <li>The <b>minimum value</b> is the lowest height, \(\min_\theta L(\theta)\).</li>
+    <li>The <b>minimizer</b> is <em>where</em> that happens, written \(\theta^* = \arg\min_\theta L(\theta)\). For a model, the minimizer is what you actually want: it's the trained weights.</li>
+  </ul>
+  <p>A <b>global minimum</b> is lower than every other point. A <b>local minimum</b> is only lower than its neighbours: a dip in the terrain that isn't the deepest valley. Simple losses like the one above have a single bowl-shaped valley. Neural network landscapes are much bumpier, and chapters 7 and 8 are about what that means.</p>
+  <p>With two parameters we can draw the landscape as a <b>contour map</b>, like a hiking map: each curve joins points of equal loss, and darker shading means lower loss. With a million parameters we can't draw it, but the same words (valleys, slopes, flat regions, saddle points) still describe what an optimizer runs into.</p>
+  <figure class="fig" data-fig="optLandscape"><figcaption>The map is the loss landscape of fitting a line to five points: horizontal is the slope \(w\), vertical is the intercept \(b\). Drag the gold dot: the inset shows the line you've chosen and its errors (red bars). Darker teal means a smaller loss. The red arrow points downhill, which is where chapter 2 starts.</figcaption></figure>
+  <h3>Why not just solve it?</h3>
+  <p>For the line, you can solve for the minimizer with algebra (set the derivatives to zero; that's least squares). For almost every interesting model there's no formula. What we <em>can</em> always do is stand at one point, measure the slope of the landscape there, and take a step downhill. Do that thousands of times and you've trained a model. The whole module is about doing that well.</p>
+  <div class="box example"><h4><span class="tag">Worked example</span>The landscape of a one-parameter model</h4>
+  <p>Fit \(\hat y = wx\) (no intercept) to two points, \((1, 1)\) and \((2, 3)\). The loss is</p>
+  \[L(w) = \tfrac12\big[(w\cdot1-1)^2 + (w\cdot2-3)^2\big].\]
+  <ul>
+    <li>At \(w=1\): \(\tfrac12[0^2 + (-1)^2] = 0.5\).</li>
+    <li>At \(w=2\): \(\tfrac12[1^2 + 1^2] = 1\).</li>
+    <li>Expanding, \(L(w) = \tfrac12[5w^2 - 14w + 10]\), a parabola (a 1D bowl). Its lowest point is where the slope \(L'(w) = 5w - 7\) is zero: \(w^* = 7/5 = 1.4\).</li>
+    <li>At \(w = 1.4\): \(\tfrac12[0.4^2 + (-0.2)^2] = \tfrac12[0.16+0.04] = 0.1\). So the minimizer is \(w^*=1.4\) and the minimum value is \(0.1\) (not zero: no line through the origin hits both points).</li>
+  </ul></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"The landscape is drawn over the data."</b> No: it's drawn over the <em>parameters</em>. The data is fixed and baked into the shape of the surface. A different dataset gives a different landscape.</li>
+    <li><b>"A loss of zero is the goal."</b> Zero training loss usually means the model memorised the data, noise included. What we really care about is loss on new data; chapter 9 (regularization) is one way of steering toward that.</li>
+    <li><b>"Minimum and minimizer are the same thing."</b> The minimum is a height (0.1 above); the minimizer is a location (\(w = 1.4\)). Training returns the location.</li>
+    <li><b>"More parameters means a harder landscape to search."</b> Not necessarily. Very large networks often have landscapes where many directions lead downhill, which is part of why they train well.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4><p>Every training loop you'll ever write has the shape "compute the loss on some data, compute how it changes with each parameter, nudge the parameters". In PyTorch that's <code>loss = loss_fn(model(x), y); loss.backward(); optimizer.step()</code>. The model defines the landscape, the loss defines the height, and the optimizer (SGD, Adam, …) decides how to walk. Choosing the loss is a modelling decision: MSE for numbers, cross-entropy for classes, and many others (Huber, contrastive, …) shape the landscape differently.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>In machine learning, what is a loss function?</p><ol class="opts"><li data-c>A single number measuring how badly the model's predictions match the data, as a function of the parameters</li><li>The list of training examples the model got wrong</li><li>The amount by which each parameter changes in one training step</li><li>The model's prediction for a new input</li></ol><div class="sol"><p>The loss takes the parameters (with the data held fixed) and returns one number: small for good fits, big for bad ones. Training minimizes it.</p></div></div>
+    <div class="q" data-l="1"><p>A model predicts \(\hat y = (2, 4)\) for two examples whose true answers are \(y = (1, 4)\). What is the mean squared error?</p><ol class="opts"><li data-c>0.5</li><li>1</li><li>0.25</li><li>2</li></ol><div class="sol"><p>Errors are \(2-1 = 1\) and \(4 - 4 = 0\). Squared: 1 and 0. Mean: \((1+0)/2 = 0.5\). (Forgetting to divide by \(n\) gives 1.)</p></div></div>
+    <div class="q" data-l="2"><p>For \(L(w) = (w-3)^2 + 1\), what is \(\arg\min_w L(w)\)?</p><ol class="opts"><li data-c>3</li><li>1</li><li>0</li><li>−3</li></ol><div class="sol"><p>The squared term is smallest (zero) at \(w = 3\), so the minimizer is \(w^* = 3\). The minimum <em>value</em> is \(L(3) = 1\), which is the tempting wrong answer.</p></div></div>
+    <div class="q" data-l="2"><p>Minimize \(L(w) = (w-2)^2 + (w-4)^2\). Where is the minimizer?</p><ol class="opts"><li data-c>\(w = 3\)</li><li>\(w = 2\)</li><li>\(w = 6\)</li><li>\(w = 4\)</li></ol><div class="sol"><p>\(L'(w) = 2(w-2) + 2(w-4) = 4w - 12 = 0\), so \(w = 3\). In general, the number that minimizes a sum of squared distances to some points is their average.</p></div></div>
+    <div class="q" data-l="3"><p>A model is \(\hat y = w_1x_1 + w_2x_2 + w_3x_3 + b\). How many coordinates does a single point of its loss landscape's map (its parameter space) have?</p><ol class="opts"><li data-c>4</li><li>3</li><li>5</li><li>1</li></ol><div class="sol"><p>The map is the space of parameters: \(w_1, w_2, w_3, b\), so 4 numbers. The landscape (map plus height) would need a 5th axis for the loss, which is why we can't draw it and rely on 2D slices instead.</p></div></div>
+    <div class="q" data-l="3"><p>Why do we square the errors instead of just adding them up, \(\sum (\hat y_i - y_i)\)?</p><ol class="opts"><li data-c>Without squaring, positive and negative errors cancel, so a terrible model could score 0</li><li>Squaring makes the loss smaller, so training is faster</li><li>Squared errors are always less than 1</li><li>Adding raw errors gives a loss that can't be differentiated</li></ol><div class="sol"><p>Predictions that are 5 too high on one example and 5 too low on another would sum to 0. Squaring makes every error count, and it also makes big misses count extra. (The plain sum is perfectly differentiable; it's just useless as a measure of badness.)</p></div></div>
+    <div class="q" data-l="4"><p>You must predict one constant \(c\) for every example, and the targets are \(1, 2, 9\). Which \(c\) minimizes the <em>mean absolute error</em> \(\frac13\sum|c - y_i|\)? (Compare with what MSE would choose.)</p><ol class="opts"><li data-c>2 (the median), while MSE would pick 4 (the mean)</li><li>4 (the mean), the same as MSE</li><li>9, the largest target</li><li>5, halfway between the smallest and largest</li></ol><div class="sol"><p>MAE at \(c=2\): \((1+0+7)/3 = 8/3\). At \(c=4\): \((3+2+5)/3 = 10/3\). Moving \(c\) away from the median increases the distance to more points than it decreases, so the median wins. MSE is minimized by the mean, \(4\). The choice of loss changes the answer: MAE is less pulled by the outlier 9.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="optimization-ch1a"></div>
+  <div class="quizscore" data-sec="ch1"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch1"> Mark chapter 1 as done</label>
+</section>

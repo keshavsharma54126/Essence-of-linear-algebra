@@ -1,7 +1,8 @@
 """Syntax-check every inline script and the service worker with Node."""
 import os, re, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = ['index.html', os.path.join('linear-algebra', 'index.html')]
+PAGES = ['index.html', os.path.join('linear-algebra', 'index.html')] + sorted(
+    os.path.join(d, 'index.html') for d in os.listdir(ROOT) if os.path.isfile(os.path.join(ROOT, 'src', 'modules', d, 'module.json')) and os.path.isfile(os.path.join(ROOT, d, 'index.html')))
 bad = 0
 with tempfile.TemporaryDirectory() as tmp:
     targets = [('sw.js', os.path.join(ROOT, 'sw.js'))]

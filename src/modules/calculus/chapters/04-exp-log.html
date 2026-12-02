@@ -1,0 +1,49 @@
+<!-- ===================== CHAPTER 4 ===================== -->
+<section class="chapter" id="ch4" data-toc="4 · Exponentials, e and logs" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 4</div><h2>Exponentials, \(e\), and logarithms</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=m2MIpDrF7Es" target="_blank" rel="noopener"><span class="play"></span>Watch: What's so special about Euler's number e? (3Blue1Brown)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=qb40J4N1fa4" target="_blank" rel="noopener"><span class="play"></span>Watch: Implicit differentiation, what's going on here? (3Blue1Brown)</a></header>
+  <p class="tldr">An exponential \(a^x\) grows at a rate proportional to its own size. The constant of proportionality is \(\ln a\), and \(e\approx2.71828\) is the one base where that constant is exactly 1, so \(\frac{d}{dx}e^x=e^x\). The logarithm undoes the exponential, has slope \(\frac1x\), and turns products into sums, which is why ML works with log-probabilities.</p>
+  <p>Picture a population that doubles every day: \(P(t)=2^t\). How fast is it growing at time \(t\)? Write out the secant slope:</p>
+  \[\frac{2^{t+h}-2^t}{h}=2^t\cdot\frac{2^h-1}{h}.\]
+  <p>The \(2^t\) factors out, and what's left, \(\frac{2^h-1}{h}\), doesn't depend on \(t\) at all. As \(h\to0\) it settles on a constant, about \(0.6931\). So</p>
+  \[\frac{d}{dt}2^t\approx0.6931\cdot2^t.\]
+  <p>The rate is proportional to the current size. That's what makes something exponential: a bigger population has more babies; a bigger balance earns more interest. The same algebra works for any base: \(\frac{d}{dx}a^x=c_a\,a^x\) with some constant \(c_a\). For \(a=3\), \(c_3\approx1.0986\). Somewhere between 2 and 3 there's a base where the constant is <em>exactly</em> 1. That base is \(e=2.71828\ldots\), and it's defined by this property:</p>
+  \[\frac{d}{dx}e^x=e^x.\]
+  <p>\(e^x\) is its own derivative: at every point, its slope equals its height. With the chain rule, \(\frac{d}{dx}e^{kx}=k\,e^{kx}\), and any base can be rewritten with \(e\): \(a^x=e^{x\ln a}\), so \(\frac{d}{dx}a^x=\ln a\cdot a^x\). The mystery constants were natural logarithms all along: \(c_2=\ln2\), \(c_3=\ln3\).</p>
+  <figure class="fig" data-fig="calcExp"><figcaption>The curve is \(a^x\); move the base \(a\) with the slider and drag the gold point. The teal tangent's slope divided by the height is the same everywhere on the curve, \(\ln a\). Press <b>a = e</b>: the ratio becomes 1, and the dashed slope curve lands exactly on top of the function.</figcaption></figure>
+  <h3>The natural log, and why its slope is \(1/x\)</h3>
+  <p>The <b>natural log</b> \(\ln x\) undoes \(e^x\): \(\ln(e^x)=x\) and \(e^{\ln x}=x\) for \(x>0\). To find its derivative, differentiate both sides of \(e^{\ln x}=x\) with the chain rule (this trick is called <b>implicit differentiation</b>, the subject of the second video): \(e^{\ln x}\cdot\frac{d}{dx}\ln x=1\), so</p>
+  \[\frac{d}{dx}\ln x=\frac{1}{e^{\ln x}}=\frac1x.\]
+  <p>Geometrically: the graph of \(\ln\) is the graph of \(e^x\) mirrored in the line \(y=x\), which swaps rise and run, so slopes become reciprocals. Logs also turn multiplication into addition: \(\ln(ab)=\ln a+\ln b\) and \(\ln(a^k)=k\ln a\).</p>
+  <h3>Two derivatives every ML person knows</h3>
+  <p><b>Sigmoid.</b> \(\sigma(z)=\frac{1}{1+e^{-z}}=(1+e^{-z})^{-1}\). Chain rule: \(\sigma'(z)=-(1+e^{-z})^{-2}\cdot(-e^{-z})=\frac{e^{-z}}{(1+e^{-z})^2}\). Split it as \(\frac{1}{1+e^{-z}}\cdot\frac{e^{-z}}{1+e^{-z}}\) and notice the second factor is \(1-\sigma(z)\). So \(\sigma'=\sigma(1-\sigma)\).</p>
+  <p><b>Softplus</b> \(\ln(1+e^z)\), a smooth ReLU. Chain rule: \(\frac{e^z}{1+e^z}=\sigma(z)\). The slope of softplus is the sigmoid.</p>
+  <div class="box example"><h4><span class="tag">Worked example</span>Softmax and its log</h4>
+  <p>A classifier outputs scores (logits) \(z=(2,1,0)\) for three classes. <b>Softmax</b> turns them into probabilities with exponentials, which are always positive, then normalises:</p>
+  \[p_i=\frac{e^{z_i}}{\sum_j e^{z_j}}=\frac{(e^2,\,e^1,\,e^0)}{e^2+e+1}=\frac{(7.389,\,2.718,\,1)}{11.107}\approx(0.665,\,0.245,\,0.090).\]
+  <p>If the true class is the first, the loss is the negative log-probability, \(-\ln p_1=-z_1+\ln\sum_je^{z_j}=-2+\ln11.107\approx0.408\). The second form, "minus the right logit plus the <b>log-sum-exp</b>", is how libraries compute it: never form tiny probabilities and then take their log. And to avoid overflow with logits like 1000, subtract the largest logit first: \(\ln\sum_je^{z_j}=m+\ln\sum_je^{z_j-m}\), with \(m=\max z\).</p>
+  <p>The slope of the log-sum-exp with respect to \(z_i\) is \(\frac{e^{z_i}}{\sum_je^{z_j}}=p_i\): softmax <em>is</em> the gradient of log-sum-exp. Chapter 11 uses this to show the famous result that the gradient of softmax + cross-entropy is \(p-y\).</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"\(\frac{d}{dx}2^x=x\,2^{x-1}\)."</b> That's the power rule, for \(x^n\) where the <em>base</em> varies. Here the <em>exponent</em> varies, so it's \(\ln2\cdot2^x\).</li>
+    <li><b>"\(\ln(a+b)=\ln a+\ln b\)."</b> Logs turn <em>products</em> into sums, not sums into sums. That's why log-sum-exp can't be simplified further.</li>
+    <li><b>"\(\frac{d}{dx}e^{3x}=e^{3x}\)."</b> The chain rule adds the inner slope: \(3e^{3x}\).</li>
+    <li><b>"Softmax of (1000, 1001) is fine to compute directly."</b> \(e^{1000}\) overflows to infinity in floating point. Subtract the max first; the answer doesn't change because the factor \(e^{-m}\) cancels top and bottom.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p>Exponentials make <b>softmax</b>, attention weights and the sigmoid. Logs make the losses: the probability of a whole dataset is a product of per-example probabilities, \(\prod_ip_i\), which underflows to 0 for any real dataset. Its log, the <b>log-likelihood</b> \(\sum_i\ln p_i\), is a well-behaved sum whose gradient is a sum of per-example gradients. Minimising the negative log-likelihood is <b>cross-entropy</b> training. And because \(\frac{d}{dp}(-\ln p)=-\frac1p\), a confidently wrong prediction (tiny \(p\) for the true class) gets a huge corrective gradient.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>What is \(\frac{d}{dx}e^{3x}\)?</p><ol class="opts"><li data-c>\(3e^{3x}\)</li><li>\(e^{3x}\)</li><li>\(3xe^{3x-1}\)</li><li>\(e^{3}\)</li></ol><div class="sol"><p>Chain rule: the outer \(e^u\) is its own derivative, times the inner slope 3.</p></div></div>
+    <div class="q" data-l="1"><p>What is the slope of \(\ln x\) at \(x=2\)?</p><ol class="opts"><li data-c>0.5</li><li>\(\ln2\approx0.693\)</li><li>2</li><li>\(e^2\)</li></ol><div class="sol"><p>\(\frac{d}{dx}\ln x=\frac1x\), so \(\frac12\).</p></div></div>
+    <div class="q" data-l="2"><p>What is \(\frac{d}{dx}2^x\) at \(x=3\)?</p><ol class="opts"><li data-c>\(8\ln2\approx5.55\)</li><li>\(12\)</li><li>\(8\)</li><li>\(3\ln2\approx2.08\)</li></ol><div class="sol"><p>\(\frac{d}{dx}2^x=\ln2\cdot2^x\), and \(2^3=8\). (12 is the power-rule mistake \(x\,2^{x-1}\).)</p></div></div>
+    <div class="q" data-l="2"><p>What is the slope of softplus \(\ln(1+e^z)\) at \(z=0\)?</p><ol class="opts"><li data-c>0.5</li><li>\(\ln2\approx0.693\)</li><li>1</li><li>0.25</li></ol><div class="sol"><p>Its derivative is \(\frac{e^z}{1+e^z}=\sigma(z)\), and \(\sigma(0)=0.5\). (\(\ln2\) is the <em>value</em> of softplus at 0, not its slope.)</p></div></div>
+    <div class="q" data-l="3"><p>Softmax of the logits \((0,\ln3)\) is…</p><ol class="opts"><li data-c>\((0.25,\,0.75)\)</li><li>\((0,\,1)\)</li><li>\((0.5,\,0.5)\)</li><li>\((0.33,\,0.67)\)</li></ol><div class="sol"><p>\(e^0=1\) and \(e^{\ln3}=3\), total 4, so \((\frac14,\frac34)\).</p></div></div>
+    <div class="q" data-l="3"><p>Adding the same constant \(c\) to every logit changes softmax how?</p><ol class="opts"><li data-c>Not at all</li><li>Every probability is multiplied by \(e^c\)</li><li>Every probability increases by \(c\)</li><li>The largest probability grows</li></ol><div class="sol"><p>\(\frac{e^{z_i+c}}{\sum_je^{z_j+c}}=\frac{e^ce^{z_i}}{e^c\sum_je^{z_j}}\): the \(e^c\) cancels. This is exactly why subtracting the max for numerical stability is allowed.</p></div></div>
+    <div class="q" data-l="4"><p>Using \(\ln\) and the chain rule, what is \(\frac{d}{dx}x^x\) at \(x=1\)? (Hint: \(x^x=e^{x\ln x}\).)</p><ol class="opts"><li data-c>1</li><li>0</li><li>\(e\)</li><li>2</li></ol><div class="sol"><p>\(\frac{d}{dx}e^{x\ln x}=e^{x\ln x}\cdot(\ln x+1)=x^x(\ln x+1)\). At \(x=1\): \(1\cdot(0+1)=1\). Neither the power rule nor the exponential rule alone works here, because both base and exponent vary.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="calculus-ch4a"></div>
+  <div class="quizscore" data-sec="ch4"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch4"> Mark chapter 4 as done</label>
+</section>

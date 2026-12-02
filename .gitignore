@@ -2,3 +2,5 @@
 __pycache__/
 .smoke/
 .DS_Store
+tools/node_modules/
+_template/

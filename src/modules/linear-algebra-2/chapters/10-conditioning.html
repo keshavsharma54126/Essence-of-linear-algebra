@@ -1,0 +1,64 @@
+<!-- ===================== CHAPTER 10 ===================== -->
+<section class="chapter" id="ch10" data-toc="10 · Norms & conditioning" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 10</div><h2>Norms and the condition number</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=Z_5uLqcwDgM" target="_blank" rel="noopener"><span class="play"></span>Watch: Survey of difficulties with Ax = b (MIT 18.065, Gilbert Strang)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=9vJDjkx825k" target="_blank" rel="noopener"><span class="play"></span>Watch: SVD and optimal truncation (Steve Brunton)</a></header>
+  <p class="tldr">Norms measure the size of vectors and matrices. The condition number \(\kappa(A)=\sigma_{\max}/\sigma_{\min}\) measures how much solving \(A\mathbf x=\mathbf b\) can magnify a small relative error in \(\mathbf b\). An ill-conditioned problem (huge \(\kappa\)) turns tiny noise into huge mistakes, no matter how good your algorithm is.</p>
+
+  <h3>Vector norms: different ways to measure size</h3>
+  <p>A norm \(\|\mathbf x\|\) is a length: zero only for \(\mathbf 0\), scales as \(\|c\mathbf x\|=|c|\,\|\mathbf x\|\), and obeys the triangle inequality \(\|\mathbf x+\mathbf y\|\le\|\mathbf x\|+\|\mathbf y\|\). Three are used constantly:</p>
+  <ul><li>\(\|\mathbf x\|_2=\sqrt{x_1^2+\dots+x_n^2}\), the ordinary Euclidean length. Its "unit ball" is a circle.</li>
+  <li>\(\|\mathbf x\|_1 = |x_1|+\dots+|x_n|\), the "taxicab" length. Unit ball: a diamond.</li>
+  <li>\(\|\mathbf x\|_\infty=\max_i|x_i|\), the largest entry. Unit ball: a square.</li></ul>
+  <p>For (3, −4): \(\|\cdot\|_1=7\), \(\|\cdot\|_2=5\), \(\|\cdot\|_\infty=4\). In ML, the L2 penalty \(\lambda\|\mathbf w\|_2^2\) (weight decay) shrinks all weights smoothly, while the L1 penalty \(\lambda\|\mathbf w\|_1\) (lasso) pushes many weights to exactly zero: the corners of the diamond lie on the axes.</p>
+  <h3>Matrix norms</h3>
+  <ul><li><b>Spectral norm</b> \(\|A\|_2=\max_{\mathbf x\neq0}\|A\mathbf x\|_2/\|\mathbf x\|_2=\sigma_1\): the biggest stretch (chapter 6).</li>
+  <li><b>Frobenius norm</b> \(\|A\|_F=\sqrt{\sum_{ij}a_{ij}^2}=\sqrt{\sigma_1^2+\dots+\sigma_r^2}\): treat the matrix as one long vector.</li></ul>
+  <p>Both satisfy \(\|AB\|\le\|A\|\,\|B\|\), which is what lets you bound how errors grow through a chain of layers.</p>
+  <h3>The condition number</h3>
+  <p>Suppose \(A\mathbf x=\mathbf b\) and the right-hand side is measured with a small error \(\delta\mathbf b\). The solution moves by \(\delta\mathbf x=A^{-1}\delta\mathbf b\). How bad can that be, relatively?</p>
+  <ul><li>\(\|\delta\mathbf x\|\le\|A^{-1}\|\,\|\delta\mathbf b\|=\|\delta\mathbf b\|/\sigma_{\min}\): an error along the weakest direction gets blown up by \(1/\sigma_{\min}\).</li>
+  <li>\(\|\mathbf b\|=\|A\mathbf x\|\le\sigma_{\max}\|\mathbf x\|\), so \(1/\|\mathbf x\|\le\sigma_{\max}/\|\mathbf b\|\).</li></ul>
+  <p>Multiply them:</p>
+  \[\frac{\|\delta\mathbf x\|}{\|\mathbf x\|}\;\le\;\underbrace{\frac{\sigma_{\max}}{\sigma_{\min}}}_{\kappa(A)}\;\frac{\|\delta\mathbf b\|}{\|\mathbf b\|}.\]
+  <p>The <b>condition number</b> \(\kappa(A)=\|A\|\,\|A^{-1}\|=\sigma_{\max}/\sigma_{\min}\) is the worst-case magnification of relative error, and the worst case really happens: when \(\mathbf b\) lies along \(\mathbf u_1\) and the error along \(\mathbf u_n\). \(\kappa\ge1\) always; \(\kappa=1\) for orthogonal matrices (perfect); \(\kappa=\infty\) for singular ones.</p>
+  <p><b>Rule of thumb:</b> you lose about \(\log_{10}\kappa\) significant digits. Double precision carries about 16, so \(\kappa=10^{10}\) leaves you around 6 trustworthy digits, and at \(\kappa\approx10^{16}\) the answer can be pure noise.</p>
+  <p><b>Geometrically</b>, in 2D: solving \(A\mathbf x=\mathbf b\) means intersecting two lines. If the lines are nearly parallel, nudging one of them slides the intersection a long way. That's a large \(\kappa\).</p>
+  <figure class="fig" data-fig="la2Cond"><figcaption>The two lines are the two equations of \(A\mathbf x=\mathbf b\); their crossing is the solution \(\mathbf x\) (gold). Lower the angle between the lines with the slider. Each grey dot solves the system with \(\mathbf b\) jiggled by a tiny random amount (the noise slider). With nearly parallel lines the cloud of solutions stretches into a long streak along the weak direction \(\mathbf v_2\): that's \(\kappa\) at work.</figcaption></figure>
+  <h3>Why the normal equations are risky, and what to do</h3>
+  <p>\(A^\top A\) has singular values \(\sigma_i^2\), so \(\kappa(A^\top A)=\kappa(A)^2\). If \(\kappa(A)=10^5\), forming \(A^\top A\) gives \(10^{10}\) and throws away 5 extra digits. That's why QR (chapter 3) and SVD-based solvers are preferred for least squares. Other remedies:</p>
+  <ul><li><b>Rescale features</b> so columns have similar sizes (a column in metres next to one in micrometres is a self-inflicted large \(\kappa\)).</li>
+  <li><b>Regularise:</b> ridge regression solves \((A^\top A+\lambda I)\mathbf w=A^\top\mathbf b\). Adding \(\lambda\) lifts every \(\sigma_i^2\) to \(\sigma_i^2+\lambda\), so the condition number becomes \((\sigma_1^2+\lambda)/(\sigma_n^2+\lambda)\).</li>
+  <li><b>Truncate:</b> drop tiny singular values (the pseudoinverse cutoff, chapter 9).</li>
+  <li><b>Precondition:</b> solve an equivalent, better-conditioned system.</li></ul>
+
+  <div class="box example"><h4><span class="tag">Worked example</span>A tiny change, a huge jump</h4>
+  <p>\(A=\begin{bmatrix}1&amp;1\\1&amp;1.001\end{bmatrix}\), \(\mathbf b=(2,\ 2.001)\). The solution is \(\mathbf x=(1,1)\).</p>
+  <p>Now change \(\mathbf b\) to \((2,\ 2.002)\), a relative change of \(0.001/|\mathbf b|\approx0.035\%\). The new solution is \((0,\ 2)\)! The relative change in \(\mathbf x\) is \(|(-1,1)|/|(1,1)|=100\%\): an amplification of about 2,800.</p>
+  <p>The bound explains it: \(\sigma_1\approx2.0005\), \(\sigma_2\approx0.0005\), so \(\kappa\approx4002\). The two equations describe nearly the same line, so the data barely pins down where they cross.</p></div>
+
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"A small determinant means ill-conditioned."</b> \(0.1\,I\) (10×10) has determinant \(10^{-10}\) but \(\kappa=1\): it's perfectly conditioned. Conditioning is about the <em>ratio</em> of stretches, not their product.</li>
+    <li><b>"A better algorithm fixes ill-conditioning."</b> A stable algorithm avoids <em>adding</em> error (e.g. by not squaring \(\kappa\)), but the sensitivity is a property of the problem. If the data has noise, a large \(\kappa\) amplifies it whatever you do; only changing the problem (more data, regularisation) helps.</li>
+    <li><b>"\(\kappa\) only matters for solving equations."</b> It also governs how fast gradient descent converges on a quadratic: the number of steps grows roughly like the condition number of the Hessian.</li>
+  </ul></div>
+
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p><b>Optimisation:</b> on a loss surface whose Hessian has condition number \(\kappa\), gradient descent zig-zags across the narrow valley and needs roughly \(\kappa\) times more steps. Feature standardisation, batch normalisation and adaptive optimisers (Adam, RMSProp) all act partly as cheap preconditioners. <b>Deep networks:</b> the product of many weight matrices can have exploding or vanishing singular values; orthogonal initialisation and normalisation layers keep the spectrum near 1. <b>Regression:</b> collinear features (multicollinearity) give a huge \(\kappa\) and wildly unstable coefficients; ridge regression is the standard fix. <b>Numerics:</b> training in float16 or bfloat16 has only about 3 significant digits, so conditioning matters even more.</p></div>
+
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>What is \(\|(3,-4)\|_1\)?</p><ol class="opts"><li data-c>7</li><li>5</li><li>4</li><li>−1</li></ol><div class="sol"><p>Sum of absolute values: \(3+4=7\). (5 is the L2 norm, 4 the L∞ norm, and −1 forgets the absolute values.)</p></div></div>
+    <div class="q" data-l="1"><p>What is \(\|(1,-6,2)\|_\infty\)?</p><ol class="opts"><li data-c>6</li><li>2</li><li>9</li><li>−6</li></ol><div class="sol"><p>The largest absolute entry: 6.</p></div></div>
+    <div class="q" data-l="2"><p>What is the condition number of \(\mathrm{diag}(5,\ 0.1,\ 2)\)?</p><ol class="opts"><li data-c>50</li><li>2.5</li><li>5</li><li>1</li></ol><div class="sol"><p>The singular values are 5, 2 and 0.1, so \(\kappa=5/0.1=50\). (2.5 uses the wrong smallest value.)</p></div></div>
+    <div class="q" data-l="2"><p>What is the Frobenius norm of \(\begin{bmatrix}1&amp;2\\2&amp;4\end{bmatrix}\)?</p><ol class="opts"><li data-c>5</li><li>9</li><li>25</li><li>\(\sqrt{5}\)</li></ol><div class="sol"><p>\(\sqrt{1+4+4+16}=\sqrt{25}=5\). It's a rank-one matrix \((1,2)(1,2)^\top\), so \(\sigma_1=5\) is its only nonzero singular value, and the two norms agree.</p></div></div>
+    <div class="q" data-l="3"><p>\(\kappa(A)=10^6\) and \(\mathbf b\) is accurate to about 7 significant digits. Roughly how many digits of the solution can you trust in the worst case?</p><ol class="opts"><li data-c>about 1</li><li>about 7</li><li>about 13</li><li>none at all</li></ol><div class="sol"><p>You lose about \(\log_{10}\kappa=6\) digits: \(7-6=1\). Adding the digits (13) gets the direction backwards.</p></div></div>
+    <div class="q" data-l="3"><p>\(\kappa(A)=1000\). What is \(\kappa(A^\top A)\)?</p><ol class="opts"><li data-c>\(10^6\)</li><li>1000</li><li>\(\sqrt{1000}\approx31.6\)</li><li>2000</li></ol><div class="sol"><p>\(A^\top A\) has singular values \(\sigma_i^2\), so the ratio is squared. That's why the normal equations are avoided for ill-conditioned least squares.</p></div></div>
+    <div class="q" data-l="3"><p>What is the condition number of any orthogonal matrix \(Q\)?</p><ol class="opts"><li data-c>1</li><li>0</li><li>it depends on the size of \(Q\)</li><li>\(\infty\)</li></ol><div class="sol"><p>All singular values of \(Q\) are 1 (it preserves lengths), so \(\kappa=1/1=1\), the best possible. Rotations never amplify relative errors.</p></div></div>
+    <div class="q" data-l="4"><p>\(A\) has singular values 10 and 0.1. Ridge regression uses \(A^\top A+\lambda I\) with \(\lambda=1\). What is its condition number (compared with \(10^4\) for \(A^\top A\))?</p><ol class="opts"><li data-c>100</li><li>\(10^4\)</li><li>101</li><li>10</li></ol><div class="sol"><p>Eigenvalues of \(A^\top A\) are 100 and 0.01; adding 1 gives 101 and 1.01, a ratio of exactly 100. Regularisation trades a little bias for a hundredfold improvement in conditioning here.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="linear-algebra-2-ch10a"></div>
+  <div class="quizscore" data-sec="ch10"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch10"> Mark chapter 10 as done</label>
+</section>

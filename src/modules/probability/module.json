@@ -1,0 +1,67 @@
+{
+  "number": 3,
+  "title": "Probability, Statistics & Information Theory",
+  "short": "Probability, Bayes, Gaussians, maximum likelihood, entropy and KL divergence: the math that explains why ML losses look the way they do.",
+  "lede": "A model never knows the answer; it holds a belief about it. This module builds the language for beliefs from scratch: events and random variables, Bayes' rule, the Gaussian \\(\\mathcal N(\\mu,\\sigma^2)\\) and its multivariate cousin, then maximum likelihood, priors and regularization, and finally entropy, cross-entropy and \\(D_{\\mathrm{KL}}(p\\,\\|\\,q)\\). By the end you'll see why mean squared error and cross-entropy aren't arbitrary choices but the negative log-likelihood of a model, and what the temperature knob on an LLM actually does.",
+  "status": "draft",
+  "minutes_per_test": 50,
+  "playlists": [
+    {
+      "title": "3Blue1Brown: Bayes theorem",
+      "url": "https://www.youtube.com/watch?v=HZGCoVF3YvM"
+    },
+    {
+      "title": "3Blue1Brown: the Central Limit Theorem",
+      "url": "https://www.youtube.com/watch?v=zeJD6dqJ5lo"
+    },
+    {
+      "title": "StatQuest: Maximum Likelihood",
+      "url": "https://www.youtube.com/watch?v=XepXtl9YKwc"
+    },
+    {
+      "title": "Aurélien Géron: Entropy, Cross-Entropy and KL",
+      "url": "https://www.youtube.com/watch?v=ErfnhcEV1O8"
+    }
+  ],
+  "resources": [
+    {
+      "title": "3Blue1Brown: Bayes theorem, the geometry of changing beliefs",
+      "url": "https://www.youtube.com/watch?v=HZGCoVF3YvM",
+      "note": "The picture of Bayes' rule this module's chapter 2 builds on.",
+      "top": true
+    },
+    {
+      "title": "3Blue1Brown: But what is the Central Limit Theorem?",
+      "url": "https://www.youtube.com/watch?v=zeJD6dqJ5lo",
+      "note": "The start of a beautiful series on sums of random variables and the Gaussian.",
+      "top": true
+    },
+    {
+      "title": "Aurélien Géron: A Short Introduction to Entropy, Cross-Entropy and KL-Divergence",
+      "url": "https://www.youtube.com/watch?v=ErfnhcEV1O8",
+      "note": "Ten clear minutes connecting information theory to the loss you train classifiers with.",
+      "top": true
+    },
+    {
+      "title": "StatQuest: Maximum Likelihood, clearly explained",
+      "url": "https://www.youtube.com/watch?v=XepXtl9YKwc",
+      "note": "A gentle, visual walk through fitting a distribution to data."
+    },
+    {
+      "title": "Seeing Theory (Brown University)",
+      "url": "https://seeing-theory.brown.edu/",
+      "note": "A free, interactive visual introduction to probability and statistics."
+    },
+    {
+      "title": "Mathematics for Machine Learning (Deisenroth, Faisal, Ong), chapter 6",
+      "url": "https://mml-book.github.io/",
+      "note": "A free textbook; chapter 6 covers probability and distributions at the next level of rigour."
+    },
+    {
+      "title": "Information Theory, Inference, and Learning Algorithms (David MacKay)",
+      "url": "https://www.inference.org.uk/itila/book.html",
+      "note": "The classic free book that ties entropy, coding and Bayesian learning together."
+    }
+  ],
+  "credits": "Part of Math for ML. Videos are linked, not copied; all explanations, figures and questions here are original."
+}

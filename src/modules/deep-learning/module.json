@@ -1,0 +1,19 @@
+{
+  "number": 6,
+  "title": "Deep Learning & Transformer Math",
+  "short": "The math inside neural networks and transformers: layers, activations, softmax, backprop, initialization, normalization, residuals, convolution, embeddings, attention and RoPE, with figures you can drag and Python you can run.",
+  "lede": "A neural network is just linear maps and simple nonlinear functions, composed many times, and a transformer is a clever arrangement of the same pieces. This module builds both from the ground up: you'll compute a forward pass and backpropagate through it by hand, see why the right initialization keeps \\(\\mathrm{Var}(z)\\) from exploding, learn why attention divides by √<i>d</i>, and watch RoPE turn positions into rotations so that \\(q_m^\\top k_n\\) depends only on \\(n-m\\). It leans on the Linear Algebra module (matrices, dot products, rotations) and on basic calculus (the chain rule).",
+  "minutes_per_test": 50,
+  "playlists": [
+    {"title": "3Blue1Brown: Neural networks (playlist)", "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi"},
+    {"title": "Andrej Karpathy: Neural Networks, Zero to Hero (playlist)", "url": "https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ"}
+  ],
+  "resources": [
+    {"title": "3Blue1Brown: Neural networks (playlist)", "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi", "note": "Seven visual chapters, from a single neuron to how LLMs might store facts. This module follows the same arc.", "top": true},
+    {"title": "Andrej Karpathy: Neural Networks, Zero to Hero", "url": "https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ", "note": "Build micrograd, makemore and GPT yourself in Python. The best next step once the math here feels solid.", "top": true},
+    {"title": "Karpathy: Let's build GPT, from scratch, in code", "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY", "note": "Two hours writing a transformer line by line: attention, heads, residuals, layer norm."},
+    {"title": "StatQuest: Transformer neural networks, clearly explained", "url": "https://www.youtube.com/watch?v=zxQyTK8quyY", "note": "A slower, step-by-step walk through embeddings, positions and attention."},
+    {"title": "Linear Algebra module (this site)", "url": "https://learnlinearalgebra.vercel.app/linear-algebra/", "note": "Matrices as transformations, dot products and rotations: the language every chapter here is written in."}
+  ],
+  "credits": "Part of Math for ML. Videos are linked, not copied; all explanations, figures and questions here are original."
+}

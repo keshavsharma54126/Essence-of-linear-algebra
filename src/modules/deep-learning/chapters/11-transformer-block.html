@@ -1,0 +1,50 @@
+<!-- ===================== CHAPTER 11 ===================== -->
+<section class="chapter" id="ch11" data-toc="11 · Multi-head attention & the block" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 11</div><h2>Multi-head attention and the transformer block</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=kCc8FmEb1nY" target="_blank" rel="noopener"><span class="play"></span>Watch: Let's build GPT: from scratch, in code, spelled out (Andrej Karpathy)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=eMlx5fFNoYc" target="_blank" rel="noopener"><span class="play"></span>Watch: Attention in transformers, the multi-head section (3Blue1Brown)</a></header>
+  <p class="tldr">Instead of one big attention, a transformer runs \(h\) smaller ones in parallel, each on its own slice of \(d/h\) dimensions, then concatenates the results and mixes them with one more matrix. A block is: layer norm → multi-head attention → add to the residual stream; layer norm → MLP → add to the residual stream. Stack that block dozens of times and you have GPT.</p>
+  <h3>Many heads, same cost</h3>
+  <p>A single attention head can only produce one weighting per token: one "question". But a token may need several kinds of information at once: the previous word, the subject of the sentence, the matching bracket. <b>Multi-head attention</b> runs \(h\) heads side by side. With model width \(d\), each head uses \(d_k = d/h\) dimensions, so the total cost equals that of one full-width head.</p>
+  <p>In code it's a reshape. Compute \(Q = XW_Q\) as usual (shape \(T\times d\)), then view the \(d\) columns as \(h\) groups of \(d/h\):</p>
+  \[(T,\ d) \;\to\; (T,\ h,\ d/h) \;\to\; (h,\ T,\ d/h)\quad\text{(with a batch: } (B, T, d)\to(B, h, T, d/h)\text{)}.\]
+  <p>Do the same for \(K\) and \(V\), run attention independently in each of the \(h\) slices (a batched matrix product), then undo the reshape, putting the heads' outputs side by side again as \(T\times d\), and multiply by an output matrix \(W_O\) (\(d\times d\)) that mixes information across heads:</p>
+  \[\mathrm{MHA}(X) = \mathrm{Concat}(\text{head}_1,\dots,\text{head}_h)\,W_O,\qquad \text{head}_i = \mathrm{Attention}(XW_Q^{(i)}, XW_K^{(i)}, XW_V^{(i)}).\]
+  <p>Parameters: \(W_Q, W_K, W_V, W_O\) are each \(d\times d\), so \(4d^2\) (plus biases), independent of \(h\).</p>
+  <h3>The block</h3>
+  <p>A modern ("pre-norm") transformer block updates the residual stream \(X\) (one row per token) in two steps:</p>
+  \[X \leftarrow X + \mathrm{MHA}(\mathrm{LN}(X)),\qquad X \leftarrow X + \mathrm{MLP}(\mathrm{LN}(X)).\]
+  <p>Attention is where tokens <b>communicate</b>: it's the only step that mixes information between positions. The MLP, \(\mathrm{GELU}(XW_1+\mathbf{b}_1)W_2+\mathbf{b}_2\) with a hidden width of usually \(4d\), is where each token <b>computes</b> on its own, separately and identically at every position (chapter 1). Layer norms (chapter 6) keep the inputs of each sublayer well scaled; the residual additions (chapter 7) keep gradients flowing through dozens of blocks.</p>
+  <h3>Counting a GPT</h3>
+  <p>Per block: attention \(4d^2\), MLP \(d\cdot4d + 4d\cdot d = 8d^2\), so about \(12d^2\) (biases and layer norms add only a few thousand). A model with \(L\) blocks has about \(12Ld^2\) parameters, plus the embeddings (chapter 9). GPT-2 small (\(d = 768\), \(L = 12\), vocabulary 50,257, 1,024 positions) has \(12\cdot12\cdot768^2\approx 84.9\)M block parameters and about 39.4M embedding parameters, roughly 124M in all.</p>
+  <figure class="fig" data-fig="dlHeads"><figcaption>Six tokens with width \(d = 12\) (each row of the top grid is a token's query vector). Choose the number of heads: the columns are split into \(h\) groups of \(d/h\), and each group produces its own 6 × 6 attention pattern (below), computed from its own slice. Different heads look at different things. Toggle the causal mask. The readout tracks the shapes through the reshape.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>Shapes through one block</h4>
+  <p>Batch \(B = 2\), sequence \(T = 10\), width \(d = 64\), heads \(h = 4\) (so \(d_k = 16\)).</p>
+  <ul><li>Input \(X\): \((2, 10, 64)\). After LN: same shape.</li>
+  <li>\(Q, K, V\): each \((2, 10, 64)\), reshaped to \((2, 4, 10, 16)\).</li>
+  <li>Scores \(QK^\top/\surd 16\): \((2, 4, 10, 10)\), one 10 × 10 matrix per example per head. After softmax, times \(V\): \((2, 4, 10, 16)\).</li>
+  <li>Merge heads: \((2, 10, 64)\); times \(W_O\): \((2, 10, 64)\); add to \(X\).</li>
+  <li>MLP: \((2, 10, 64)\to(2, 10, 256)\to(2, 10, 64)\); add to \(X\).</li></ul>
+  <p>Parameters (no biases): attention \(4\cdot64^2 = 16{,}384\), MLP \(8\cdot64^2 = 32{,}768\).</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"More heads means more parameters."</b> With \(d_k = d/h\), the four \(d\times d\) matrices are the same size for any \(h\). Heads just partition them.</li>
+    <li><b>"Reshape \((T, d)\) straight to \((h, T, d/h)\)."</b> A plain reshape would scramble tokens and features. You must reshape to \((T, h, d/h)\) and then <em>transpose</em> to \((h, T, d/h)\).</li>
+    <li><b>"The MLP mixes tokens."</b> It's applied to each token on its own. Only attention moves information between positions.</li>
+    <li><b>"The block replaces the token vectors."</b> It adds to them. Each sublayer writes a change into the residual stream.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4><p>GPT-3 has 96 blocks with \(d = 12{,}288\) and 96 heads of size 128; \(12\cdot96\cdot12288^2\approx174\)B of its 175B parameters are in the blocks. Interpretability work has found heads with specific jobs, like "previous token" heads and "induction" heads that copy patterns. Newer models share keys and values across groups of heads (grouped-query attention) to save memory during generation.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>A model has width \(d = 512\) and \(h = 8\) heads. What is the head size \(d_k\)?</p><ol class="opts"><li data-c>64</li><li>512</li><li>4096</li><li>8</li></ol><div class="sol"><p>\(d/h = 512/8 = 64\).</p></div></div>
+    <div class="q" data-l="1"><p>Which sublayer of a transformer block moves information between different token positions?</p><ol class="opts"><li data-c>Attention</li><li>The MLP</li><li>Layer norm</li><li>The residual addition</li></ol><div class="sol"><p>The MLP and layer norm act on each token separately, and the residual addition is per token too. Only attention combines different positions.</p></div></div>
+    <div class="q" data-l="2"><p>How many weights (no biases) do \(W_Q, W_K, W_V, W_O\) hold together when \(d = 512\)?</p><ol class="opts"><li data-c>1,048,576</li><li>262,144</li><li>131,072</li><li>2,097,152</li></ol><div class="sol"><p>\(4d^2 = 4\cdot262{,}144 = 1{,}048{,}576\), whatever the number of heads.</p></div></div>
+    <div class="q" data-l="2"><p>\(Q\) has shape \((B, T, d) = (2, 10, 64)\) and there are 4 heads. What shape is it after splitting into heads?</p><ol class="opts"><li data-c>(2, 4, 10, 16)</li><li>(2, 10, 4, 64)</li><li>(8, 10, 64)</li><li>(2, 4, 10, 64)</li></ol><div class="sol"><p>Split \(d = 64\) into 4 × 16 to get \((2, 10, 4, 16)\), then move the head axis forward: \((2, 4, 10, 16)\).</p></div></div>
+    <div class="q" data-l="3"><p>An MLP with width \(d = 1024\) and hidden size \(4d\), without biases. How many parameters?</p><ol class="opts"><li data-c>8,388,608</li><li>4,194,304</li><li>1,048,576</li><li>16,777,216</li></ol><div class="sol"><p>\(d\cdot4d + 4d\cdot d = 8d^2 = 8\cdot1{,}048{,}576 = 8{,}388{,}608\). Twice as many as the attention sublayer.</p></div></div>
+    <div class="q" data-l="3"><p>Which is the pre-norm block?</p><ol class="opts"><li data-c>\(X\leftarrow X+\mathrm{MHA}(\mathrm{LN}(X))\), then \(X\leftarrow X+\mathrm{MLP}(\mathrm{LN}(X))\)</li><li>\(X\leftarrow \mathrm{LN}(X+\mathrm{MHA}(X))\), then \(X\leftarrow\mathrm{LN}(X+\mathrm{MLP}(X))\)</li><li>\(X\leftarrow \mathrm{MLP}(\mathrm{MHA}(\mathrm{LN}(X)))\)</li><li>\(X\leftarrow X+\mathrm{LN}(\mathrm{MHA}(X)+\mathrm{MLP}(X))\)</li></ol><div class="sol"><p>Pre-norm normalizes the <em>input</em> of each sublayer and adds the result to the untouched stream. The second option is the original 2017 "post-norm" design, which puts LN on the stream itself and is harder to train when deep.</p></div></div>
+    <div class="q" data-l="4"><p>A model with 32 heads processes a sequence of 4,096 tokens. How many attention weights does one layer compute for one sequence?</p><ol class="opts"><li data-c>about 537 million</li><li>about 131 thousand</li><li>about 16.8 million</li><li>about 4.3 billion</li></ol><div class="sol"><p>Each head has a \(T\times T\) matrix: \(4096^2 = 16{,}777{,}216\). Times 32 heads: \(536{,}870{,}912\). That quadratic growth is why long contexts are expensive and why FlashAttention avoids storing the matrix.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="deep-learning-ch11a"></div>
+  <div class="quizscore" data-sec="ch11"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch11"> Mark chapter 11 as done</label>
+</section>

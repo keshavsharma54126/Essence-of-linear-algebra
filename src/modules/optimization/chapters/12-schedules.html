@@ -1,0 +1,68 @@
+<!-- ===================== CHAPTER 12 ===================== -->
+<section class="chapter" id="ch12" data-toc="12 · Schedules & practical training" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 12</div><h2>Learning-rate schedules and practical training</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=QzulmoOg2JE" target="_blank" rel="noopener"><span class="play"></span>Watch: Learning Rate Decay (DeepLearning.AI, Andrew Ng)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=qhXZsFVxGKo" target="_blank" rel="noopener"><span class="play"></span>Watch: Vanishing/Exploding Gradients (DeepLearning.AI)</a></header>
+  <p class="tldr">The best learning rate changes during training: start gently (warmup), go big while you're far from the minimum, then decay so the noisy steps settle down (step, exponential or cosine decay). Gradient clipping caps the size of any single step so one bad batch can't wreck the run.</p>
+  <p>Everything so far used a fixed \(\eta\). Real training runs almost never do. Two lessons from earlier chapters explain why:</p>
+  <ul>
+    <li>From chapter 4: with mini-batches, a fixed \(\eta\) leaves the parameters jittering in a cloud around the minimum, and the cloud shrinks with \(\eta\). To settle down, lower \(\eta\) late in training.</li>
+    <li>From chapter 3: the safe step size is about \(2/\lambda_{\max}\), and early in training the landscape can be much sharper (and Adam's running averages less reliable) than later. A big \(\eta\) right at the start can blow up.</li>
+  </ul>
+  <p>So a <b>schedule</b> \(\eta_t\) gives the learning rate as a function of the step \(t\).</p>
+  <h3>Decay schedules</h3>
+  <ul>
+    <li><b>Step decay:</b> multiply \(\eta\) by a factor (often 0.1) at fixed milestones, e.g. epochs 30, 60, 90. The loss curve drops sharply after each cut. Classic for ResNets.</li>
+    <li><b>Exponential decay:</b> \(\eta_t = \eta_0\,\gamma^t\) with \(\gamma\) slightly below 1 (per step or per epoch). A smooth version of step decay.</li>
+    <li><b>Linear decay:</b> straight down from the peak to (nearly) zero at the end.</li>
+    <li><b>Cosine decay:</b> over \(T\) steps from \(\eta_{\max}\) to \(\eta_{\min}\),
+      \[\eta_t = \eta_{\min} + \tfrac12(\eta_{\max} - \eta_{\min})\Big(1 + \cos\frac{\pi t}{T}\Big).\]
+      It stays near the peak for a while, falls fastest in the middle, and flattens gently at the end. It has no milestones to tune, which is a big reason it became the default for transformers.</li>
+  </ul>
+  <h3>Warmup</h3>
+  <p><b>Linear warmup</b> ramps \(\eta\) from 0 (or tiny) up to the peak over the first few hundred or thousand steps: \(\eta_t = \eta_{\max}\cdot t/T_{\text{warm}}\). Early on, the weights are random, gradients can be large and erratic, and Adam's estimate \(\hat v\) is based on very few samples. Small steps at the start let things settle before the big steps begin. Warmup is what lets large batches and large peak learning rates train stably; without it, many transformer runs diverge in the first few hundred steps. The typical modern recipe is "linear warmup, then cosine decay".</p>
+  <figure class="fig" data-fig="optSchedule"><figcaption>A learning-rate schedule over 1000 steps, as a multiple of the peak rate. Pick a schedule, set the warmup length and the floor (the minimum rate for cosine, linear and exponential), and drag the red dot along the curve to read off the rate at any step. The shaded area is proportional to the total distance the optimizer is allowed to travel.</figcaption></figure>
+  <h3>Gradient clipping</h3>
+  <p>Sometimes one batch produces an enormous gradient: a sharp cliff in the landscape, an exploding recurrent network, a rare weird example. One step of size \(\eta\cdot10^4\) can undo hours of training. <b>Clipping by norm</b> caps the size of the gradient vector at a threshold \(c\) without changing its direction:</p>
+  \[g \leftarrow g\cdot\min\Big(1,\ \frac{c}{\|g\|}\Big).\]
+  <p>If \(\|g\| \le c\) nothing happens. If it's bigger, the vector is shrunk to length exactly \(c\). (Clipping <em>by value</em>, which clamps each coordinate to \([-c, c]\) separately, is cruder: it changes the direction.) Typical thresholds are 1.0 for transformers. Clipping is applied to the whole gradient vector across all parameters, after backpropagation and before the optimizer step.</p>
+  <figure class="fig" data-fig="optClip"><figcaption>Drag the red gradient's tip. The dashed gold circle has radius \(c\). Inside it, the gradient is left alone; outside, the green clipped vector keeps the same direction with length exactly \(c\). Tick <b>compare value clipping</b> to see the box version, which bends the direction whenever one coordinate is clipped more than another.</figcaption></figure>
+  <h3>A practical checklist</h3>
+  <ul>
+    <li><b>Find the learning rate first.</b> Try a few values on a log scale (1e-4, 3e-4, 1e-3, …) for a short run, or do an "LR range test": increase \(\eta\) exponentially over a few hundred steps and note where the loss starts to explode. Pick something a few times below that.</li>
+    <li><b>Watch the loss curve.</b> Loss going to NaN or shooting up: \(\eta\) too high, missing clipping, or a bug. Loss falling painfully slowly in a straight line: \(\eta\) probably too low.</li>
+    <li><b>Check the gradient norm.</b> Logging \(\|g\|\) each step reveals spikes that clipping should catch.</li>
+    <li><b>Keep a validation set</b> and stop (or keep the best checkpoint) when validation loss stops improving: early stopping, a free regularizer.</li>
+    <li><b>Change one thing at a time</b>, and when you change the batch size, revisit the learning rate (chapter 4).</li>
+  </ul>
+  <div class="box example"><h4><span class="tag">Worked example</span>Warmup + cosine, and a clip</h4>
+  <p>A run has 1000 steps: 100 steps of linear warmup to \(\eta_{\max} = 3\times10^{-4}\), then cosine decay to 0 over the remaining 900.</p>
+  <ul>
+    <li>Step 50: halfway through warmup, \(\eta = 3\times10^{-4}\cdot 50/100 = 1.5\times10^{-4}\).</li>
+    <li>Step 100: the peak, \(3\times10^{-4}\).</li>
+    <li>Step 550: 450 of 900 decay steps, so \(\tfrac12(1 + \cos(\pi/2)) = 0.5\) and \(\eta = 1.5\times10^{-4}\).</li>
+    <li>Step 1000: \(\tfrac12(1 + \cos\pi) = 0\).</li>
+  </ul>
+  <p>Clipping: with \(c = 1\), the gradient \((3, 4)\) has norm 5, so it becomes \((3, 4)/5 = (0.6, 0.8)\). The gradient \((0.3, 0.4)\) (norm 0.5) is left alone.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Adam adapts the step size, so it doesn't need a schedule."</b> Adam adapts <em>relative</em> step sizes across parameters. Its global \(\eta\) still benefits from warmup and decay, and transformer recipes always use both.</li>
+    <li><b>"Clipping changes the gradient direction."</b> Norm clipping only rescales; value clipping is the one that bends it.</li>
+    <li><b>"Decay the learning rate as early as possible."</b> Decaying too early freezes progress while you're still far from a good region. Most of a cosine schedule is spent at fairly high rates.</li>
+    <li><b>"Warmup is about the model, not the optimizer."</b> It's mostly about the optimizer's early instability: huge early gradients, a sharp landscape at initialization, and Adam's second-moment estimates built from few samples.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4><p>A typical large-language-model recipe is AdamW with \(\beta_2 = 0.95\), weight decay 0.1, gradient clipping at norm 1.0, a linear warmup over the first ~2000 steps, and cosine decay to about 10% of the peak. In PyTorch: <code>torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)</code> before <code>optimizer.step()</code>, and a scheduler such as <code>CosineAnnealingLR</code> or a warmup lambda stepped after each update. Some recent runs use "warmup-stable-decay" schedules: hold the peak for most of training, then decay quickly at the end, which makes it easy to continue training later.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Step decay starts at \(\eta = 0.1\) and multiplies by 0.1 at epochs 30 and 60. What is \(\eta\) at epoch 65?</p><ol class="opts"><li data-c>0.001</li><li>0.01</li><li>0.0001</li><li>0.1</li></ol><div class="sol"><p>Two cuts have happened (at 30 and 60): \(0.1 \times 0.1 \times 0.1 = 0.001\).</p></div></div>
+    <div class="q" data-l="1"><p>Clip the gradient \(g = (6, 8)\) by norm with threshold \(c = 5\).</p><ol class="opts"><li data-c>\((3, 4)\)</li><li>\((5, 5)\)</li><li>\((6, 8)\)</li><li>\((0.6, 0.8)\)</li></ol><div class="sol"><p>\(\|g\| = 10 \gt 5\), so scale by \(5/10\): \((3, 4)\), length 5, same direction. \((5,5)\) is value clipping; \((0.6, 0.8)\) is the unit vector.</p></div></div>
+    <div class="q" data-l="2"><p>Cosine decay from \(10^{-3}\) to 0 over \(T = 1000\) steps. What is the learning rate at \(t = 500\)?</p><ol class="opts"><li data-c>\(5\times10^{-4}\)</li><li>\(10^{-3}\)</li><li>0</li><li>\(7.07\times10^{-4}\)</li></ol><div class="sol"><p>\(\tfrac12(1 + \cos(\pi/2)) = \tfrac12\), so \(\eta = 5\times10^{-4}\). At the midpoint, cosine and linear decay agree.</p></div></div>
+    <div class="q" data-l="2"><p>Linear warmup over 2000 steps to a peak of \(6\times10^{-4}\). What is the learning rate at step 500?</p><ol class="opts"><li data-c>\(1.5\times10^{-4}\)</li><li>\(3\times10^{-4}\)</li><li>\(6\times10^{-4}\)</li><li>\(1.2\times10^{-3}\)</li></ol><div class="sol"><p>\(6\times10^{-4}\cdot 500/2000 = 6\times10^{-4}\cdot0.25 = 1.5\times10^{-4}\).</p></div></div>
+    <div class="q" data-l="3"><p>Cosine decay from 1 (the peak) to 0. What fraction of the peak remains a quarter of the way through, at \(t = T/4\)?</p><ol class="opts"><li data-c>about 0.854</li><li>0.75</li><li>about 0.707</li><li>0.5</li></ol><div class="sol"><p>\(\tfrac12(1 + \cos(\pi/4)) = \tfrac12(1 + 0.7071) \approx 0.854\). Linear decay would give 0.75: cosine stays high for longer at the start.</p></div></div>
+    <div class="q" data-l="3"><p>Exponential decay \(\eta_t = 0.1\cdot0.95^t\) (per epoch). What is \(\eta\) after 20 epochs?</p><ol class="opts"><li data-c>about 0.036</li><li>0</li><li>0.095</li><li>about 0.064</li></ol><div class="sol"><p>\(0.95^{20} \approx 0.3585\), so \(\eta \approx 0.0358\). (Subtracting 5% of the initial value each epoch would wrongly give 0 after 20 epochs.)</p></div></div>
+    <div class="q" data-l="4"><p>The gradient is \(g = (0.5, 12)\) and \(c = 3\). Norm clipping gives approximately \((0.125, 2.997)\). What does clipping by value (each entry to \([-3, 3]\)) give, and what's wrong with it?</p><ol class="opts"><li data-c>\((0.5, 3)\): the direction turns noticeably toward the first axis</li><li>\((0.125, 2.997)\): the same as norm clipping</li><li>\((0.5, 12)\): nothing is clipped</li><li>\((3, 3)\): every entry is set to the threshold</li></ol><div class="sol"><p>Value clipping only touches entries bigger than 3: \((0.5, 12) \to (0.5, 3)\). The ratio of the entries changes from 1:24 to 1:6, so the update points in a different direction. Norm clipping keeps the 1:24 ratio: \(g\cdot 3/\|g\|\) with \(\|g\| \approx 12.01\).</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="optimization-ch12a"></div>
+  <div class="quizscore" data-sec="ch12"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch12"> Mark chapter 12 as done</label>
+</section>

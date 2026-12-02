@@ -1,0 +1,59 @@
+<!-- ===================== CHAPTER 3 ===================== -->
+<section class="chapter" id="ch3" data-toc="3 · Learning rates" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 3</div><h2>Learning rates: too small, too big, and why eigenvalues decide</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=FDCfw-YqWTE" target="_blank" rel="noopener"><span class="play"></span>Watch: Normalizing Inputs (DeepLearning.AI, Andrew Ng)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=PFDu9oVAE-g" target="_blank" rel="noopener"><span class="play"></span>Watch: Eigenvectors and eigenvalues (3Blue1Brown)</a></header>
+  <p class="tldr">On a quadratic bowl, gradient descent shrinks the error along each eigenvector of the curvature matrix by a factor \(1 - \eta\lambda\) per step. It converges only if \(\eta \lt 2/\lambda_{\max}\), and its speed is set by the ratio \(\kappa = \lambda_{\max}/\lambda_{\min}\), the condition number.</p>
+  <p>The learning rate \(\eta\) is the most important knob in training. Too small and you crawl. Too big and you bounce out of the valley. To see exactly where the boundaries are, study the one landscape we can solve completely: a quadratic bowl.</p>
+  <h3>One dimension first</h3>
+  <p>Take \(f(x) = \tfrac12\lambda x^2\), a parabola with curvature \(f''(x) = \lambda\). Its gradient is \(\lambda x\), so a gradient step is</p>
+  \[x_{k+1} = x_k - \eta\lambda x_k = (1 - \eta\lambda)\,x_k .\]
+  <p>Every step multiplies \(x\) by the same number \(r = 1 - \eta\lambda\), so \(x_k = r^k x_0\). Everything depends on \(r\):</p>
+  <ul>
+    <li>\(0 \lt r \lt 1\) (\(\eta \lt 1/\lambda\)): smooth, steady approach from one side. Tiny \(\eta\) means \(r\) is close to 1: very slow.</li>
+    <li>\(r = 0\) (\(\eta = 1/\lambda\)): one step lands exactly at the minimum.</li>
+    <li>\(-1 \lt r \lt 0\) (\(1/\lambda \lt \eta \lt 2/\lambda\)): overshoots to the other side each time, but by less, so it still converges while zig-zagging.</li>
+    <li>\(|r| \ge 1\) (\(\eta \ge 2/\lambda\)): each overshoot is as big or bigger than the last. It <b>diverges</b>.</li>
+  </ul>
+  <p>So the rule is: <b>stable iff \(0 \lt \eta \lt 2/\lambda\)</b>. Steeper curvature means a smaller safe step.</p>
+  <figure class="fig" data-fig="optLR1D"><figcaption>Gradient descent on \(f(x)=x^2\) (curvature 2). Drag the red start point and move the \(\eta\) slider, or try the presets. Watch the factor \(1 - 2\eta\): positive and near 1 crawls, 0 lands in one step, negative zig-zags, and past \(\eta = 1\) the steps grow.</figcaption></figure>
+  <h3>Many dimensions: the eigenvalues take over</h3>
+  <p>A general quadratic bowl is \(f(x) = \tfrac12 x^\top A x\) with \(A\) symmetric and positive definite (this is what any smooth loss looks like near a minimum). The gradient is \(Ax\), so</p>
+  \[x_{k+1} = x_k - \eta A x_k = (I - \eta A)\,x_k .\]
+  <p>This is where linear algebra pays off. Write \(x\) in the eigenvector basis of \(A\) (eigenvalues \(\lambda_1, \dots, \lambda_n\)). In that basis \(A\) just stretches each coordinate, so the update splits into \(n\) independent 1D problems: the \(i\)-th coordinate gets multiplied by \(1 - \eta\lambda_i\) each step. The eigenvalues are the curvatures along the eigen-directions.</p>
+  <ul>
+    <li><b>Stability</b> needs every factor below 1 in size, so \(\eta \lt 2/\lambda_{\max}\). The steepest direction sets the speed limit.</li>
+    <li><b>Speed</b> is set by the slowest factor. With \(\eta\) capped by \(\lambda_{\max}\), the flattest direction (\(\lambda_{\min}\)) gets a factor near \(1 - \lambda_{\min}/\lambda_{\max}\): painfully close to 1 if the bowl is long and thin.</li>
+  </ul>
+  <p>The ratio \(\kappa = \lambda_{\max}/\lambda_{\min}\) is the <b>condition number</b>. The best single learning rate balances the two extreme directions so that they shrink equally fast: \(\eta^* = 2/(\lambda_{\min} + \lambda_{\max})\), giving a factor of \((\kappa - 1)/(\kappa + 1)\) per step. For \(\kappa = 1\) (a round bowl) that's 0: one step. For \(\kappa = 100\) it's \(99/101 \approx 0.98\): hundreds of steps. That zig-zag across a narrow valley while creeping along it is the signature of a badly conditioned problem.</p>
+  <figure class="fig" data-fig="optZigzag"><figcaption>Gradient descent on \(f = \tfrac12(x^2 + \kappa y^2)\). Raise \(\kappa\) to stretch the bowl, and adjust \(\eta\). The readout shows the shrink factor along each eigen-direction: whichever is larger limits the speed, and if the \(y\) factor passes 1 the path flies off. <b>Use the best η</b> balances them.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>A bowl with κ = 10</h4>
+  <p>Let \(A = \begin{pmatrix}1 & 0\\ 0 & 10\end{pmatrix}\), so \(\lambda_{\min} = 1\), \(\lambda_{\max} = 10\), \(\kappa = 10\).</p>
+  <ul>
+    <li><b>Largest stable rate:</b> \(\eta \lt 2/10 = 0.2\).</li>
+    <li><b>\(\eta = 0.1\):</b> factors \(1 - 0.1 = 0.9\) along \(x\) and \(1 - 1 = 0\) along \(y\). \(y\) is solved in one step, but \(x\) only shrinks 10% per step: shrinking it 1000-fold takes \(\lceil \ln 1000 / \ln(1/0.9)\rceil = 66\) steps.</li>
+    <li><b>Best rate</b> \(\eta^* = 2/11 \approx 0.182\): factors \(1 - 2/11 = 9/11\) and \(1 - 20/11 = -9/11\), equal in size. \(9/11 \approx 0.818\), and 1000-fold takes \(\lceil \ln 1000/\ln(11/9)\rceil = 35\) steps.</li>
+  </ul>
+  <p>Notice the best rate deliberately makes the steep direction zig-zag (negative factor) to go faster in the flat one.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"A smaller learning rate is always safer, so just make it tiny."</b> Safer, yes; but the slow direction then barely moves and you waste most of your compute.</li>
+    <li><b>"Divergence means the gradient was computed wrong."</b> Often the gradient is fine and \(\eta\) is simply above \(2/\lambda_{\max}\) somewhere along the path.</li>
+    <li><b>"Zig-zagging means the learning rate is too big."</b> Zig-zag with shrinking amplitude still converges; the best fixed rate actually zig-zags in the steepest direction.</li>
+    <li><b>"Condition number is about the data size."</b> It's about the <em>shape</em> of the bowl: how different the curvatures are in different directions.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4><p>Feature scaling is conditioning in disguise. If one input is measured in metres and another in millimetres, the loss is a thousand times steeper in one weight's direction than another, \(\kappa\) is huge, and gradient descent zig-zags. Normalizing inputs to mean 0 and variance 1 rounds out the bowl. Batch normalization, layer normalization and careful weight initialization do the same job inside a network. Momentum (chapter 5), Adam (chapter 6) and Newton's method (chapter 11) are different ways of fighting a large \(\kappa\). And the usual practice of trying learning rates on a log scale (1e-4, 3e-4, 1e-3, …) comes from the fact that the useful range is bounded by \(2/\lambda_{\max}\), which you don't know in advance.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Gradient descent on \(f(x) = x^2\) with \(\eta = 0.25\). Each step multiplies \(x\) by…</p><ol class="opts"><li data-c>0.5</li><li>0.75</li><li>0.25</li><li>−0.5</li></ol><div class="sol"><p>\(f'(x) = 2x\), so \(x \leftarrow x - 0.25\cdot 2x = (1 - 0.5)x = 0.5x\). The curvature is 2, not 1, which is why 0.75 is wrong.</p></div></div>
+    <div class="q" data-l="1"><p>Gradient descent on \(f(x) = x^2\) with \(\eta = 1.2\). What happens?</p><ol class="opts"><li data-c>It diverges: each step multiplies \(x\) by −1.4</li><li>It converges, zig-zagging</li><li>It converges in one step</li><li>It converges slowly from one side</li></ol><div class="sol"><p>The factor is \(1 - 2(1.2) = -1.4\). Its size is above 1, so \(|x|\) grows by 40% each step while flipping sign. The limit is \(\eta \lt 2/f'' = 1\).</p></div></div>
+    <div class="q" data-l="2"><p>What is the largest learning rate for which gradient descent converges on \(f(x) = 2x^2\) (i.e. the boundary value)?</p><ol class="opts"><li data-c>0.5</li><li>1</li><li>0.25</li><li>2</li></ol><div class="sol"><p>\(f''(x) = 4\), so we need \(\eta \lt 2/4 = 0.5\). (Using the coefficient 2 instead of the curvature 4 gives the wrong answer 1.)</p></div></div>
+    <div class="q" data-l="2"><p>A quadratic loss has Hessian eigenvalues 2 and 50. What is its condition number?</p><ol class="opts"><li data-c>25</li><li>48</li><li>100</li><li>52</li></ol><div class="sol"><p>\(\kappa = \lambda_{\max}/\lambda_{\min} = 50/2 = 25\). It's a ratio, not a difference.</p></div></div>
+    <div class="q" data-l="3"><p>For \(f(x) = \tfrac12 x^\top A x\) with \(A = \begin{pmatrix}3 & 1\\ 1 & 3\end{pmatrix}\), what is the largest stable learning rate (the boundary)?</p><ol class="opts"><li data-c>0.5</li><li>\(2/3\)</li><li>1</li><li>0.4</li></ol><div class="sol"><p>The eigenvalues are \(3 \pm 1\): 4 and 2. Stability needs \(\eta \lt 2/\lambda_{\max} = 2/4 = 0.5\). Reading the diagonal entry 3 as the curvature gives \(2/3\), which would diverge along the eigenvector \((1,1)\).</p></div></div>
+    <div class="q" data-l="3"><p>With Hessian eigenvalues 2 and 50 and the best fixed learning rate \(\eta^* = 2/(\lambda_{\min} + \lambda_{\max})\), by what factor does the error shrink per step (in the worst direction)?</p><ol class="opts"><li data-c>about 0.923</li><li>about 0.96</li><li>0.5</li><li>about 0.038</li></ol><div class="sol"><p>\(\kappa = 25\), and the factor is \((\kappa - 1)/(\kappa + 1) = 24/26 \approx 0.923\). Check: \(\eta^* = 2/52\), so \(1 - 2\eta^* \approx 0.923\) and \(1 - 50\eta^* \approx -0.923\). (0.038 is \(\eta^*\) itself.)</p></div></div>
+    <div class="q" data-l="4"><p>For \(A = \operatorname{diag}(1, 100)\) and \(\eta = 0.019\), which direction limits the speed of convergence, and what is its per-step factor?</p><ol class="opts"><li data-c>The \(\lambda = 1\) direction, factor 0.981</li><li>The \(\lambda = 100\) direction, factor 0.9</li><li>The \(\lambda = 100\) direction, factor −0.9</li><li>Both equally, factor 0.95</li></ol><div class="sol"><p>Factors: \(|1 - 0.019| = 0.981\) and \(|1 - 1.9| = 0.9\). The larger one, 0.981, is the bottleneck: the flat direction. That's typical: the rate is capped (here just under \(2/100\)) by the steep direction, so the flat one crawls.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="optimization-ch3a"></div>
+  <div class="quizscore" data-sec="ch3"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch3"> Mark chapter 3 as done</label>
+</section>

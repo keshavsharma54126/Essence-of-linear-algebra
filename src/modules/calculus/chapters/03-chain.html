@@ -1,0 +1,48 @@
+<!-- ===================== CHAPTER 3 ===================== -->
+<section class="chapter" id="ch3" data-toc="3 · Chain &amp; product rules" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 3</div><h2>The chain rule and the product rule</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=YG15m2VwSjA" target="_blank" rel="noopener"><span class="play"></span>Watch: Visualizing the chain rule and product rule (3Blue1Brown)</a></header>
+  <p class="tldr">When one function feeds into another, nudges multiply: \(\frac{dy}{dx}=\frac{dy}{du}\cdot\frac{du}{dx}\). When two functions are multiplied, nudges add up like the strips of a growing rectangle: \((fg)'=f'g+fg'\). The chain rule is the single most important idea in this module, because backpropagation is the chain rule and nothing else.</p>
+  <p>Real functions are built from simpler ones. A neural network is a long pipeline: multiply by weights, add a bias, apply an activation, multiply again, compute a loss. So we need to know how derivatives behave when functions are <b>composed</b> (fed into each other) and <b>multiplied</b>.</p>
+  <h3>The chain rule: nudges travel down a pipeline</h3>
+  <p>Take \(y=\sin(x^2)\). Split it into two stages: first \(u=x^2\), then \(y=\sin u\). Now nudge \(x\) by a tiny \(dx\) and follow the ripple:</p>
+  <ul>
+    <li>Stage 1 turns the nudge \(dx\) into a nudge in \(u\) of size \(du = 2x\,dx\). The local stretch factor is \(\frac{du}{dx}=2x\).</li>
+    <li>Stage 2 turns the nudge \(du\) into a nudge in \(y\) of size \(dy=\cos(u)\,du\). Its stretch factor is \(\frac{dy}{du}=\cos u\).</li>
+  </ul>
+  <p>Chain them: \(dy=\cos(u)\cdot 2x\,dx\). Stretch factors <b>multiply</b>:</p>
+  \[\frac{dy}{dx}=\frac{dy}{du}\cdot\frac{du}{dx}\qquad\text{i.e.}\qquad \frac{d}{dx}f(g(x))=f'(g(x))\cdot g'(x).\]
+  <p>Two details trip everyone up at first. The outer derivative is evaluated at the <b>inner value</b> \(u=g(x)\), not at \(x\): it's \(\cos(x^2)\), not \(\cos x\). And it doesn't matter how long the pipeline is: three stages give three factors, fifty layers give fifty factors.</p>
+  <figure class="fig" data-fig="calcChain"><figcaption>Three number lines: \(x\), then \(u=g(x)\), then \(y=f(u)\). Drag the gold point on the top line. The purple interval of width \(dx\) is carried down: \(g\) stretches it by \(g'(x)\), then \(f\) stretches it by \(f'(u)\). The readout compares the product of the two stretch factors with the actual ratio \(dy/dx\). Shrink the nudge and they agree.</figcaption></figure>
+  <h3>The product rule: a rectangle with two growing sides</h3>
+  <p>For \(y=f(x)\,g(x)\), picture a rectangle with width \(f\) and height \(g\); its area is the product. Nudge \(x\): the width grows by \(df\), the height by \(dg\). The new area adds a strip of \(g\,df\) along one side, a strip of \(f\,dg\) along the other, and a corner \(df\,dg\) that is tiny squared and disappears. So</p>
+  \[\frac{d}{dx}\big[f(x)g(x)\big]=f'(x)\,g(x)+f(x)\,g'(x).\]
+  <p>The growing square of chapter 2 was the special case \(f=g=x\): \(1\cdot x+x\cdot1=2x\). A handy consequence (the <b>quotient rule</b>) comes from writing \(\frac{f}{g}=f\cdot g^{-1}\) and using both rules: \(\left(\frac fg\right)'=\frac{f'g-fg'}{g^2}\).</p>
+  <figure class="fig" data-fig="calcProduct"><figcaption>A rectangle with width \(f(x)=x\) and height \(g(x)=1+\sin x\). Move \(x\) and the nudge \(dx\). The purple strip is \(g\,df\), the gold strip is \(f\,dg\), and the red corner \(df\,dg\) is the piece the product rule drops.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>The sigmoid and a one-weight neuron</h4>
+  <p>The <b>sigmoid</b> \(\sigma(z)=\frac{1}{1+e^{-z}}\) squashes any number into \((0,1)\). Its derivative has a famously neat form, \(\sigma'(z)=\sigma(z)\,(1-\sigma(z))\) (chapter 4 derives it). Now take a neuron with one weight, prediction \(p=\sigma(wx)\), and squared-error loss \(L=(p-y)^2\). This is a three-stage pipeline \(w\to z=wx\to p=\sigma(z)\to L\). The chain rule multiplies three local factors:</p>
+  \[\frac{dL}{dw}=\underbrace{2(p-y)}_{dL/dp}\cdot\underbrace{\sigma(z)(1-\sigma(z))}_{dp/dz}\cdot\underbrace{x}_{dz/dw}.\]
+  <p>With \(w=0\), \(x=2\), \(y=1\): \(z=0\), \(p=\sigma(0)=0.5\), so \(\frac{dL}{dw}=2(0.5-1)\cdot0.25\cdot2=-0.5\). Negative, so increasing \(w\) lowers the loss, as it should: we want \(p\) to move up towards 1.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"\(\frac{d}{dx}\sin(x^2)=\cos(2x)\)" or "\(=\cos(x^2)\)".</b> The first differentiates the inside and plugs it in; the second forgets the inner factor. The answer is \(\cos(x^2)\cdot2x\).</li>
+    <li><b>"\((fg)'=f'g'\)."</b> Try \(f=g=x\): \(f'g'=1\), but \((x^2)'=2x\). The product rule has two terms, one per growing side.</li>
+    <li><b>"The chain rule is for weird functions only."</b> Almost every derivative you'll compute in ML is a chain: loss of activation of linear function of weights.</li>
+    <li><b>"\(\frac{dy}{du}\frac{du}{dx}\): just cancel the \(du\)."</b> The cancellation is a great memory aid, and it gives the right answer, but the real reason is that stretch factors multiply.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p>Backpropagation (chapter 12) is just the chain rule run from the loss backwards: each layer multiplies the incoming gradient by its own local derivative and passes it on. Because the factors multiply, long chains can make gradients <b>vanish</b> (lots of factors below 1, like the sigmoid's slope, which is at most 0.25) or <b>explode</b> (lots of factors above 1). That's why deep networks use ReLU-like activations, careful weight initialisation, normalisation layers and residual connections: all tricks to keep the product of many chain-rule factors close to 1. The product rule appears inside <b>gating</b>: an LSTM or GLU output is a product \(a\cdot\sigma(b)\), and its gradient splits into two terms exactly as above.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>What is \(\frac{d}{dx}\sin(x^2)\)?</p><ol class="opts"><li data-c>\(2x\cos(x^2)\)</li><li>\(\cos(x^2)\)</li><li>\(\cos(2x)\)</li><li>\(2x\sin(x^2)\)</li></ol><div class="sol"><p>Outer derivative at the inner value, \(\cos(x^2)\), times the inner derivative \(2x\).</p></div></div>
+    <div class="q" data-l="1"><p>What is \(\frac{d}{dx}\big[x^2\sin x\big]\)?</p><ol class="opts"><li data-c>\(2x\sin x+x^2\cos x\)</li><li>\(2x\cos x\)</li><li>\(2x\sin x\)</li><li>\(x^2\cos x\)</li></ol><div class="sol"><p>Product rule: (derivative of the first) × second + first × (derivative of the second).</p></div></div>
+    <div class="q" data-l="2"><p>Let \(f(x)=(3x+1)^2\). What is \(f'(0)\)?</p><ol class="opts"><li data-c>6</li><li>2</li><li>3</li><li>1</li></ol><div class="sol"><p>\(f'(x)=2(3x+1)\cdot3\). At \(x=0\): \(2\cdot1\cdot3=6\). (Check by expanding: \(9x^2+6x+1\) has derivative \(18x+6\), which is 6 at 0.)</p></div></div>
+    <div class="q" data-l="2"><p>Using \(\sigma'(z)=\sigma(z)(1-\sigma(z))\), what is the slope of the sigmoid at \(z=0\)?</p><ol class="opts"><li data-c>0.25</li><li>0.5</li><li>1</li><li>0</li></ol><div class="sol"><p>\(\sigma(0)=0.5\), so \(\sigma'(0)=0.5\times0.5=0.25\). That's the sigmoid's steepest point, and it's still only 0.25, one reason sigmoids cause vanishing gradients.</p></div></div>
+    <div class="q" data-l="3"><p>What is \(\frac{d}{dx}(x^2+1)^3\) at \(x=1\)?</p><ol class="opts"><li data-c>24</li><li>12</li><li>6</li><li>8</li></ol><div class="sol"><p>\(3(x^2+1)^2\cdot2x\). At \(x=1\): \(3\cdot2^2\cdot2=24\). (12 forgets the inner \(2x\); 8 is just \(2^3\).)</p></div></div>
+    <div class="q" data-l="3"><p>A 10-layer chain where every layer's local derivative is 0.25. Roughly how big is the derivative of the output with respect to the input?</p><ol class="opts"><li data-c>about \(10^{-6}\)</li><li>2.5</li><li>0.25</li><li>about \(10^{-2}\)</li></ol><div class="sol"><p>Factors multiply: \(0.25^{10}=1/1048576\approx9.5\times10^{-7}\). This is the vanishing-gradient problem in miniature. (2.5 would be <em>adding</em> the factors.)</p></div></div>
+    <div class="q" data-l="4"><p>A neuron predicts \(p=\sigma(wx)\) with loss \(L=(p-y)^2\). With \(w=0\), \(x=2\), \(y=0\), what is \(\frac{dL}{dw}\)?</p><ol class="opts"><li data-c>0.5</li><li>−0.5</li><li>0.25</li><li>1</li></ol><div class="sol"><p>\(z=0\), \(p=0.5\). \(\frac{dL}{dw}=2(p-y)\cdot p(1-p)\cdot x=2(0.5)\cdot0.25\cdot2=0.5\). Positive, so gradient descent will decrease \(w\), pushing \(p\) towards the target 0.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="calculus-ch3a"></div>
+  <div class="quizscore" data-sec="ch3"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch3"> Mark chapter 3 as done</label>
+</section>

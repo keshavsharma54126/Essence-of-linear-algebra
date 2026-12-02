@@ -1,0 +1,62 @@
+<!-- ===================== CHAPTER 9 ===================== -->
+<section class="chapter" id="ch9" data-toc="9 · Regularization: L1 vs L2" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 9</div><h2>Regularization: L2 vs L1, and weight decay</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=Q81RR3yKn30" target="_blank" rel="noopener"><span class="play"></span>Watch: Regularization Part 1: Ridge (L2) Regression (StatQuest)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=NGf0voTMlcs" target="_blank" rel="noopener"><span class="play"></span>Watch: Regularization Part 2: Lasso (L1) Regression (StatQuest)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=6g0t3Phly2M" target="_blank" rel="noopener"><span class="play"></span>Watch: Regularization (DeepLearning.AI, Andrew Ng)</a></header>
+  <p class="tldr">Regularization adds a penalty on the size of the weights to the loss. An L2 penalty \(\tfrac\lambda2\|w\|^2\) shrinks every weight smoothly toward zero (that's "weight decay"). An L1 penalty \(\lambda\|w\|_1\) pushes weights to become <em>exactly</em> zero, because its constraint region is a diamond whose corners sit on the axes.</p>
+  <p>A model that fits its training data perfectly often fits the noise too, and does badly on new data (overfitting). One cure is to prefer "simpler" parameter vectors: ones with small weights. We change the objective to</p>
+  \[\text{minimize}\quad L(w) + \lambda\,R(w),\]
+  <p>where \(R\) measures the size of \(w\) and \(\lambda \ge 0\) sets the trade-off. The two classics are</p>
+  <ul>
+    <li><b>L2</b> (ridge): \(R(w) = \tfrac12\|w\|_2^2 = \tfrac12\sum_i w_i^2\).</li>
+    <li><b>L1</b> (lasso): \(R(w) = \|w\|_1 = \sum_i |w_i|\).</li>
+  </ul>
+  <h3>L2 is weight decay</h3>
+  <p>The gradient of \(\tfrac\lambda2\|w\|^2\) is just \(\lambda w\). So a gradient step on the regularized loss is</p>
+  \[w \leftarrow w - \eta\big(\nabla L(w) + \lambda w\big) = (1 - \eta\lambda)\,w - \eta\nabla L(w).\]
+  <p>Before the usual step, every weight is multiplied by \(1 - \eta\lambda\), slightly less than 1: the weights <b>decay</b> toward zero unless the data keeps pushing them up. A weight that the loss doesn't care about shrinks geometrically, but never reaches exactly zero.</p>
+  <h3>The geometry: why L1 gives zeros</h3>
+  <p>Penalizing size is equivalent (for a suitable budget \(t\) matching each \(\lambda\)) to a constraint: minimize \(L(w)\) subject to \(R(w) \le t\). In 2D the allowed region is a <b>disk</b> for L2 and a <b>diamond</b> \(|w_1| + |w_2| \le t\) for L1. Now picture the loss's contour ellipses centred at the unregularized best fit, outside the region. Grow the ellipse until it first touches the region: that touching point is the answer.</p>
+  <ul>
+    <li>A disk is smooth and round, so the first touch can be anywhere on it. Landing exactly on an axis would be a coincidence.</li>
+    <li>A diamond has sharp <b>corners on the axes</b>. An expanding ellipse very often hits a corner first, and at a corner one coordinate is exactly 0.</li>
+  </ul>
+  <p>In high dimensions the L1 ball has even more corners and edges lying in coordinate subspaces, so solutions with many exact zeros (<b>sparse</b> solutions) are typical. That's why lasso does feature selection: it switches irrelevant features off completely.</p>
+  <figure class="fig" data-fig="optL1L2"><figcaption>Purple ellipses are contours of the loss, centred on the purple dot (the unregularized best fit; drag it). The gold region is the budget. The red dot is the best point inside the budget, where the bold ellipse just touches it. With the <b>L1 diamond</b>, drag the centre around and watch the answer snap to a corner (a weight exactly 0). Switch to the <b>L2 circle</b> and it slides smoothly. <b>Try 500 random problems</b> counts how often each gives a zero.</figcaption></figure>
+  <h3>The algebra: soft thresholding</h3>
+  <p>The 1D problem shows the same thing with formulas. Minimize \(\tfrac12(w - z)^2 + \lambda R(w)\), where \(z\) is what the data alone wants.</p>
+  <ul>
+    <li><b>L2</b> (\(R = \tfrac12w^2\)): setting the derivative \(w - z + \lambda w\) to zero gives \(w^* = z/(1 + \lambda)\). Shrunk, but zero only if \(z = 0\).</li>
+    <li><b>L1</b> (\(R = |w|\)): the answer is the <b>soft-thresholding</b> function \(w^* = \operatorname{sign}(z)\max(|z| - \lambda, 0)\). Every value with \(|z| \le \lambda\) becomes exactly 0, and the rest move \(\lambda\) toward 0.</li>
+  </ul>
+  <p>The kink of \(|w|\) at 0 is what does it: its slope jumps from \(-1\) to \(+1\), so near zero the penalty pushes with constant force \(\lambda\), not a force that fades like \(\lambda w\). Because \(|w|\) isn't differentiable at 0, L1 problems are solved with <em>subgradients</em> or <em>proximal</em> steps: take a gradient step on \(L\), then apply soft thresholding with threshold \(\eta\lambda\) (the ISTA algorithm).</p>
+  <div class="box example"><h4><span class="tag">Worked example</span>Same data, two penalties</h4>
+  <p>Minimize \(\tfrac12(w - 3)^2 + \text{penalty}\).</p>
+  <ul>
+    <li><b>L2</b> with \(\lambda = 1\): \(w^* = 3/(1 + 1) = 1.5\). With \(\lambda = 4\): \(3/5 = 0.6\). Never zero.</li>
+    <li><b>L1</b> with \(\lambda = 1\): \(w^* = 3 - 1 = 2\). With \(\lambda = 4\): \(|3| \le 4\), so \(w^* = 0\) exactly.</li>
+  </ul>
+  <p>Check the L1 answer at \(\lambda = 4\): for small \(w \gt 0\) the objective's slope is \((w - 3) + 4 \gt 0\), and for small \(w \lt 0\) it is \((w - 3) - 4 \lt 0\). So \(w = 0\) is the bottom of a V-shaped valley.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"L2 regularization sets small weights to zero."</b> It shrinks them proportionally; they approach zero but don't reach it. Exact zeros are L1's signature.</li>
+    <li><b>"Weight decay and L2 regularization are always the same."</b> For plain SGD, yes (up to how \(\lambda\) is scaled). For Adam they differ: the L2 gradient \(\lambda w\) gets divided by \(\sqrt{\hat v}\) like everything else, so weights with large gradients are barely regularized. <b>AdamW</b> applies the decay \(w \leftarrow w - \eta\lambda w\) separately ("decoupled"), which works better.</li>
+    <li><b>"More regularization is always safer."</b> Too large a \(\lambda\) underfits: all weights get crushed toward zero and the model ignores the data.</li>
+    <li><b>"Regularize the bias too."</b> Usually biases (and often normalization parameters) are excluded; penalizing them doesn't reduce model complexity in a useful way.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4><p>Ridge and lasso regression are standard tools (<code>sklearn.linear_model.Ridge</code>, <code>Lasso</code>), and lasso's zeros are used to pick features. In deep learning, weight decay is nearly universal: <code>AdamW(params, lr=3e-4, weight_decay=0.1)</code> is a typical language-model setting. L1-style penalties appear in sparse autoencoders (used to find interpretable features inside language models), and in pruning, where many weights are pushed to zero to make networks smaller and faster. Other regularizers (dropout, data augmentation, early stopping) don't change the loss formula but serve the same goal.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>With L2 weight decay, \(\eta = 0.1\) and \(\lambda = 0.01\), each step multiplies the weights by what factor before the loss-gradient step?</p><ol class="opts"><li data-c>0.999</li><li>0.99</li><li>0.9</li><li>1.001</li></ol><div class="sol"><p>\(1 - \eta\lambda = 1 - 0.001 = 0.999\). Using \(1-\lambda\) gives 0.99; using \(1 - \eta\) gives 0.9.</p></div></div>
+    <div class="q" data-l="1"><p>Which penalty tends to produce weights that are exactly zero?</p><ol class="opts"><li data-c>L1, \(\lambda\sum|w_i|\)</li><li>L2, \(\tfrac\lambda2\sum w_i^2\)</li><li>Both equally</li><li>Neither; only pruning does that</li></ol><div class="sol"><p>L1's diamond-shaped constraint has corners on the axes, and its soft-thresholding solution maps a whole interval of values to exactly 0. L2 only shrinks.</p></div></div>
+    <div class="q" data-l="2"><p>Minimize \(\tfrac12(w - 3)^2 + \tfrac\lambda2 w^2\) with \(\lambda = 2\). What is \(w^*\)?</p><ol class="opts"><li data-c>1</li><li>1.5</li><li>0</li><li>3</li></ol><div class="sol"><p>Derivative: \((w - 3) + 2w = 0\), so \(3w = 3\) and \(w^* = 3/(1 + 2) = 1\).</p></div></div>
+    <div class="q" data-l="2"><p>Soft thresholding \(S(z, \tau) = \operatorname{sign}(z)\max(|z| - \tau, 0)\). What is \(S(0.7, 0.5)\)?</p><ol class="opts"><li data-c>0.2</li><li>0</li><li>0.7</li><li>1.2</li></ol><div class="sol"><p>\(|0.7| \gt 0.5\), so it survives and moves 0.5 toward zero: \(0.7 - 0.5 = 0.2\). (\(S(0.3, 0.5)\) would be 0.)</p></div></div>
+    <div class="q" data-l="3"><p>Minimize \(\tfrac12(w - 3)^2 + \lambda|w|\). What is the smallest \(\lambda\) for which \(w^* = 0\)?</p><ol class="opts"><li data-c>3</li><li>1.5</li><li>6</li><li>9</li></ol><div class="sol"><p>The solution is \(S(3, \lambda) = \max(3 - \lambda, 0)\), which hits 0 when \(\lambda \ge 3\). Intuition: the penalty's constant push \(\lambda\) must beat the data's pull, which is 3 at \(w = 0\).</p></div></div>
+    <div class="q" data-l="3"><p>Ridge regression without intercept on data \(x = (1, 2)\), \(y = (1, 3)\): minimize \(\sum_i(wx_i - y_i)^2 + \lambda w^2\) with \(\lambda = 2\). What is \(w^*\)?</p><ol class="opts"><li data-c>1</li><li>1.4</li><li>7/3</li><li>0.7</li></ol><div class="sol"><p>Derivative: \(2\sum x_i(wx_i - y_i) + 2\lambda w = 0\), so \(w = \sum x_iy_i/(\sum x_i^2 + \lambda) = 7/(5 + 2) = 1\). Without the penalty it would be \(7/5 = 1.4\).</p></div></div>
+    <div class="q" data-l="4"><p>Why does adding an L2 term \(\lambda w\) to the gradient inside Adam regularize differently from AdamW's decoupled weight decay?</p><ol class="opts"><li data-c>Adam divides the \(\lambda w\) term by \(\sqrt{\hat v}\), so weights with large gradient history get much less shrinkage</li><li>Adam ignores the \(\lambda w\) term because bias correction removes it</li><li>They're identical; AdamW only changes the default learning rate</li><li>Adam applies the L2 term twice, once in \(m\) and once in \(v\)</li></ol><div class="sol"><p>In Adam the whole gradient, penalty included, is rescaled per parameter by \(1/\sqrt{\hat v}\). So the effective decay is uneven: large-gradient weights are barely decayed. AdamW instead multiplies every weight by \(1 - \eta\lambda\) outside the adaptive step, restoring uniform weight decay.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="optimization-ch9a"></div>
+  <div class="quizscore" data-sec="ch9"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch9"> Mark chapter 9 as done</label>
+</section>

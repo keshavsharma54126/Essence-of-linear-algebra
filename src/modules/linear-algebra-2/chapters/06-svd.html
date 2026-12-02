@@ -1,0 +1,70 @@
+<!-- ===================== CHAPTER 6 ===================== -->
+<section class="chapter" id="ch6" data-toc="6 · The SVD" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 6</div><h2>The singular value decomposition: rotate, stretch, rotate</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=gXbThCXjZFM" target="_blank" rel="noopener"><span class="play"></span>Watch: SVD overview (Steve Brunton)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=nbBvuuNVfco" target="_blank" rel="noopener"><span class="play"></span>Watch: SVD mathematical overview (Steve Brunton)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=TX_vooSnhm8" target="_blank" rel="noopener"><span class="play"></span>Watch: Singular value decomposition (MIT OCW, Gilbert Strang)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=vSczTbgc8Rc" target="_blank" rel="noopener"><span class="play"></span>Watch: SVD visualized (Visual Kernel)</a></header>
+  <p class="tldr">Every matrix, of any shape, is a rotation, then a stretch along the axes, then another rotation: \(A=U\Sigma V^\top\). The stretch factors \(\sigma_1\ge\sigma_2\ge\dots\ge0\) are the singular values, and they tell you almost everything about the matrix.</p>
+
+  <p>The spectral theorem (chapter 4) was wonderful but picky: it only works for symmetric matrices. Most matrices in ML aren't symmetric, and most aren't even square: a weight matrix maps 768 numbers to 3072, a data matrix has 10,000 rows and 50 columns. The singular value decomposition is the version that works for <em>every</em> matrix.</p>
+  <h3>The statement</h3>
+  <p>Any \(m\times n\) matrix \(A\) can be written</p>
+  \[A = U\,\Sigma\,V^\top,\]
+  <ul><li>\(V\) is an \(n\times n\) orthogonal matrix. Its columns \(\mathbf v_1,\dots,\mathbf v_n\) are the <b>right singular vectors</b>, an orthonormal basis of the input space.</li>
+  <li>\(\Sigma\) is \(m\times n\) and zero except on its diagonal, which holds the <b>singular values</b> \(\sigma_1\ge\sigma_2\ge\dots\ge0\).</li>
+  <li>\(U\) is an \(m\times m\) orthogonal matrix. Its columns \(\mathbf u_1,\dots,\mathbf u_m\) are the <b>left singular vectors</b>, an orthonormal basis of the output space.</li></ul>
+  <p>Column by column, \(AV=U\Sigma\) says</p>
+  \[A\mathbf v_i = \sigma_i\,\mathbf u_i.\]
+  <p>That's the key sentence: <b>there is a perpendicular set of input directions that \(A\) maps to a perpendicular set of output directions</b>, just stretched by \(\sigma_i\). Eigenvectors asked for \(A\mathbf v=\lambda\mathbf v\), the same direction in and out, which often fails. The SVD lets the output basis differ from the input basis, and then it never fails.</p>
+  <h3>The picture</h3>
+  <p>Read \(A\mathbf x=U\Sigma V^\top\mathbf x\) right to left, like any product of transformations (<a href="../linear-algebra/#ch4">Module 1, chapter 4</a>):</p>
+  <ol><li>\(V^\top\) <b>rotates</b> (or reflects) the input so that the special directions \(\mathbf v_i\) line up with the coordinate axes.</li>
+  <li>\(\Sigma\) <b>stretches</b> along each axis by \(\sigma_i\) (and, if \(m\neq n\), adds or drops dimensions).</li>
+  <li>\(U\) <b>rotates</b> (or reflects) the axes into the output directions \(\mathbf u_i\).</li></ol>
+  <p>So a unit circle always becomes an ellipse (in 2D) whose semi-axes are \(\sigma_1\mathbf u_1\) and \(\sigma_2\mathbf u_2\). Even a shear, which looks nothing like a stretch, is secretly rotate–stretch–rotate.</p>
+  <figure class="fig" data-fig="la2SVD"><figcaption>Type any 2×2 matrix (or pick a preset) and press <b>Play</b>. The unit circle and the two right singular vectors (green \(\mathbf v_1\), red \(\mathbf v_2\)) are first rotated by \(V^\top\) onto the axes, then stretched by \(\Sigma\), then rotated by \(U\). The final ellipse is exactly the image of the circle under \(A\) (the dashed outline), with semi-axes \(\sigma_1\mathbf u_1\) and \(\sigma_2\mathbf u_2\).</figcaption></figure>
+  <h3>Where the pieces come from</h3>
+  <p>Multiply \(A\) by its transpose and the \(U\)'s cancel:</p>
+  \[A^\top A = V\Sigma^\top U^\top U\Sigma V^\top = V\,(\Sigma^\top\Sigma)\,V^\top.\]
+  <p>That's a spectral decomposition of the symmetric PSD matrix \(A^\top A\)! So the \(\mathbf v_i\) are the eigenvectors of \(A^\top A\), and its eigenvalues are \(\sigma_i^2\). In the same way the \(\mathbf u_i\) are eigenvectors of \(AA^\top\). A practical recipe for small matrices: find the eigenvalues and eigenvectors of \(A^\top A\), take square roots, then get each \(\mathbf u_i = A\mathbf v_i/\sigma_i\). (Real libraries avoid forming \(A^\top A\), for the accuracy reasons in chapter 10.)</p>
+  <h3>What the singular values tell you</h3>
+  <ul><li><b>Rank</b> = the number of nonzero \(\sigma_i\). The first \(r\) columns of \(U\) span the column space; the last \(n-r\) columns of \(V\) span the null space.</li>
+  <li><b>Biggest stretch:</b> \(\max_{|\mathbf x|=1}|A\mathbf x| = \sigma_1\), reached at \(\mathbf x=\mathbf v_1\). This is the spectral norm \(\|A\|_2\).</li>
+  <li><b>Determinant</b> (square \(A\)): \(|\det A| = \sigma_1\sigma_2\cdots\sigma_n\), since rotations don't change area.</li>
+  <li><b>Sum of rank-one pieces:</b> \(A = \sigma_1\mathbf u_1\mathbf v_1^\top+\sigma_2\mathbf u_2\mathbf v_2^\top+\dots+\sigma_r\mathbf u_r\mathbf v_r^\top\), ordered from most to least important. Chapter 7 is built on this.</li></ul>
+  <p>The <b>thin</b> (economy) SVD keeps only the first \(r\) or \(\min(m,n)\) columns of \(U\) and \(V\); <code>np.linalg.svd(A, full_matrices=False)</code> returns that. Note that numpy returns \(V^\top\) (called <code>Vh</code>), not \(V\), and the singular values as a 1-D array.</p>
+
+  <div class="box example"><h4><span class="tag">Worked example</span>SVD of \(A=\begin{bmatrix}3&amp;0\\4&amp;5\end{bmatrix}\)</h4>
+  <ul><li>\(A^\top A = \begin{bmatrix}3&amp;4\\0&amp;5\end{bmatrix}\begin{bmatrix}3&amp;0\\4&amp;5\end{bmatrix}=\begin{bmatrix}25&amp;20\\20&amp;25\end{bmatrix}\). Eigenvalues: trace 50, determinant \(625-400=225\), so 45 and 5.</li>
+  <li>Singular values \(\sigma_1=\sqrt{45}=3\sqrt5\approx6.708\) and \(\sigma_2=\sqrt5\approx2.236\). Check: \(\sigma_1\sigma_2=15=|\det A|\) ✓.</li>
+  <li>Eigenvectors of \(A^\top A\): \(\mathbf v_1=\tfrac1{\sqrt2}(1,1)\), \(\mathbf v_2=\tfrac1{\sqrt2}(1,-1)\).</li>
+  <li>\(\mathbf u_1 = A\mathbf v_1/\sigma_1 = \tfrac1{\sqrt2}(3,9)/(3\sqrt5) = \tfrac1{\sqrt{10}}(1,3)\) and \(\mathbf u_2 = A\mathbf v_2/\sigma_2 = \tfrac1{\sqrt2}(3,-1)/\sqrt5=\tfrac1{\sqrt{10}}(3,-1)\). They're perpendicular: \(3-3=0\) ✓.</li></ul>
+  <p>So the unit circle becomes an ellipse with its long axis (length 6.708) along (1, 3) and its short axis (2.236) along (3, −1). Note that \(A\)'s eigenvalues are 3 and 5 (it's triangular): <em>not</em> the singular values.</p></div>
+
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Singular values are the eigenvalues."</b> Only for symmetric PSD matrices. In general \(\sigma_i=\sqrt{\lambda_i(A^\top A)}\). \(\begin{bmatrix}0&amp;2\\0&amp;0\end{bmatrix}\) has eigenvalues 0, 0 but singular values 2, 0.</li>
+    <li><b>"Singular values can be negative."</b> Never: signs are absorbed into \(U\) or \(V\). A symmetric matrix with eigenvalues 4 and −3 has singular values 4 and 3.</li>
+    <li><b>"The SVD is unique."</b> The singular values are. The vectors are only unique up to sign (flip \(\mathbf u_i\) and \(\mathbf v_i\) together), and less unique when singular values repeat. Two libraries can give different-looking but equally correct answers.</li>
+    <li><b>"<code>np.linalg.svd</code> returns V."</b> It returns <code>U, S, Vh</code> where <code>Vh</code> is \(V^\top\): the right singular vectors are its <em>rows</em>.</li>
+  </ul></div>
+
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p>The SVD may be the single most useful matrix fact in data science. The next four chapters are all applications: <b>low-rank compression</b> (chapter 7), <b>PCA</b> (chapter 8), the <b>pseudoinverse</b> and least squares (chapter 9), and the <b>condition number</b> (chapter 10). In deep learning, \(\sigma_1\) of each weight matrix bounds how much a layer can amplify its input, which is why <b>spectral normalisation</b> (dividing \(W\) by \(\sigma_1\)) stabilises GAN training and why it appears in robustness and generalisation bounds. The singular-value spectrum of trained weight matrices is used to diagnose training, and it's typically dominated by a few large values, which is the observation that makes <b>LoRA</b> work (chapter 12). <b>Latent semantic analysis</b>, the ancestor of word embeddings, is an SVD of a word–document matrix.</p></div>
+
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>What are the singular values of \(\begin{bmatrix}3&amp;0\\0&amp;-2\end{bmatrix}\)?</p><ol class="opts"><li data-c>3 and 2</li><li>3 and −2</li><li>9 and 4</li><li>√3 and √2</li></ol><div class="sol"><p>It stretches x by 3 and y by 2 (with a flip). The flip goes into \(U\); singular values are always \(\ge0\). (9 and 4 are the eigenvalues of \(A^\top A\).)</p></div></div>
+    <div class="q" data-l="2"><p>For \(A=\begin{bmatrix}3&amp;0\\4&amp;5\end{bmatrix}\), what is \(\sigma_1\sigma_2\)?</p><ol class="opts"><li data-c>15</li><li>45</li><li>8</li><li>225</li></ol><div class="sol"><p>\(|\det A|=|3\cdot5-0\cdot4|=15\), and rotations don't change area, so the product of the stretches is 15. Check with the worked example: \(3\sqrt5\cdot\sqrt5=15\) ✓. (225 is \(\det(A^\top A)=(\sigma_1\sigma_2)^2\).)</p></div></div>
+    <div class="q" data-l="2"><p>The columns of \(V\) (right singular vectors) are eigenvectors of…</p><ol class="opts"><li data-c>\(A^\top A\)</li><li>\(AA^\top\)</li><li>\(A\)</li><li>\(A+A^\top\)</li></ol><div class="sol"><p>\(A^\top A = V\Sigma^\top\Sigma V^\top\), a spectral decomposition, so \(V\)'s columns are its eigenvectors. \(AA^\top\) has the \(\mathbf u\)'s instead.</p></div></div>
+    <div class="q" data-l="2"><p>A matrix has singular values 7, 2 and 0. What is its rank?</p><ol class="opts"><li data-c>2</li><li>3</li><li>9</li><li>1</li></ol><div class="sol"><p>Rank = number of nonzero singular values. One direction is squashed to 0.</p></div></div>
+    <div class="q" data-l="3"><p>\(A\) is 5×3. What are the shapes in the full SVD \(A=U\Sigma V^\top\)?</p><ol class="opts"><li data-c>\(U\): 5×5, \(\Sigma\): 5×3, \(V\): 3×3</li><li>\(U\): 5×3, \(\Sigma\): 3×3, \(V\): 3×3</li><li>\(U\): 3×3, \(\Sigma\): 3×5, \(V\): 5×5</li><li>\(U\): 5×5, \(\Sigma\): 3×3, \(V\): 3×5</li></ol><div class="sol"><p>\(U\) is a basis of the output space \(\mathbb R^5\), \(V\) of the input space \(\mathbb R^3\), and \(\Sigma\) has \(A\)'s shape. The second option is the thin SVD, which is also valid, but it isn't the full one.</p></div></div>
+    <div class="q" data-l="3"><p>\(A=\begin{bmatrix}0&amp;2\\0&amp;0\end{bmatrix}\) has eigenvalues 0 and 0. What are its singular values?</p><ol class="opts"><li data-c>2 and 0</li><li>0 and 0</li><li>2 and 2</li><li>4 and 0</li></ol><div class="sol"><p>\(A^\top A=\begin{bmatrix}0&amp;0\\0&amp;4\end{bmatrix}\), eigenvalues 4 and 0, so \(\sigma=2,0\). \(A\) sends (0, 1) to (2, 0): a real stretch by 2 that the eigenvalues completely miss.</p></div></div>
+    <div class="q" data-l="3"><p>What is the largest value of \(|A\mathbf x|\) over unit vectors \(\mathbf x\), for \(A=\begin{bmatrix}3&amp;0\\4&amp;5\end{bmatrix}\)?</p><ol class="opts"><li data-c>\(3\sqrt5\approx6.71\)</li><li>5</li><li>\(\sqrt{50}\approx7.07\)</li><li>45</li></ol><div class="sol"><p>It's \(\sigma_1=\sqrt{45}\), reached at \(\mathbf v_1=\tfrac1{\sqrt2}(1,1)\): \(A\mathbf v_1=\tfrac1{\sqrt2}(3,9)\), length \(\sqrt{90/2}=\sqrt{45}\) ✓. \(\sqrt{50}\) is the Frobenius norm \(\sqrt{9+16+25}\), which is bigger than any single stretch.</p></div></div>
+    <div class="q" data-l="4"><p>A symmetric matrix has eigenvalues 4 and −3. What are its singular values?</p><ol class="opts"><li data-c>4 and 3</li><li>4 and −3</li><li>16 and 9</li><li>2 and √3</li></ol><div class="sol"><p>\(S=Q\Lambda Q^\top\); move the sign of −3 into one column of the left factor: \(S = (QD)\,|\Lambda|\,Q^\top\) with \(D=\mathrm{diag}(1,-1)\). That's an SVD with \(\Sigma=|\Lambda|\). For symmetric matrices, \(\sigma_i=|\lambda_i|\).</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="linear-algebra-2-ch6a"></div>
+  <div class="quizscore" data-sec="ch6"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch6"> Mark chapter 6 as done</label>
+</section>

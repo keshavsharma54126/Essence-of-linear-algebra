@@ -1,0 +1,61 @@
+<!-- ===================== CHAPTER 4 ===================== -->
+<section class="chapter" id="ch4" data-toc="4 · Symmetric matrices" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 4</div><h2>Symmetric matrices and the spectral theorem</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=UCc9q_cAhho" target="_blank" rel="noopener"><span class="play"></span>Watch: Symmetric matrices and positive definiteness (MIT OCW, Gilbert Strang)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=PFDu9oVAE-g" target="_blank" rel="noopener"><span class="play"></span>Rewatch: Eigenvectors and eigenvalues (3Blue1Brown)</a></header>
+  <p class="tldr">A symmetric matrix (\(S=S^\top\)) always has real eigenvalues and perpendicular eigenvectors. So it is just a stretch along some set of perpendicular axes: \(S=Q\Lambda Q^\top\), "rotate to the axes, stretch, rotate back".</p>
+
+  <p>In <a href="../linear-algebra/#ch14">Module 1, chapter 14</a>, eigenvectors were the special directions a matrix only stretches. For a general matrix they can be a disappointment: a rotation has none (in real numbers), a shear has only one direction, and even when there are enough of them they meet at odd angles. Symmetric matrices are the happy case where everything works perfectly.</p>
+  <p>A matrix is <b>symmetric</b> when it equals its own transpose: the entry in row \(i\), column \(j\) equals the one in row \(j\), column \(i\), so it's a mirror image across the diagonal. For example \(\begin{bmatrix}5&amp;2\\2&amp;2\end{bmatrix}\).</p>
+
+  <h3>The spectral theorem</h3>
+  <p>Every real symmetric \(n\times n\) matrix \(S\) has</p>
+  <ol><li><b>real eigenvalues</b> \(\lambda_1,\dots,\lambda_n\) (no complex numbers, ever), and</li>
+  <li>a full set of <b>orthonormal eigenvectors</b> \(\mathbf q_1,\dots,\mathbf q_n\).</li></ol>
+  <p>Put the eigenvectors in the columns of an orthogonal matrix \(Q\) and the eigenvalues on the diagonal of \(\Lambda\). Then \(SQ=Q\Lambda\), and since \(Q^{-1}=Q^\top\),</p>
+  \[S = Q\Lambda Q^\top = \lambda_1\mathbf q_1\mathbf q_1^\top + \lambda_2\mathbf q_2\mathbf q_2^\top+\dots+\lambda_n\mathbf q_n\mathbf q_n^\top.\]
+  <p>Read it right to left, as in Module 1: \(Q^\top\) takes the coordinates of \(\mathbf x\) along the eigenvector axes (chapter 1: coordinates are dot products), \(\Lambda\) stretches each coordinate by its eigenvalue, and \(Q\) puts the result back in standard coordinates. The second form says \(S\) is a weighted sum of projections onto its eigen-directions (each \(\mathbf q_i\mathbf q_i^\top\) is a projection matrix from chapter 2).</p>
+  <p><b>Why are the eigenvectors perpendicular?</b> Take \(S\mathbf x=\lambda_1\mathbf x\) and \(S\mathbf y=\lambda_2\mathbf y\) with \(\lambda_1\neq\lambda_2\). Compute \(\mathbf x^\top S\mathbf y\) two ways: it's \(\lambda_2\,\mathbf x\cdot\mathbf y\), and, using \(S^\top=S\), it's also \((S\mathbf x)^\top\mathbf y=\lambda_1\,\mathbf x\cdot\mathbf y\). Two different numbers times the same \(\mathbf x\cdot\mathbf y\) are equal only if \(\mathbf x\cdot\mathbf y = 0\). (If an eigenvalue repeats, you get a whole plane of eigenvectors and can pick perpendicular ones inside it.)</p>
+  <h3>The picture: circles become ellipses with eigenvector axes</h3>
+  <p>Apply \(S\) to every point of the unit circle. Along \(\mathbf q_1\) points are stretched by \(\lambda_1\), along \(\mathbf q_2\) by \(\lambda_2\), and those directions are perpendicular. So the circle becomes an ellipse whose axes point along the eigenvectors, with semi-axis lengths \(|\lambda_1|\) and \(|\lambda_2|\). A negative eigenvalue flips that axis over but the ellipse looks the same.</p>
+  <figure class="fig" data-fig="la2Spectral"><figcaption>Choose the entries of the symmetric matrix with the sliders (the off-diagonal \(b\) is used twice, so the matrix stays symmetric). The unit circle (faint) becomes the filled ellipse; the green and red arrows are the eigenvectors scaled by their eigenvalues, always at right angles along the ellipse's axes. Drag the gold point around the circle and watch its image. Press <b>Make it non-symmetric</b> to see the perpendicularity break.</figcaption></figure>
+  <h3>Where symmetric matrices come from</h3>
+  <p>They are everywhere in ML, because anything built as "all pairwise dot products" is symmetric:</p>
+  <ul><li>\(A^\top A\) for any \(A\) (it's the Gram matrix of the columns; \((A^\top A)^\top = A^\top A\)).</li>
+  <li>Covariance matrices: entry \((i,j)\) is the covariance of features \(i\) and \(j\).</li>
+  <li>Hessians: the matrix of second derivatives of a loss, because \(\partial^2 L/\partial w_i\partial w_j = \partial^2L/\partial w_j\partial w_i\).</li>
+  <li>Kernel matrices \(K_{ij}=k(\mathbf x_i,\mathbf x_j)\), graph adjacency matrices and graph Laplacians.</li></ul>
+
+  <div class="box example"><h4><span class="tag">Worked example</span>Diagonalise \(S=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}\) and compute \(S^{10}\)</h4>
+  <p>Trace 4, determinant 3, so \(\lambda^2-4\lambda+3=0\): \(\lambda_1=3\), \(\lambda_2=1\). Eigenvectors: \(\mathbf q_1=\tfrac1{\sqrt2}(1,1)\) (check: \(S(1,1)=(3,3)\)) and \(\mathbf q_2=\tfrac1{\sqrt2}(1,-1)\) (check: \(S(1,-1)=(1,-1)\)). They're perpendicular, as promised.</p>
+  <p>Spectral form: \(S = 3\cdot\tfrac12\begin{bmatrix}1&amp;1\\1&amp;1\end{bmatrix} + 1\cdot\tfrac12\begin{bmatrix}1&amp;-1\\-1&amp;1\end{bmatrix} = \begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}\) ✓.</p>
+  <p>Powers are now easy, because \(S^k = Q\Lambda^kQ^\top\) (the inner \(Q^\top Q\)'s cancel):</p>
+  \[S^{10} = 3^{10}\cdot\tfrac12\begin{bmatrix}1&amp;1\\1&amp;1\end{bmatrix} + 1^{10}\cdot\tfrac12\begin{bmatrix}1&amp;-1\\-1&amp;1\end{bmatrix} = \begin{bmatrix}29525&amp;29524\\29524&amp;29525\end{bmatrix}.\]
+  <p>The same trick gives any function of \(S\): \(\sqrt S\), \(e^S\), \(S^{-1}\): apply the function to the eigenvalues.</p></div>
+
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Every matrix has perpendicular eigenvectors."</b> Only symmetric ones (more precisely, "normal" ones) are guaranteed to. \(\begin{bmatrix}2&amp;1\\0&amp;1\end{bmatrix}\) has eigenvectors (1, 0) and (1, −1), at 45°.</li>
+    <li><b>"Symmetric means invertible."</b> No: \(\begin{bmatrix}1&amp;1\\1&amp;1\end{bmatrix}\) is symmetric with eigenvalue 0.</li>
+    <li><b>"Symmetric means positive eigenvalues."</b> \(\begin{bmatrix}0&amp;1\\1&amp;0\end{bmatrix}\) has eigenvalues 1 and −1. Positivity is the next chapter's extra condition.</li>
+    <li><b>"Use <code>np.linalg.eig</code>."</b> For symmetric matrices use <code>np.linalg.eigh</code>: it's faster, guarantees real output and orthonormal eigenvectors, and returns eigenvalues in <em>ascending</em> order.</li>
+  </ul></div>
+
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p><b>PCA</b> diagonalises the covariance matrix: its eigenvectors are the principal directions (chapter 8). The <b>Hessian</b> of a loss at a minimum is symmetric; its eigenvalues measure the curvature along perpendicular directions, which explains why gradient descent zig-zags when they differ wildly and is used to study "sharp" versus "flat" minima. <b>Spectral clustering</b> and <b>graph neural networks</b> are built on eigenvectors of graph Laplacians. Kernel methods (SVMs, Gaussian processes) rely on symmetric kernel matrices, and the "neural tangent kernel" describes very wide networks the same way.</p></div>
+
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Which matrix is symmetric?</p><ol class="opts"><li data-c>\(\begin{bmatrix}1&amp;4\\4&amp;-2\end{bmatrix}\)</li><li>\(\begin{bmatrix}1&amp;4\\-4&amp;1\end{bmatrix}\)</li><li>\(\begin{bmatrix}1&amp;4\\1&amp;4\end{bmatrix}\)</li><li>\(\begin{bmatrix}1&amp;2\\4&amp;1\end{bmatrix}\)</li></ol><div class="sol"><p>Symmetric means \(s_{12}=s_{21}\). Only the first has equal off-diagonal entries. The second is "skew-symmetric" (\(s_{21}=-s_{12}\)), a rotation-like matrix.</p></div></div>
+    <div class="q" data-l="2"><p>What are the eigenvalues of \(S=\begin{bmatrix}5&amp;2\\2&amp;2\end{bmatrix}\)?</p><ol class="opts"><li data-c>6 and 1</li><li>5 and 2</li><li>7 and 6</li><li>3 and 4</li></ol><div class="sol"><p>Trace 7, determinant \(10-4=6\). Two numbers with sum 7 and product 6: 6 and 1. (5 and 2 are the diagonal entries; those are eigenvalues only for triangular matrices.)</p></div></div>
+    <div class="q" data-l="2"><p>(2, 1) is an eigenvector of that \(S\) for \(\lambda=6\). Which is an eigenvector for \(\lambda=1\)?</p><ol class="opts"><li data-c>(1, −2)</li><li>(1, 2)</li><li>(2, −1)</li><li>(−2, −1)</li></ol><div class="sol"><p>Eigenvectors of a symmetric matrix for different eigenvalues are perpendicular, so we need a vector perpendicular to (2, 1): (1, −2). Check: \(S(1,-2) = (5-4,\ 2-4) = (1,-2)\) ✓. (−2, −1) is just \(-1\cdot(2,1)\), the same eigen-direction for 6.</p></div></div>
+    <div class="q" data-l="3"><p>\(S=\begin{bmatrix}5&amp;2\\2&amp;2\end{bmatrix}\) maps the unit circle to an ellipse. What are its semi-axes?</p><ol class="opts"><li data-c>length 6 along (2, 1) and length 1 along (1, −2)</li><li>length 5 along the x-axis and length 2 along the y-axis</li><li>length 6 along (1, −2) and length 1 along (2, 1)</li><li>length √6 along (2, 1) and length 1 along (1, −2)</li></ol><div class="sol"><p>The axes are the eigenvectors and each is stretched by its eigenvalue: 6 along (2, 1), 1 along (1, −2). (√6 would be the answer for \(\sqrt S\).)</p></div></div>
+    <div class="q" data-l="3"><p>Which property is <em>not</em> guaranteed for every real symmetric matrix \(S\)?</p><ol class="opts"><li data-c>\(S\) is invertible</li><li>all eigenvalues of \(S\) are real</li><li>the eigenvectors can be chosen orthonormal</li><li>\(S=Q\Lambda Q^\top\) with \(Q\) orthogonal</li></ol><div class="sol"><p>The spectral theorem promises real eigenvalues and an orthonormal eigenbasis, which is exactly \(S=Q\Lambda Q^\top\). Nothing stops an eigenvalue from being 0, e.g. \(\begin{bmatrix}1&amp;1\\1&amp;1\end{bmatrix}\), so \(S\) can be singular.</p></div></div>
+    <div class="q" data-l="3"><p>\(A\) is a 3×2 matrix. What can you say about \(A^\top A\)?</p><ol class="opts"><li data-c>It is 2×2 and symmetric</li><li>It is 3×3 and symmetric</li><li>It is 2×2 but symmetric only if \(A\) is</li><li>It is 3×2</li></ol><div class="sol"><p>(2×3)(3×2) = 2×2. Its \((i,j)\) entry is (column \(i\))·(column \(j\)), which is the same as the \((j,i)\) entry. Formally \((A^\top A)^\top = A^\top (A^\top)^\top = A^\top A\).</p></div></div>
+    <div class="q" data-l="4"><p>\(S=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}\). What is the top-left entry of \(S^{10}\)?</p><ol class="opts"><li data-c>29525</li><li>1024</li><li>59049</li><li>29524</li></ol><div class="sol"><p>\(S^{10}=3^{10}\mathbf q_1\mathbf q_1^\top + 1^{10}\mathbf q_2\mathbf q_2^\top\), and both projections have top-left entry ½. So \((59049+1)/2 = 29525\). (1024 is \(2^{10}\), wrongly powering the entry; 29524 is the off-diagonal entry.)</p></div></div>
+    <div class="q" data-l="4"><p>Over all unit vectors \(\mathbf x\), what is the largest value of \(\mathbf x^\top S\mathbf x\) for \(S=\begin{bmatrix}5&amp;2\\2&amp;2\end{bmatrix}\)?</p><ol class="opts"><li data-c>6</li><li>5</li><li>7</li><li>9</li></ol><div class="sol"><p>In eigen-coordinates \(\mathbf x^\top S\mathbf x = 6c_1^2 + 1c_2^2\) with \(c_1^2+c_2^2=1\). That's a weighted average of 6 and 1, largest (6) at \(\mathbf x=\mathbf q_1\). This ratio is the <b>Rayleigh quotient</b>; its max and min are the largest and smallest eigenvalues. (5 is the value at \(\mathbf x=(1,0)\), not the max.)</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="linear-algebra-2-ch4a"></div>
+  <div class="quizscore" data-sec="ch4"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch4"> Mark chapter 4 as done</label>
+</section>

@@ -1,0 +1,45 @@
+<!-- ===================== CHAPTER 5 ===================== -->
+<section class="chapter" id="ch5" data-toc="5 · Limits" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 5</div><h2>Limits and the formal derivative</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=kfF40MiS7zA" target="_blank" rel="noopener"><span class="play"></span>Watch: Limits, L'Hôpital's rule, and epsilon delta definitions (3Blue1Brown)</a></header>
+  <p class="tldr">A limit is the value a function <em>approaches</em> as its input closes in on a point, whether or not the function is defined there. The derivative is one particular limit, of secant slopes. The epsilon-delta definition turns "approaches" into a precise game you can win or lose.</p>
+  <p>Since chapter 1 we've been saying "let \(h\) shrink to 0 and see what the ratio settles on". The word for "what it settles on" is the <b>limit</b>, written</p>
+  \[\lim_{x\to a}g(x)=L.\]
+  <p>It says: you can make \(g(x)\) as close to \(L\) as you like by taking \(x\) close enough to \(a\) (but not equal to \(a\)). What happens <em>at</em> \(a\) doesn't matter; \(g\) doesn't even need to be defined there. That's the whole point for derivatives: the difference quotient \(\frac{f(a+h)-f(a)}{h}\) is undefined at \(h=0\), yet it has a limit.</p>
+  <p>Example: \(g(x)=\frac{x^2-4}{x-2}\). At \(x=2\) it's \(\frac00\), meaningless. Everywhere else, factor: \(\frac{(x-2)(x+2)}{x-2}=x+2\). So the graph is the line \(x+2\) with a single hole at \(x=2\), and \(\lim_{x\to2}g(x)=4\).</p>
+  <h3>The epsilon-delta game</h3>
+  <p>"As close as you like" is made precise as a challenge. Someone picks a tolerance \(\varepsilon>0\) ("get within 0.01 of \(L\)"). You must respond with a distance \(\delta>0\) such that <em>every</em> \(x\) within \(\delta\) of \(a\) (except \(a\) itself) gives \(g(x)\) within \(\varepsilon\) of \(L\). If you can answer every \(\varepsilon\), however small, the limit is \(L\). If there's some \(\varepsilon\) you can't answer, the limit isn't \(L\).</p>
+  <p>The figure lets you play. For \(\frac{\sin x}{x}\) near 0 you can always win, so \(\lim_{x\to0}\frac{\sin x}{x}=1\). For the sign function \(\frac{|x|}{x}\) you lose as soon as \(\varepsilon\lt1\): values just left of 0 are \(-1\), just right are \(+1\), and no single \(L\) is close to both. The limit doesn't exist.</p>
+  <figure class="fig" data-fig="calcLimit"><figcaption>Choose a function with a hole. The gold horizontal band is the challenge \(L\pm\varepsilon\); the teal vertical band is the largest \(\delta\) that answers it. Shrink \(\varepsilon\) and a valid \(\delta\) keeps existing, until you try the jump, where no \(\delta\) works. Drag the purple point towards the hole and watch \(g(x)\) in the readout.</figcaption></figure>
+  <h3>The derivative, formally, and where it fails</h3>
+  <p>Now the definition from chapter 1 is fully precise: \(f'(a)=\lim_{h\to0}\frac{f(a+h)-f(a)}{h}\), if that limit exists. When it doesn't, \(f\) is not differentiable at \(a\). The classic example is \(|x|\) at 0: from the right the secant slopes are all \(+1\), from the left all \(-1\). The two <b>one-sided limits</b> disagree, so there's no derivative: the graph has a corner.</p>
+  <h3>L'Hôpital's rule (optional but handy)</h3>
+  <p>For a \(\frac00\) limit, zoom in: near \(a\), the top is about \(f'(a)(x-a)\) and the bottom about \(g'(a)(x-a)\). The \((x-a)\) cancels, so if \(f(a)=g(a)=0\),</p>
+  \[\lim_{x\to a}\frac{f(x)}{g(x)}=\lim_{x\to a}\frac{f'(x)}{g'(x)}\]
+  <p>whenever the right side exists. For \(\frac{\sin x}{x}\): \(\frac{\cos0}{1}=1\). It's the derivative's "locally linear" picture again.</p>
+  <div class="box example"><h4><span class="tag">Worked example</span>Derivative of \(\frac1x\) straight from the definition</h4>
+  <p>\[\frac{\frac{1}{x+h}-\frac1x}{h}=\frac{\frac{x-(x+h)}{x(x+h)}}{h}=\frac{-h}{x(x+h)\,h}=\frac{-1}{x(x+h)}.\]
+  The \(h\) on top cancels the \(h\) on the bottom; now the expression makes sense at \(h=0\), and the limit is \(-\frac{1}{x^2}\). That matches the power rule from chapter 2. The pattern is always the same: simplify until the troublesome \(h\) cancels, then let \(h\to0\).</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"The limit is just \(g(a)\)."</b> Only for continuous functions. The whole point is cases where \(g(a)\) is undefined (like \(\frac00\)) or different from where the graph is heading.</li>
+    <li><b>"\(\frac00=1\)" or "\(=0\)".</b> \(\frac00\) is an <em>indeterminate form</em>: \(\frac{x^2-4}{x-2}\to4\), \(\frac{\sin x}{x}\to1\), \(\frac{x^2}{x}\to0\). You have to look closer.</li>
+    <li><b>"If the function is continuous it's differentiable."</b> \(|x|\) and ReLU are continuous everywhere but have no derivative at 0.</li>
+    <li><b>"L'Hôpital uses the quotient rule."</b> No: differentiate top and bottom <em>separately</em>.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p><b>ReLU</b>, \(\max(0,x)\), has a corner at 0 just like \(|x|\), so it has no derivative there. Frameworks simply pick a value (PyTorch uses 0 for ReLU's slope at exactly 0); a <b>subgradient</b> anywhere in \([0,1]\) would do, and inputs land exactly on 0 so rarely that it doesn't matter in practice. Limits also explain numerical tricks: \(\frac{\sin x}{x}\) and \(\frac{e^x-1}{x}\) are computed with special functions (<code>np.sinc</code>, <code>np.expm1</code>) near 0, because direct evaluation hits \(\frac00\) or loses precision. And a learning rate schedule that decays to 0 is a limit statement about where training ends up.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>What is \(\displaystyle\lim_{x\to2}\frac{x^2-4}{x-2}\)?</p><ol class="opts"><li data-c>4</li><li>0</li><li>Undefined</li><li>2</li></ol><div class="sol"><p>Factor and cancel: \(x+2\to4\). The function is undefined <em>at</em> 2, but the limit exists.</p></div></div>
+    <div class="q" data-l="1"><p>What is \(\displaystyle\lim_{x\to0}\frac{\sin x}{x}\)?</p><ol class="opts"><li data-c>1</li><li>0</li><li>\(\infty\)</li><li>It doesn't exist</li></ol><div class="sol"><p>Near 0, \(\sin x\approx x\) (its slope at 0 is 1), so the ratio tends to 1. L'Hôpital: \(\cos0/1=1\).</p></div></div>
+    <div class="q" data-l="2"><p>What is \(\displaystyle\lim_{x\to\infty}\frac{3x^2+1}{x^2+5}\)?</p><ol class="opts"><li data-c>3</li><li>\(\frac15\)</li><li>\(\infty\)</li><li>1</li></ol><div class="sol"><p>Divide top and bottom by \(x^2\): \(\frac{3+1/x^2}{1+5/x^2}\to\frac{3}{1}\).</p></div></div>
+    <div class="q" data-l="2"><p>What is \(\displaystyle\lim_{x\to0}\frac{e^x-1}{x}\)?</p><ol class="opts"><li data-c>1</li><li>0</li><li>\(e\)</li><li>It doesn't exist</li></ol><div class="sol"><p>It's the definition of the derivative of \(e^x\) at 0, which is \(e^0=1\). (This limit is exactly the "constant is 1" property that defines \(e\).)</p></div></div>
+    <div class="q" data-l="3"><p>For \(f(x)=|x|\), the one-sided limits of \(\frac{f(h)-f(0)}{h}\) as \(h\to0^+\) and \(h\to0^-\) are…</p><ol class="opts"><li data-c>\(+1\) and \(-1\), so \(f'(0)\) doesn't exist</li><li>both 0, so \(f'(0)=0\)</li><li>both 1, so \(f'(0)=1\)</li><li>\(+\infty\) and \(-\infty\)</li></ol><div class="sol"><p>For \(h>0\): \(\frac{h}{h}=1\). For \(h\lt0\): \(\frac{-h}{h}=-1\). They disagree, so there's a corner and no derivative.</p></div></div>
+    <div class="q" data-l="3"><p>For \(g(x)=3x+1\), \(\lim_{x\to2}g(x)=7\). Given \(\varepsilon=0.03\), what is the largest \(\delta\) that works?</p><ol class="opts"><li data-c>0.01</li><li>0.03</li><li>0.09</li><li>0.1</li></ol><div class="sol"><p>\(|g(x)-7|=|3x-6|=3|x-2|\). We need \(3|x-2|\lt0.03\), i.e. \(|x-2|\lt0.01\). A line with slope 3 triples distances, so \(\delta=\varepsilon/3\).</p></div></div>
+    <div class="q" data-l="4"><p>Use L'Hôpital's rule (twice) to find \(\displaystyle\lim_{x\to0}\frac{1-\cos x}{x^2}\).</p><ol class="opts"><li data-c>\(\frac12\)</li><li>0</li><li>1</li><li>2</li></ol><div class="sol"><p>First: \(\frac{\sin x}{2x}\), still \(\frac00\). Again: \(\frac{\cos x}{2}\to\frac12\). (Chapter 7 gives another view: \(\cos x\approx1-\frac{x^2}{2}\), so \(1-\cos x\approx\frac{x^2}{2}\).)</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="calculus-ch5a"></div>
+  <div class="quizscore" data-sec="ch5"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch5"> Mark chapter 5 as done</label>
+</section>

@@ -1,0 +1,66 @@
+<!-- ===================== CHAPTER 3 ===================== -->
+<section class="chapter" id="ch3" data-toc="3 · Gram–Schmidt & QR" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 3</div><h2>Gram–Schmidt and the QR decomposition</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=0MtwqhIwdrI" target="_blank" rel="noopener"><span class="play"></span>Watch: Orthogonal matrices and Gram–Schmidt (MIT OCW, Gilbert Strang)</a></header>
+  <p class="tldr">Gram–Schmidt turns any independent vectors into an orthonormal basis for the same space: take each vector, subtract its projections onto the ones already done, and normalise. Keeping track of what you subtracted gives \(A=QR\), with \(Q\) orthonormal and \(R\) upper triangular.</p>
+
+  <p>Chapter 1 showed that orthonormal bases make life easy. But real data rarely hands you one: the columns of a data matrix point wherever they like. Gram–Schmidt is the recipe that straightens them out.</p>
+  <h3>The recipe</h3>
+  <p>Start with independent vectors \(\mathbf a_1,\mathbf a_2,\mathbf a_3,\dots\)</p>
+  <ol>
+    <li><b>First vector:</b> just normalise it. \(\mathbf q_1 = \mathbf a_1/|\mathbf a_1|\).</li>
+    <li><b>Second vector:</b> remove the part of \(\mathbf a_2\) that points along \(\mathbf q_1\) (that's its projection, chapter 2), then normalise what's left:
+    \[\mathbf v_2 = \mathbf a_2 - (\mathbf q_1\cdot\mathbf a_2)\,\mathbf q_1,\qquad \mathbf q_2 = \mathbf v_2/|\mathbf v_2|.\]
+    \(\mathbf v_2\) is the error vector of projecting \(\mathbf a_2\) onto the line of \(\mathbf q_1\), so it's perpendicular to \(\mathbf q_1\) by construction.</li>
+    <li><b>Third vector:</b> remove its components along <em>both</em> earlier directions:
+    \[\mathbf v_3 = \mathbf a_3 - (\mathbf q_1\cdot\mathbf a_3)\,\mathbf q_1 - (\mathbf q_2\cdot\mathbf a_3)\,\mathbf q_2,\qquad \mathbf q_3=\mathbf v_3/|\mathbf v_3|.\]</li>
+    <li>And so on: each new vector loses its shadow on everything before it.</li>
+  </ol>
+  <p>Because the \(\mathbf q\)'s are orthonormal, removing the projection onto their span is just a sum of separate one-dimensional projections (no normal equations needed). At every step, \(\mathbf q_1,\dots,\mathbf q_j\) span exactly the same space as \(\mathbf a_1,\dots,\mathbf a_j\). If some \(\mathbf v_j\) comes out as zero, then \(\mathbf a_j\) was already in the span of the earlier vectors: the columns weren't independent.</p>
+  <figure class="fig" data-fig="la2GS"><figcaption>Drag \(\mathbf a_1\) (green) and \(\mathbf a_2\) (red), then press <b>Next step</b>. Step 1 shrinks \(\mathbf a_1\) to the unit vector \(\mathbf q_1\). Step 2 shows the shadow \((\mathbf q_1\cdot\mathbf a_2)\mathbf q_1\) being subtracted. Step 3 normalises the leftover \(\mathbf v_2\) into \(\mathbf q_2\). The readout builds the matrix \(R\) as you go.</figcaption></figure>
+
+  <h3>QR: Gram–Schmidt written as a matrix</h3>
+  <p>Read the recipe backwards. Each original vector is a combination of the \(\mathbf q\)'s that came <em>before or with</em> it:</p>
+  \[\mathbf a_1 = r_{11}\mathbf q_1,\qquad \mathbf a_2 = r_{12}\mathbf q_1 + r_{22}\mathbf q_2,\qquad \mathbf a_3 = r_{13}\mathbf q_1+r_{23}\mathbf q_2+r_{33}\mathbf q_3,\]
+  <p>where \(r_{ij} = \mathbf q_i\cdot\mathbf a_j\) (the amounts we subtracted) and \(r_{jj} = |\mathbf v_j|\) (the lengths we divided by). In matrix form, with the \(\mathbf a\)'s as the columns of \(A\):</p>
+  \[\underbrace{\begin{bmatrix}|&amp;|&amp;|\\ \mathbf a_1&amp;\mathbf a_2&amp;\mathbf a_3\\ |&amp;|&amp;|\end{bmatrix}}_{A} = \underbrace{\begin{bmatrix}|&amp;|&amp;|\\ \mathbf q_1&amp;\mathbf q_2&amp;\mathbf q_3\\ |&amp;|&amp;|\end{bmatrix}}_{Q}\underbrace{\begin{bmatrix}r_{11}&amp;r_{12}&amp;r_{13}\\0&amp;r_{22}&amp;r_{23}\\0&amp;0&amp;r_{33}\end{bmatrix}}_{R}.\]
+  <p>\(R\) is <b>upper triangular</b> because \(\mathbf a_j\) never needs a later \(\mathbf q\). Its diagonal is positive. And since \(Q^\top Q=I\), you can always recover it as \(R=Q^\top A\).</p>
+  <h3>Why QR is the grown-up way to do least squares</h3>
+  <p>Put \(A=QR\) into the normal equations \(A^\top A\hat{\mathbf x}=A^\top\mathbf b\): \(R^\top Q^\top Q R\hat{\mathbf x} = R^\top Q^\top\mathbf b\), and \(Q^\top Q=I\) and the invertible \(R^\top\) cancel, leaving</p>
+  \[R\,\hat{\mathbf x} = Q^\top\mathbf b.\]
+  <p>Triangular systems are solved by back-substitution: the last equation has one unknown, the one above it has two, and so on. More importantly, you never form \(A^\top A\), which squares the sensitivity of the problem to rounding errors (chapter 10). This is what serious least-squares solvers do.</p>
+  <p>In practice nobody runs the textbook version. <b>Modified Gram–Schmidt</b> subtracts each projection from the running vector one at a time (\(\mathbf v \leftarrow \mathbf v - (\mathbf q_i\cdot\mathbf v)\mathbf q_i\)), which is far less sensitive to rounding. Libraries like <code>np.linalg.qr</code> use <b>Householder reflections</b>, which are more stable still. The answer is the same \(Q\) and \(R\) (up to signs).</p>
+
+  <div class="box example"><h4><span class="tag">Worked example</span>Gram–Schmidt on two vectors in 3D</h4>
+  <p>\(\mathbf a_1 = (1, 1, 0)\), \(\mathbf a_2=(1,0,1)\).</p>
+  <ul><li>\(|\mathbf a_1| = \sqrt2\), so \(\mathbf q_1 = \tfrac{1}{\sqrt2}(1,1,0)\) and \(r_{11}=\sqrt2\).</li>
+  <li>\(r_{12}=\mathbf q_1\cdot\mathbf a_2 = \tfrac1{\sqrt2}\). Subtract: \(\mathbf v_2 = (1,0,1) - \tfrac1{\sqrt2}\cdot\tfrac1{\sqrt2}(1,1,0) = (\tfrac12, -\tfrac12, 1)\).</li>
+  <li>Check: \(\mathbf v_2\cdot\mathbf a_1 = \tfrac12-\tfrac12+0 = 0\) ✓.</li>
+  <li>\(r_{22}=|\mathbf v_2| = \sqrt{\tfrac14+\tfrac14+1}=\sqrt{1.5}\approx1.225\), so \(\mathbf q_2 = (1,-1,2)/\sqrt6\).</li></ul>
+  <p>So \(R = \begin{bmatrix}\sqrt2 &amp; 1/\sqrt2\\ 0 &amp; \sqrt{1.5}\end{bmatrix}\approx\begin{bmatrix}1.414&amp;0.707\\0&amp;1.225\end{bmatrix}\). Check the second column: \(\tfrac1{\sqrt2}\mathbf q_1 + \sqrt{1.5}\,\mathbf q_2 = (\tfrac12,\tfrac12,0)+\tfrac12(1,-1,2) = (1,0,1)=\mathbf a_2\) ✓.</p></div>
+
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Gram–Schmidt only normalises the vectors."</b> Normalising makes them unit length; the subtraction is what makes them perpendicular. Both are needed.</li>
+    <li><b>"The order doesn't matter."</b> \(\mathbf q_1\) always points along \(\mathbf a_1\). Reorder the inputs and you get a different orthonormal basis (for the same overall span).</li>
+    <li><b>"Subtract the projection onto \(\mathbf a_1\), not \(\mathbf q_1\): same thing."</b> It is the same projection, but if you use \(\mathbf a_1\) you must divide by \(\mathbf a_1\cdot\mathbf a_1\). Forgetting that is the classic bug.</li>
+    <li><b>"\(R\) is just bookkeeping."</b> It carries real information: \(|\det A| = r_{11}r_{22}\cdots r_{nn}\) for square \(A\), and a tiny \(r_{jj}\) warns that column \(j\) is nearly dependent on the earlier ones.</li>
+  </ul></div>
+
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p><b>Orthogonal initialisation</b> in PyTorch (<code>torch.nn.init.orthogonal_</code>) takes a random Gaussian matrix and runs QR on it, keeping \(Q\). <b>Least-squares solvers</b> (<code>np.linalg.lstsq</code>, statsmodels, R's <code>lm</code>) use QR or SVD rather than the normal equations. Gram–Schmidt-style orthogonalisation appears in optimisers that keep weight matrices orthogonal, in <b>Krylov methods</b> (Lanczos, Arnoldi) that compute a few eigenvectors of huge matrices like Hessians, and in the <b>QR algorithm</b>, the standard way computers find all eigenvalues of a matrix.</p></div>
+
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>The first Gram–Schmidt step on \(\mathbf a_1=(3,4)\) gives \(\mathbf q_1=\)</p><ol class="opts"><li data-c>(0.6, 0.8)</li><li>(3, 4)</li><li>(0.75, 1)</li><li>(0.8, 0.6)</li></ol><div class="sol"><p>Divide by the length 5: \((0.6, 0.8)\).</p></div></div>
+    <div class="q" data-l="2"><p>Continue with \(\mathbf a_2=(1,0)\). What is \(\mathbf q_2\)?</p><ol class="opts"><li data-c>(0.8, −0.6)</li><li>(−0.8, 0.6)</li><li>(0.64, −0.48)</li><li>(1, 0)</li></ol><div class="sol"><p>\(\mathbf q_1\cdot\mathbf a_2=0.6\). \(\mathbf v_2 = (1,0)-0.6(0.6,0.8) = (0.64,-0.48)\), with length \(\sqrt{0.4096+0.2304}=0.8\). So \(\mathbf q_2=(0.8,-0.6)\). The opposite vector (−0.8, 0.6) is also perpendicular to \(\mathbf q_1\), but Gram–Schmidt keeps the direction of \(\mathbf v_2\) (so \(r_{22}>0\)). (0.64, −0.48) is \(\mathbf v_2\) before normalising.</p></div></div>
+    <div class="q" data-l="2"><p>In \(A=QR\) from Gram–Schmidt, \(R\) is…</p><ol class="opts"><li data-c>upper triangular with a positive diagonal</li><li>diagonal</li><li>lower triangular</li><li>orthogonal</li></ol><div class="sol"><p>Column \(j\) of \(A\) only uses \(\mathbf q_1\dots\mathbf q_j\), so entries below the diagonal are 0. The diagonal entries are the lengths \(|\mathbf v_j|>0\).</p></div></div>
+    <div class="q" data-l="2"><p>The entry \(r_{12}\) of \(R\) equals…</p><ol class="opts"><li data-c>\(\mathbf q_1\cdot\mathbf a_2\)</li><li>\(\mathbf a_1\cdot\mathbf a_2\)</li><li>\(\mathbf q_2\cdot\mathbf a_1\)</li><li>\(|\mathbf a_2|\)</li></ol><div class="sol"><p>Row \(i\), column \(j\) of \(R=Q^\top A\) is \(\mathbf q_i\cdot\mathbf a_j\): how much of \(\mathbf a_2\) lies along \(\mathbf q_1\). \(\mathbf q_2\cdot\mathbf a_1\) is \(r_{21}\), which is 0.</p></div></div>
+    <div class="q" data-l="3"><p>Running Gram–Schmidt, you get \(\mathbf v_3=\mathbf 0\). What does that tell you?</p><ol class="opts"><li data-c>\(\mathbf a_3\) is a combination of \(\mathbf a_1\) and \(\mathbf a_2\)</li><li>\(\mathbf a_3=\mathbf 0\)</li><li>\(\mathbf a_3\) is perpendicular to \(\mathbf a_1\) and \(\mathbf a_2\)</li><li>you made an arithmetic mistake, since \(\mathbf v_3\) can never be zero</li></ol><div class="sol"><p>\(\mathbf v_3\) is what's left of \(\mathbf a_3\) after removing its projection onto span\((\mathbf a_1,\mathbf a_2)\). Nothing left means \(\mathbf a_3\) was entirely inside that span: the columns are dependent. If \(\mathbf a_3\) were perpendicular, nothing would be removed and \(\mathbf v_3=\mathbf a_3\).</p></div></div>
+    <div class="q" data-l="3"><p>With \(A=QR\) (tall \(A\), independent columns), the least-squares solution of \(A\mathbf x\approx\mathbf b\) comes from…</p><ol class="opts"><li data-c>solving \(R\hat{\mathbf x}=Q^\top\mathbf b\) by back-substitution</li><li>\(\hat{\mathbf x}=Q^\top R\,\mathbf b\)</li><li>solving \(Q\hat{\mathbf x}=R^\top\mathbf b\)</li><li>\(\hat{\mathbf x}=R^\top Q\,\mathbf b\)</li></ol><div class="sol"><p>Substitute \(A=QR\) into \(A^\top A\hat{\mathbf x}=A^\top\mathbf b\): \(R^\top R\hat{\mathbf x} = R^\top Q^\top\mathbf b\), and cancel \(R^\top\). The other options don't even have matching shapes in general.</p></div></div>
+    <div class="q" data-l="4"><p>For \(A=\begin{bmatrix}3&amp;1\\4&amp;0\end{bmatrix}\) (the columns from the first two questions), what is \(R\), and what is \(|\det A|\)?</p><ol class="opts"><li data-c>\(R=\begin{bmatrix}5&amp;0.6\\0&amp;0.8\end{bmatrix}\), \(|\det A|=4\)</li><li>\(R=\begin{bmatrix}5&amp;0.6\\0&amp;0.8\end{bmatrix}\), \(|\det A|=5.6\)</li><li>\(R=\begin{bmatrix}5&amp;0\\0.6&amp;0.8\end{bmatrix}\), \(|\det A|=4\)</li><li>\(R=\begin{bmatrix}5&amp;1\\0&amp;1\end{bmatrix}\), \(|\det A|=5\)</li></ol><div class="sol"><p>\(r_{11}=|\mathbf a_1|=5\), \(r_{12}=\mathbf q_1\cdot\mathbf a_2=0.6\), \(r_{22}=|\mathbf v_2|=0.8\). Since \(|\det Q|=1\), \(|\det A| = \det R = 5\times0.8=4\). Directly: \(\det A = 3\cdot0-1\cdot4=-4\) ✓.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="linear-algebra-2-ch3a"></div>
+  <div class="quizscore" data-sec="ch3"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch3"> Mark chapter 3 as done</label>
+</section>

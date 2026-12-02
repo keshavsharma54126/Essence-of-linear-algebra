@@ -1,0 +1,53 @@
+<!-- ===================== CHAPTER 8 ===================== -->
+<section class="chapter" id="ch8" data-toc="8 · Partials &amp; the gradient" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 8</div><h2>Partial derivatives and the gradient</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=AXqhWeUEtQU" target="_blank" rel="noopener"><span class="play"></span>Watch: Partial derivatives, introduction (Khan Academy, Grant Sanderson)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=tIpKfDc295M" target="_blank" rel="noopener"><span class="play"></span>Watch: Gradient (Khan Academy)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=TEB2z7ZlRAw" target="_blank" rel="noopener"><span class="play"></span>Watch: Why the gradient is the direction of steepest ascent (Khan Academy)</a></header>
+  <p class="tldr">With several inputs, you can nudge each one separately: those slopes are the partial derivatives. Stack them into a vector and you get the gradient \(\nabla f\). It points in the direction of steepest increase, its length is that steepest slope, and it's perpendicular to the level curves. Gradient descent walks the opposite way.</p>
+  <p>A model has many weights, so its loss is a function of many variables. Start with two: \(f(x,y)\), a landscape where \(f\) is the height above the point \((x,y)\). There's no single "slope" now: walking east and walking north give different slopes.</p>
+  <p>The <b>partial derivative</b> \(\frac{\partial f}{\partial x}\) is the slope when you nudge only \(x\) and hold \(y\) fixed. Practically: treat \(y\) as a constant and differentiate as usual. For \(f(x,y)=x^2y+\sin y\):</p>
+  \[\frac{\partial f}{\partial x}=2xy,\qquad \frac{\partial f}{\partial y}=x^2+\cos y.\]
+  <p>(When differentiating in \(x\), \(\sin y\) is a constant, so it vanishes; \(x^2y\) is "\(x^2\) times a constant".) Geometrically, slice the surface with a vertical plane \(y=\text{const}\); you get an ordinary curve, and \(\frac{\partial f}{\partial x}\) is its slope.</p>
+  <h3>The gradient: all the partials in one arrow</h3>
+  <p>The <b>gradient</b> collects the partials into a vector:</p>
+  \[\nabla f(x,y)=\begin{bmatrix}\partial f/\partial x\\ \partial f/\partial y\end{bmatrix}.\]
+  <p>Why is this vector meaningful, and not just a list? Because of local linearity. Zoom in on a smooth surface and it looks like a tilted plane. A small step \(\Delta=(\Delta x,\Delta y)\) changes the height by about</p>
+  \[\Delta f\approx\frac{\partial f}{\partial x}\Delta x+\frac{\partial f}{\partial y}\Delta y=\nabla f\cdot\Delta.\]
+  <p>That's a <b>dot product</b>. For a unit direction \(u\), the slope in that direction (the <b>directional derivative</b>) is \(\nabla f\cdot u=|\nabla f|\cos\theta\), where \(\theta\) is the angle between \(u\) and \(\nabla f\). Three consequences fall straight out of the linear algebra module's dot product:</p>
+  <ul>
+    <li><b>Steepest ascent:</b> \(\cos\theta\) is largest (1) when \(u\) points along \(\nabla f\). The gradient points uphill, the steepest way.</li>
+    <li><b>Its length is the steepest slope:</b> going that way, the slope is \(|\nabla f|\). Going the opposite way, \(-\nabla f\), the slope is \(-|\nabla f|\): steepest descent.</li>
+    <li><b>Perpendicular to level curves:</b> along a <b>level curve</b> (contour line) the height doesn't change, so the slope is 0 and \(\cos\theta=0\). The gradient is at right angles to the contour through the point.</li>
+  </ul>
+  <figure class="fig" data-fig="calcGradient"><figcaption>A height map: darker means higher, and the thin lines are contours. Drag the gold point. The purple arrow is \(\nabla f\) (scaled to fit), always crossing the bold contour through the point at a right angle. Press <b>Descend</b> to run gradient descent from the point with the chosen learning rate. On the stretched bowl, a large rate zig-zags across the valley; a small one crawls.</figcaption></figure>
+  <h3>Gradient descent</h3>
+  <p>To <em>decrease</em> \(f\) as fast as possible, step against the gradient:</p>
+  \[\mathbf{w}\leftarrow\mathbf{w}-\eta\,\nabla f(\mathbf{w}).\]
+  <p>Near a minimum the gradient shrinks to zero, so steps shrink too; at a minimum \(\nabla f=\mathbf0\) and you stop. Everything generalises to \(n\) variables unchanged: a network with a billion weights has a gradient with a billion entries, one partial derivative per weight, and descent is the same one-line update.</p>
+  <div class="box example"><h4><span class="tag">Worked example</span>A gradient step on a stretched bowl</h4>
+  <p>\(f(x,y)=x^2+3y^2\). Partials: \(\frac{\partial f}{\partial x}=2x\), \(\frac{\partial f}{\partial y}=6y\). At \((1,1)\): \(\nabla f=(2,6)\), with length \(\surd 40 \approx6.32\), the steepest slope there. The contour through \((1,1)\) is the ellipse \(x^2+3y^2=4\); its tangent direction there is \((3,-1)\), and indeed \((2,6)\cdot(3,-1)=0\).</p>
+  <p>One descent step with \(\eta=0.1\): \((1,1)-0.1\,(2,6)=(0.8,\,0.4)\). The height drops from 4 to \(0.64+0.48=1.12\). Notice \(y\) moved further than \(x\): the bowl is steeper in \(y\), so the gradient points more across the valley than along it, which is why descent zig-zags on stretched bowls (chapter 10 explains this with curvature).</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"The gradient points to the minimum."</b> It points <em>uphill</em>, and only locally. Even \(-\nabla f\) usually doesn't point straight at the minimum (on a stretched bowl it's nearly perpendicular to the direction you need).</li>
+    <li><b>"The gradient is a number."</b> It's a vector with one entry per input, living in the input space (the floor of the landscape), not on the surface.</li>
+    <li><b>"Partial derivatives ignore the other variables."</b> They hold them <em>fixed</em>, but the answer usually depends on them: \(\frac{\partial}{\partial x}(x^2y)=2xy\) depends on \(y\).</li>
+    <li><b>"Nudging one weight at a time is just as good."</b> For a step of fixed length, moving along the full gradient direction changes \(f\) by \(|\nabla f|\) per unit, more than either partial alone (\(\surd(3^2+4^2)=5>4>3\)). Coordinates cooperate.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p>Training a network is gradient descent on its loss over all weights, usually <b>stochastic</b> (the gradient is estimated from a mini-batch). Every optimiser you'll meet modifies this one step: <b>momentum</b> averages recent gradients to smooth out zig-zags, <b>Adam</b> rescales each coordinate of the gradient by its typical size, <b>gradient clipping</b> caps \(|\nabla L|\) to prevent huge jumps. The gradient with respect to the <em>input</em> (instead of the weights) gives <b>saliency maps</b> ("which pixels matter?") and <b>adversarial examples</b> (nudge the image along \(\text{sign}(\nabla_xL)\) to fool the model).</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>For \(f(x,y)=x^2y\), what is \(\frac{\partial f}{\partial x}\) at \((1,3)\)?</p><ol class="opts"><li data-c>6</li><li>1</li><li>2</li><li>3</li></ol><div class="sol"><p>Treat \(y\) as a constant: \(\frac{\partial f}{\partial x}=2xy=2\cdot1\cdot3=6\). (1 is \(\frac{\partial f}{\partial y}=x^2\).)</p></div></div>
+    <div class="q" data-l="1"><p>What is \(\nabla f\) for \(f(x,y)=x^2+y^2\) at \((1,2)\)?</p><ol class="opts"><li data-c>\((2,4)\)</li><li>\((1,4)\)</li><li>\(5\)</li><li>\((2,2)\)</li></ol><div class="sol"><p>\(\nabla f=(2x,2y)=(2,4)\). It points straight away from the origin, the uphill direction of this bowl. (5 is the height \(f(1,2)\).)</p></div></div>
+    <div class="q" data-l="2"><p>At some point, \(\nabla f=(3,4)\). What is the slope of \(f\) in the direction of the unit vector \(u=(0.6,0.8)\)?</p><ol class="opts"><li data-c>5</li><li>7</li><li>1.4</li><li>0</li></ol><div class="sol"><p>\(\nabla f\cdot u=1.8+3.2=5\). Since \(u\) points exactly along the gradient, this is the steepest possible slope, \(|\nabla f|=5\).</p></div></div>
+    <div class="q" data-l="2"><p>At a point with \(\nabla f=(3,4)\), along which unit direction is the slope zero?</p><ol class="opts"><li data-c>\((0.8,-0.6)\)</li><li>\((0.6,0.8)\)</li><li>\((-0.6,-0.8)\)</li><li>\((1,0)\)</li></ol><div class="sol"><p>Zero slope means perpendicular to the gradient: \((3,4)\cdot(0.8,-0.6)=2.4-2.4=0\). That's the direction of the level curve. \((-0.6,-0.8)\) is steepest <em>descent</em>, slope \(-5\).</p></div></div>
+    <div class="q" data-l="3"><p>\(f(x,y)=x^2+3y^2\). One gradient-descent step from \((1,1)\) with \(\eta=0.1\) lands at…</p><ol class="opts"><li data-c>\((0.8,0.4)\)</li><li>\((0.8,0.8)\)</li><li>\((1.2,1.6)\)</li><li>\((0.9,0.7)\)</li></ol><div class="sol"><p>\(\nabla f=(2x,6y)=(2,6)\). \((1,1)-0.1(2,6)=(0.8,0.4)\). (1.2, 1.6) would be a step <em>up</em>hill.</p></div></div>
+    <div class="q" data-l="3"><p>For \(f(x,y)=e^{x}\sin y\), what is \(\frac{\partial f}{\partial y}\) at \((0,0)\)?</p><ol class="opts"><li data-c>1</li><li>0</li><li>\(e\)</li><li>−1</li></ol><div class="sol"><p>\(\frac{\partial f}{\partial y}=e^x\cos y=1\cdot1=1\). (\(\frac{\partial f}{\partial x}=e^x\sin y=0\) there.)</p></div></div>
+    <div class="q" data-l="4"><p>For a loss \(L(w_1,w_2)=(w_1+2w_2-3)^2\), at \((0,0)\), which is true?</p><ol class="opts"><li data-c>\(\nabla L=(-6,-12)\), so descent increases \(w_2\) twice as fast as \(w_1\)</li><li>\(\nabla L=(-6,-6)\), so both weights move equally</li><li>\(\nabla L=(6,12)\), so descent decreases both weights</li><li>\(\nabla L=(-3,-6)\), so descent increases both weights</li></ol><div class="sol"><p>Chain rule: \(\frac{\partial L}{\partial w_1}=2(w_1+2w_2-3)\cdot1=-6\), \(\frac{\partial L}{\partial w_2}=2(\ldots)\cdot2=-12\). Descent moves against this, along \((6,12)\): \(w_2\) gets twice the push because it has twice the influence on the error.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="calculus-ch8a"></div>
+  <div class="quizscore" data-sec="ch8"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch8"> Mark chapter 8 as done</label>
+</section>

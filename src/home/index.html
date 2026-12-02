@@ -101,7 +101,7 @@ footer{color:var(--muted);font-size:13.5px;padding:34px 0 50px;border-top:1px so
         <a class="btn" href="#modules">See all modules</a>
       </div>
       <div class="stats">
-        <span class="pill">18 draggable figures</span><span class="pill">370 quiz questions</span><span class="pill">53 Python problems</span><span class="pill">10 full-length tests</span>
+        {{STATS}}
       </div>
     </div>
     <div class="art" aria-hidden="true">
@@ -126,51 +126,14 @@ footer{color:var(--muted);font-size:13.5px;padding:34px 0 50px;border-top:1px so
     <h2>Modules</h2>
     <p class="sub">Each module is self-contained: chapters with interactive figures, worked examples, quizzes, Python problems graded in your browser, and full-length tests.</p>
     <div class="grid">
-      <div class="card live">
-        <span class="tag live">Available now</span>
-        <div class="num">MODULE 1</div>
-        <h3>Linear Algebra</h3>
-        <div>All 16 chapters of 3Blue1Brown's <em>Essence of Linear Algebra</em>: vectors, matrices as transformations, determinants, inverses, dot and cross products, change of basis, eigenvectors, and abstract vector spaces, each linked to where it shows up in ML.</div>
-        <div class="ui" style="font-size:13px"><span id="laProgTxt">0 / 16 chapters done</span><div class="bar"><span id="laProg"></span></div></div>
-        <div class="foot"><a class="btn primary" href="linear-algebra/" id="laOpen">Open</a><span class="muted ui" style="font-size:13px">16 chapters · 10 tests</span></div>
-      </div>
-      <div class="card soon">
-        <span class="tag next">Coming next</span>
-        <div class="num">MODULE 2</div>
-        <h3>Calculus &amp; Backpropagation</h3>
-        <ul><li>Derivatives, gradients, the chain rule</li><li>Jacobians, Hessians, matrix calculus</li><li>Capstone: build a tiny autodiff engine and train a network</li></ul>
-      </div>
-      <div class="card soon">
-        <span class="tag planned">Planned</span>
-        <div class="num">MODULE 3</div>
-        <h3>Probability, Statistics &amp; Information Theory</h3>
-        <ul><li>Gaussians, Bayes' rule, MLE and MAP</li><li>Entropy, cross-entropy, KL divergence</li><li>Why MSE and cross-entropy are the losses we use</li></ul>
-      </div>
-      <div class="card soon">
-        <span class="tag planned">Planned</span>
-        <div class="num">MODULE 4</div>
-        <h3>Optimization</h3>
-        <ul><li>Gradient descent, momentum, RMSProp, Adam</li><li>Convexity, saddle points, L1 vs L2</li><li>Optimizers racing on live loss surfaces</li></ul>
-      </div>
-      <div class="card soon">
-        <span class="tag planned">Planned</span>
-        <div class="num">MODULE 5</div>
-        <h3>Linear Algebra II</h3>
-        <ul><li>Orthogonality, QR, the SVD</li><li>PCA, low-rank approximation, pseudoinverse</li><li>Tensors, einsum and broadcasting</li></ul>
-      </div>
-      <div class="card soon">
-        <span class="tag planned">Planned</span>
-        <div class="num">MODULE 6</div>
-        <h3>Deep Learning &amp; Transformer Math</h3>
-        <ul><li>Backprop by hand, initialization, normalization</li><li>Attention, multi-head, positional encodings</li><li>Capstone: a tested mini attention block</li></ul>
-      </div>
+{{MODULE_CARDS}}
     </div>
   </section>
 
   <section>
     <h2>Suggested path</h2>
     <p class="sub">Each module builds on the ones before it. Transformers come last because they use everything.</p>
-    <div class="path"><span class="on">Linear Algebra</span><i>→</i><span>Calculus &amp; Backprop</span><i>→</i><span>Probability</span><i>→</i><span>Optimization</span><i>→</i><span>Linear Algebra II</span><i>→</i><span>Deep Learning &amp; Transformers</span></div>
+    <div class="path">{{PATH}}</div>
   </section>
 
   <section>
@@ -184,7 +147,7 @@ footer{color:var(--muted);font-size:13.5px;padding:34px 0 50px;border-top:1px so
   </section>
 
   <footer>
-    Free and independent. The Linear Algebra module is a study companion to 3Blue1Brown's <em>Essence of Linear Algebra</em> and links to the original videos; it isn't affiliated with 3Blue1Brown. Every worked answer is checked by computation. Your progress is saved only in this browser.
+    Free and independent. The modules link to the best videos on each topic (3Blue1Brown first, plus Andrej Karpathy, StatQuest, MIT OpenCourseWare and others) and aren't affiliated with their creators. Every worked answer is checked by computation. Your progress is saved only in this browser.
   </footer>
 </main>
 <script>
@@ -198,11 +161,13 @@ const themeBtn=$('#themeBtn');let mode=store.get('la-theme')||'auto';
 function applyTheme(){if(mode==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',mode);themeBtn.textContent={auto:'◐ Auto',light:'☀ Light',dark:'☾ Dark'}[mode];}
 themeBtn.addEventListener('click',()=>{mode={auto:'light',light:'dark',dark:'auto'}[mode]||'auto';store.set('la-theme',mode);applyTheme();});
 applyTheme();
-/* linear algebra progress (saved by the module in this browser) */
-let done=[];try{done=JSON.parse(store.get('la-done')||'[]')||[];}catch(e){done=[];}
-const n=done.filter(x=>/^ch([1-9]|1[0-6])$/.test(x)).length;
-$('#laProgTxt').textContent=n+' / 16 chapters done';$('#laProg').style.width=(100*n/16)+'%';
-if(n>0){$('#mainCta').textContent='Continue Linear Algebra';$('#laOpen').textContent='Continue';}
+/* progress per module (each module saves its own in this browser) */
+let firstOpen=null;
+document.querySelectorAll('.card[data-ns]').forEach(card=>{const total=+card.dataset.total;let done=[];try{done=JSON.parse(store.get(card.dataset.ns+'done')||'[]')||[];}catch(e){done=[];}
+  const n=done.filter(x=>/^ch\d+$/.test(x)&&+x.slice(2)<=total).length;
+  card.querySelector('.ptxt').textContent=n+' / '+total+' chapters done';card.querySelector('.bar span').style.width=(100*n/total)+'%';
+  const open=card.querySelector('.open');if(n>0){open.textContent=n===total?'Review':'Continue';if(!firstOpen&&n<total)firstOpen=card;}});
+if(firstOpen){const cta=$('#mainCta');cta.href=firstOpen.querySelector('.open').getAttribute('href');cta.textContent='Continue '+firstOpen.querySelector('h3').textContent;}
 /* hero grid: the plane after the matrix [[1.5,-0.5],[0.5,1]] */
 const g=$('#heroGrid'),NS='http://www.w3.org/2000/svg',M=(x,y)=>[1.5*x-0.5*y,0.5*x+y];
 for(let k=-8;k<=8;k++){[[[k,-9],[k,9]],[[-9,k],[9,k]]].forEach(([a,b])=>{const A=M(...a),B=M(...b),l=document.createElementNS(NS,'line');

@@ -34,12 +34,26 @@ const la = await evalJs(`({t: document.title, f: document.querySelectorAll('figu
 expect(la.f === 18 && la.q === 120 && la.c === 23 && la.tc === 10, `linear algebra page complete (figures ${la.f}, questions ${la.q}, coding ${la.c}, tests ${la.tc})`);
 expect(la.home === '../', 'linear algebra page links back to home');
 
+const others = (parsed.shortcuts || []).map(s => s.url).filter(u => u !== 'linear-algebra/');
+for (const u of others) {
+  await send('Page.navigate', { url: BASE + u }); await sleep(3500);
+  const m = await evalJs(`({t: document.title, f: document.querySelectorAll('figure.fig canvas').length, q: document.querySelectorAll('.q').length, home: (document.querySelector('.homelink')||{getAttribute(){}}).getAttribute('href')})`);
+  expect(m && m.f > 0 && m.q > 0 && m.home === '../', `module ${u} loads (${m && m.t}: figures ${m && m.f}, questions ${m && m.q})`);
+}
+const homeCards = await (async () => { await send('Page.navigate', { url: BASE }); await sleep(2000); return evalJs(`document.querySelectorAll('.card.live').length`); })();
+expect(homeCards === 1 + others.length, `home page shows ${homeCards} live module cards (expected ${1 + others.length})`);
+
 await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
 await send('Page.navigate', { url: BASE + '?offline=1' }); await sleep(2500);
 expect((await evalJs('document.title')).startsWith('Math for ML'), 'home page works offline');
 await send('Page.navigate', { url: BASE + 'linear-algebra/?offline=1' }); await sleep(3000);
 const off = await evalJs(`({f: document.querySelectorAll('figure.fig canvas').length, q: document.querySelectorAll('.q').length})`);
 expect(off && off.f === 18 && off.q === 120, 'linear algebra works offline (' + JSON.stringify(off) + ')');
+for (const u of others) {
+  await send('Page.navigate', { url: BASE + u + '?offline=1' }); await sleep(3000);
+  const o = await evalJs(`({f: document.querySelectorAll('figure.fig canvas').length, q: document.querySelectorAll('.q').length, katexCss: [...document.styleSheets].some(s => (s.href||'').includes('katex') && s.cssRules.length > 0)})`);
+  expect(o && o.f > 0 && o.q > 0 && o.katexCss, `module ${u} works offline, math fonts included (${JSON.stringify(o)})`);
+}
 await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
 
 const errs = events.filter(e => e.method === 'Runtime.exceptionThrown' || (e.method === 'Runtime.consoleAPICalled' && e.params.type === 'error'));

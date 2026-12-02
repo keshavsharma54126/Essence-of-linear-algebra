@@ -1,0 +1,65 @@
+<!-- ===================== CHAPTER 1 ===================== -->
+<section class="chapter" id="ch1" data-toc="1 · Orthogonality" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 1</div><h2>Orthogonality and orthonormal bases</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=YzZUIYRCE38" target="_blank" rel="noopener"><span class="play"></span>Watch: Orthogonal vectors and subspaces (MIT OCW, Gilbert Strang)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=LyGKycYT2v0" target="_blank" rel="noopener"><span class="play"></span>Rewatch: Dot products and duality (3Blue1Brown)</a></header>
+  <p class="tldr">Two vectors are orthogonal when their dot product is zero. A basis of mutually perpendicular unit vectors is the best basis there is: coordinates become dot products, lengths obey Pythagoras, and the matrix that holds the basis is inverted just by transposing it.</p>
+
+  <p>In <a href="../linear-algebra/#ch9">Module 1, chapter 9</a> you met the dot product: \(\mathbf v\cdot\mathbf w = v_1w_1+v_2w_2+\dots\), which equals \(|\mathbf v|\,|\mathbf w|\cos\theta\). The cosine is zero exactly at 90°, so</p>
+  \[\mathbf v \perp \mathbf w \quad\Longleftrightarrow\quad \mathbf v\cdot\mathbf w = 0.\]
+  <p>That's the whole definition of <b>orthogonal</b> (a fancier word for perpendicular that also works in 50 dimensions, where you can't see any angles). For example (2, −1) and (1, 2) are orthogonal because 2 − 2 = 0.</p>
+
+  <p><b>Why perpendicular is special.</b> If \(\mathbf v\perp\mathbf w\) then Pythagoras holds: \(|\mathbf v+\mathbf w|^2 = |\mathbf v|^2+2\,\mathbf v\cdot\mathbf w+|\mathbf w|^2 = |\mathbf v|^2+|\mathbf w|^2\). The cross term vanishes. Perpendicular pieces don't interfere with each other: you can measure, add and remove them separately. Almost every trick in this module comes from that one fact.</p>
+
+  <h3>Orthonormal bases: coordinates for free</h3>
+  <p>A set of vectors \(\mathbf q_1,\dots,\mathbf q_n\) is <b>orthonormal</b> if each has length 1 and each pair is orthogonal:</p>
+  \[\mathbf q_i\cdot\mathbf q_j = \begin{cases}1 & i=j\\ 0 & i\neq j.\end{cases}\]
+  <p>Orthonormal vectors are automatically independent, so \(n\) of them in \(n\) dimensions form a basis. Now the payoff. In a general basis, finding the coordinates of \(\mathbf x\) means solving a system of equations (<a href="../linear-algebra/#ch13">change of basis</a>). In an orthonormal basis, write \(\mathbf x = c_1\mathbf q_1+\dots+c_n\mathbf q_n\) and dot both sides with \(\mathbf q_1\). Every term except the first dies, because \(\mathbf q_1\cdot\mathbf q_j=0\), and \(\mathbf q_1\cdot\mathbf q_1=1\), so</p>
+  \[c_i = \mathbf q_i\cdot\mathbf x.\]
+  <p>Each coordinate is just "how far does \(\mathbf x\) reach along \(\mathbf q_i\)?" No system to solve. And because the pieces are perpendicular, Pythagoras gives \(|\mathbf x|^2 = c_1^2+\dots+c_n^2\).</p>
+  <figure class="fig" data-fig="la2Ortho"><figcaption>Drag the teal tip to turn the orthonormal basis \(\mathbf q_1,\mathbf q_2\) (\(\mathbf q_2\) always stays perpendicular), and drag the gold vector \(\mathbf x\). The dashed drops show the two coordinates \(c_1=\mathbf q_1\cdot\mathbf x\) and \(c_2=\mathbf q_2\cdot\mathbf x\). Notice that \(c_1^2+c_2^2\) always equals \(|\mathbf x|^2\), however you turn the basis.</figcaption></figure>
+
+  <h3>Orthogonal matrices</h3>
+  <p>Put orthonormal vectors in the columns of a matrix \(Q\). The entries of \(Q^\top Q\) are exactly the dot products \(\mathbf q_i\cdot\mathbf q_j\), so</p>
+  \[Q^\top Q = I.\]
+  <p>When \(Q\) is square this means \(Q^{-1}=Q^\top\): inverting is free. Such a \(Q\) is called an <b>orthogonal matrix</b> (the name is a historical accident; "orthonormal matrix" would be better). Geometrically it's a rotation, a reflection, or a mix. It keeps every length and angle, because \((Q\mathbf x)\cdot(Q\mathbf y) = \mathbf x^\top Q^\top Q\,\mathbf y = \mathbf x\cdot\mathbf y\). Its determinant is \(+1\) (rotation) or \(-1\) (includes a flip), since \(\det(Q)^2=\det(Q^\top Q)=1\).</p>
+  <p>The coordinate formula \(c_i=\mathbf q_i\cdot\mathbf x\) for all \(i\) at once is \(\mathbf c = Q^\top\mathbf x\), and rebuilding is \(\mathbf x = Q\mathbf c\).</p>
+  <p><b>Careful with tall ones.</b> If \(Q\) is 5×2 with orthonormal columns, \(Q^\top Q = I_2\) still holds, but \(QQ^\top\) is a 5×5 matrix that is <em>not</em> the identity: it can't be, since it has rank 2. It turns out to be the projection onto the plane of the two columns. That's the next chapter.</p>
+
+  <h3>Orthogonal subspaces</h3>
+  <p>Whole subspaces can be perpendicular too: every vector in one is orthogonal to every vector in the other. The most important example hides inside every matrix. If \(A\mathbf x=\mathbf 0\), then each row of \(A\) dotted with \(\mathbf x\) gives 0. So the <a href="../linear-algebra/#ch7">null space</a> is perpendicular to every row, and hence to the <b>row space</b> (the span of the rows). In \(\mathbb R^n\) these two fill everything between them: their dimensions add up to \(n\). They are <b>orthogonal complements</b>. Likewise the column space is perpendicular to the null space of \(A^\top\).</p>
+
+  <div class="box example"><h4><span class="tag">Worked example</span>Coordinates in a tilted orthonormal basis</h4>
+  <p>Take \(\mathbf q_1 = (0.6,\ 0.8)\) and \(\mathbf q_2=(-0.8,\ 0.6)\). Check: \(|\mathbf q_1|^2 = 0.36+0.64=1\), \(|\mathbf q_2|^2=1\), and \(\mathbf q_1\cdot\mathbf q_2 = -0.48+0.48=0\). Orthonormal ✓.</p>
+  <p>Find the coordinates of \(\mathbf x = (2, 1)\):</p>
+  <ul><li>\(c_1 = \mathbf q_1\cdot\mathbf x = 1.2+0.8 = 2\)</li>
+  <li>\(c_2 = \mathbf q_2\cdot\mathbf x = -1.6+0.6 = -1\)</li></ul>
+  <p>Check by rebuilding: \(2\mathbf q_1 - \mathbf q_2 = (1.2+0.8,\ 1.6-0.6) = (2, 1)\) ✓. And Pythagoras: \(c_1^2+c_2^2 = 4+1 = 5 = |\mathbf x|^2\) ✓.</p>
+  <p>As a matrix: \(Q=\begin{bmatrix}0.6&amp;-0.8\\0.8&amp;0.6\end{bmatrix}\) is a rotation by about 53°, \(\det Q = 0.36+0.64=1\), and \(\mathbf c = Q^\top\mathbf x\).</p></div>
+
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Orthogonal columns make an orthogonal matrix."</b> The columns also need length 1. \(\begin{bmatrix}1&amp;1\\-1&amp;1\end{bmatrix}\) has perpendicular columns, but \(Q^\top Q = 2I\), not \(I\).</li>
+    <li><b>"\(Q^\top Q=I\) means \(QQ^\top=I\)."</b> Only for square \(Q\). For a tall \(Q\), \(QQ^\top\) is a projection.</li>
+    <li><b>"Orthogonal means independent, and independent means orthogonal."</b> Nonzero orthogonal vectors are always independent, but (1, 0) and (1, 1) are independent and not orthogonal.</li>
+    <li><b>"Uncorrelated features are orthogonal vectors."</b> Only after you subtract each feature's mean. Correlation is the cosine between <em>centred</em> columns.</li>
+  </ul></div>
+
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p><b>Orthogonal initialisation:</b> starting a deep or recurrent network's weight matrices as random orthogonal matrices keeps signals from blowing up or dying as they pass through many layers, because \(Q\) preserves length. <b>Rotary position embeddings (RoPE)</b> in modern transformers rotate query and key vectors by position-dependent 2D rotations, which are orthogonal, so attention scores depend only on relative position. <b>Cosine similarity</b> between embeddings is the dot product of unit vectors: 0 means "unrelated directions". And PCA (chapter 8) hands you an orthonormal basis in which features are uncorrelated.</p></div>
+
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>Are (2, −1) and (1, 2) orthogonal?</p><ol class="opts"><li data-c>Yes, their dot product is 0</li><li>No, their dot product is 4</li><li>No, they have different lengths</li><li>Yes, because both have length √5</li></ol><div class="sol"><p>\(2\cdot1+(-1)\cdot2=0\), so yes. Lengths don't matter for orthogonality (they happen to be equal here, but that isn't the reason).</p></div></div>
+    <div class="q" data-l="1"><p>For which \(k\) is \((1, k, 2)\) orthogonal to \((3, 1, -1)\)?</p><ol class="opts"><li data-c>\(k=-1\)</li><li>\(k=1\)</li><li>\(k=-5\)</li><li>\(k=0\)</li></ol><div class="sol"><p>\(3 + k - 2 = 0\), so \(k=-1\).</p></div></div>
+    <div class="q" data-l="2"><p>With \(\mathbf q_1=\tfrac1{\sqrt2}(1,1)\) and \(\mathbf q_2=\tfrac1{\sqrt2}(1,-1)\), what are the coordinates of \(\mathbf x=(4,2)\)?</p><ol class="opts"><li data-c>\((3\sqrt2,\ \sqrt2)\)</li><li>\((6,\ 2)\)</li><li>\((3,\ 1)\)</li><li>\((\sqrt2,\ 3\sqrt2)\)</li></ol><div class="sol"><p>\(c_1=\mathbf q_1\cdot\mathbf x = 6/\sqrt2 = 3\sqrt2\) and \(c_2 = 2/\sqrt2=\sqrt2\). Check with Pythagoras: \(18+2=20=|\mathbf x|^2\) ✓. Forgetting the \(1/\sqrt2\) gives (6, 2), whose squares add to 40, not 20.</p></div></div>
+    <div class="q" data-l="2"><p>\(Q\) is a 3×3 orthogonal matrix and \(|\mathbf x|=5\). What is \(|Q\mathbf x|\)?</p><ol class="opts"><li data-c>5</li><li>It depends on \(Q\)</li><li>25</li><li>\(5\sqrt3\)</li></ol><div class="sol"><p>\(|Q\mathbf x|^2 = \mathbf x^\top Q^\top Q\mathbf x = \mathbf x^\top\mathbf x = 25\). Rotations and reflections never change length.</p></div></div>
+    <div class="q" data-l="3"><p>Which of these matrices is orthogonal?</p><ol class="opts"><li data-c>\(\begin{bmatrix}0.6&amp;-0.8\\0.8&amp;0.6\end{bmatrix}\)</li><li>\(\begin{bmatrix}1&amp;1\\-1&amp;1\end{bmatrix}\)</li><li>\(\begin{bmatrix}0.6&amp;0.8\\0.8&amp;0.6\end{bmatrix}\)</li><li>\(\begin{bmatrix}1&amp;0\\1&amp;1\end{bmatrix}\)</li></ol><div class="sol"><p>The first has unit columns with dot product \(-0.48+0.48=0\). The second has perpendicular columns of length \(\sqrt2\) (not unit). The third has unit columns but their dot product is \(0.96\neq0\). The fourth is a shear.</p></div></div>
+    <div class="q" data-l="3"><p>\(Q\) is 5×2 with orthonormal columns. Which statement is true?</p><ol class="opts"><li data-c>\(Q^\top Q = I_2\)</li><li>\(QQ^\top = I_5\)</li><li>\(Q\) is invertible</li><li>\(\det Q=\pm1\)</li></ol><div class="sol"><p>\(Q^\top Q\) holds the dot products of the columns, so it's \(I_2\). \(QQ^\top\) is 5×5 with rank 2, so it can't be \(I_5\). A non-square matrix has no inverse and no determinant.</p></div></div>
+    <div class="q" data-l="4"><p>If \(A\mathbf x=\mathbf 0\), then \(\mathbf x\) is guaranteed to be orthogonal to…</p><ol class="opts"><li data-c>every row of \(A\)</li><li>every column of \(A\)</li><li>the column space of \(A\)</li><li>only the first row of \(A\)</li></ol><div class="sol"><p>Entry \(i\) of \(A\mathbf x\) is (row \(i\))·\(\mathbf x\). All of them are 0, so \(\mathbf x\) is perpendicular to every row and to the whole row space. Columns live in a different space when \(A\) isn't square, so "orthogonal to the columns" doesn't even make sense in general.</p></div></div>
+    <div class="q" data-l="4"><p>\(Q_1\) and \(Q_2\) are orthogonal \(n\times n\) matrices. Is the product \(Q_1Q_2\) orthogonal?</p><ol class="opts"><li data-c>Always: \((Q_1Q_2)^\top(Q_1Q_2)=Q_2^\top Q_1^\top Q_1Q_2 = I\)</li><li>Only if \(Q_1Q_2=Q_2Q_1\)</li><li>Only if both are rotations</li><li>Never, because the columns get mixed</li></ol><div class="sol"><p>\((Q_1Q_2)^\top = Q_2^\top Q_1^\top\), and the middle \(Q_1^\top Q_1\) collapses to \(I\). Geometrically: doing one length-preserving map after another preserves length. (Two reflections make a rotation, which is still orthogonal.)</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="linear-algebra-2-ch1a"></div>
+  <div class="quizscore" data-sec="ch1"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch1"> Mark chapter 1 as done</label>
+</section>

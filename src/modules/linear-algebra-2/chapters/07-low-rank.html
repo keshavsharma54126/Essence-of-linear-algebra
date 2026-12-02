@@ -1,0 +1,55 @@
+<!-- ===================== CHAPTER 7 ===================== -->
+<section class="chapter" id="ch7" data-toc="7 · Low-rank approximation" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 7</div><h2>Low-rank approximation (Eckart–Young) and image compression</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=xy3QyyhiuY4" target="_blank" rel="noopener"><span class="play"></span>Watch: SVD matrix approximation (Steve Brunton)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=QQ8vxj-9OfQ" target="_blank" rel="noopener"><span class="play"></span>Watch: SVD image compression (Steve Brunton)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=Y4f7K9XF04k" target="_blank" rel="noopener"><span class="play"></span>Watch: Eckart–Young, the closest rank-k matrix (MIT 18.065, Gilbert Strang)</a></header>
+  <p class="tldr">The SVD writes a matrix as a sum of rank-one layers, \(\sigma_1\mathbf u_1\mathbf v_1^\top+\sigma_2\mathbf u_2\mathbf v_2^\top+\dots\), sorted from most to least important. Keeping the first \(k\) layers gives the best possible rank-\(k\) approximation (the Eckart–Young theorem), and the error is exactly the singular values you threw away.</p>
+
+  <h3>A matrix is a stack of rank-one layers</h3>
+  <p>Multiply out \(U\Sigma V^\top\) column-times-row and you get</p>
+  \[A = \sigma_1\,\mathbf u_1\mathbf v_1^\top + \sigma_2\,\mathbf u_2\mathbf v_2^\top + \dots + \sigma_r\,\mathbf u_r\mathbf v_r^\top.\]
+  <p>Each \(\mathbf u_i\mathbf v_i^\top\) is an <b>outer product</b>: a whole \(m\times n\) matrix built from one column and one row. Every row of it is a multiple of \(\mathbf v_i^\top\) and every column a multiple of \(\mathbf u_i\), so it has rank 1. If \(A\) is a grayscale image, each layer is a "plaid" pattern: a fixed row profile, faded up and down by a column profile. The \(\sigma\)'s say how loud each layer is, and they're sorted.</p>
+  <p>The <b>rank-\(k\) truncation</b> keeps the first \(k\) layers:</p>
+  \[A_k = \sum_{i=1}^{k}\sigma_i\mathbf u_i\mathbf v_i^\top = U_k\Sigma_kV_k^\top,\]
+  <p>where \(U_k\) and \(V_k\) are the first \(k\) columns. Storing it takes \(k\) columns of length \(m\), \(k\) rows of length \(n\) and \(k\) numbers: \(k(m+n+1)\) numbers instead of \(mn\).</p>
+  <h3>Eckart–Young: you can't do better</h3>
+  <p>The remarkable fact is that this greedy choice is optimal. Among <em>all</em> matrices \(B\) of rank at most \(k\),</p>
+  \[\|A-A_k\|_2 = \sigma_{k+1},\qquad \|A-A_k\|_F=\sqrt{\sigma_{k+1}^2+\sigma_{k+2}^2+\dots+\sigma_r^2},\]
+  <p>and no rank-\(k\) \(B\) has a smaller error in either norm. Here \(\|\cdot\|_2\) is the largest stretch (chapter 6) and \(\|\cdot\|_F\) is the <b>Frobenius norm</b>, the square root of the sum of all squared entries, which also equals \(\sqrt{\sum\sigma_i^2}\). So the error of the best rank-\(k\) approximation is read straight off the discarded singular values, and</p>
+  \[\text{fraction of "energy" kept} = \frac{\sigma_1^2+\dots+\sigma_k^2}{\sigma_1^2+\dots+\sigma_r^2}.\]
+  <p>Real data usually has a fast-decaying spectrum: a few big singular values carrying the structure, then a long tail of small ones that is mostly noise or fine detail. That's why low-rank approximations work so well, and why truncating can even <em>remove</em> noise.</p>
+  <figure class="fig" data-fig="la2Compress"><figcaption>A 48×48 grayscale picture (left) and its rank-\(k\) approximation (right), computed with an SVD right here in your browser. Slide \(k\) and watch the picture build up layer by layer; the bar chart shows the singular values, with the kept ones highlighted. <b>Show layer k only</b> displays the single rank-one plaid \(\sigma_k\mathbf u_k\mathbf v_k^\top\). <b>Add noise</b> shows that small \(k\) keeps the shape and drops much of the noise.</figcaption></figure>
+
+  <div class="box example"><h4><span class="tag">Worked example</span>How much does truncation cost?</h4>
+  <p>Suppose a 3×3 matrix has singular values 6, 3, 2.</p>
+  <ul><li>Best rank-1 approximation: spectral error \(\sigma_2=3\), Frobenius error \(\sqrt{3^2+2^2}=\sqrt{13}\approx3.61\). Energy kept: \(36/(36+9+4)=36/49\approx73.5\%\).</li>
+  <li>Best rank-2: spectral error 2, Frobenius error 2, energy kept \(45/49\approx91.8\%\).</li></ul>
+  <p>Now an image: a 512×512 grayscale picture with \(k=50\). Storage \(50\times(512+512+1)=51{,}250\) numbers instead of \(262{,}144\): about 19.6% of the original. For photos, \(k=50\) usually looks nearly perfect. (JPEG does better with a different transform, but the idea of keeping the big coefficients is the same.)</p></div>
+
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Rank-\(k\) means keeping \(k\) rows or \(k\) columns of the picture."</b> Every layer covers the whole matrix. \(A_1\) is a blurry version of the entire image, not its first row.</li>
+    <li><b>"Low rank always saves space."</b> Only when \(k(m+n+1)&lt;mn\). For a 100×100 matrix, \(k=50\) already costs more than the original.</li>
+    <li><b>"The error is the first dropped singular value in every norm."</b> In the spectral norm, yes. The Frobenius error is the root-sum-square of <em>all</em> the dropped ones.</li>
+    <li><b>"You could pick better layers by hand."</b> Eckart–Young says no: for these norms no rank-\(k\) matrix beats \(A_k\).</li>
+  </ul></div>
+
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p><b>Model compression:</b> replace a dense weight matrix \(W\) (\(m\times n\)) by its truncated SVD, i.e. two thin layers \(U_k\Sigma_k\) and \(V_k^\top\), cutting parameters and compute from \(mn\) to \(k(m+n)\). <b>LoRA</b> (chapter 12) trains only a low-rank update. <b>Recommender systems</b> assume the user–item ratings matrix is approximately low-rank. <b>Denoising</b> and <b>matrix completion</b> rely on signals being low-rank while noise is spread over all singular values. Attention matrices, embedding tables and gradients are often approximately low-rank too, which methods like Linformer and GaLore exploit.</p></div>
+
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>How many numbers does a rank-10 SVD approximation of a 100×200 matrix need (\(U_k\), \(V_k\) and the \(\sigma\)'s)?</p><ol class="opts"><li data-c>3,010</li><li>20,000</li><li>3,000</li><li>2,000</li></ol><div class="sol"><p>\(k(m+n+1)=10\times301=3010\), versus 20,000 for the full matrix. (3,000 forgets the 10 singular values; you could also fold them into \(U_k\) and store 3,000.)</p></div></div>
+    <div class="q" data-l="2"><p>\(A\) has singular values 6, 3, 2. What is \(\|A-A_1\|_2\), the spectral-norm error of the best rank-1 approximation?</p><ol class="opts"><li data-c>3</li><li>6</li><li>\(\sqrt{13}\)</li><li>5</li></ol><div class="sol"><p>Eckart–Young: \(\sigma_2=3\). The leftover \(3\mathbf u_2\mathbf v_2^\top+2\mathbf u_3\mathbf v_3^\top\) stretches by at most 3.</p></div></div>
+    <div class="q" data-l="2"><p>Same \(A\). What is the Frobenius error \(\|A-A_1\|_F\)?</p><ol class="opts"><li data-c>\(\sqrt{13}\approx3.61\)</li><li>5</li><li>3</li><li>13</li></ol><div class="sol"><p>\(\sqrt{\sigma_2^2+\sigma_3^2}=\sqrt{9+4}\). Adding them (5) isn't how norms of perpendicular pieces combine; 13 forgets the square root.</p></div></div>
+    <div class="q" data-l="3"><p>Same \(A\). What fraction of the squared Frobenius norm ("energy") does \(A_2\) keep?</p><ol class="opts"><li data-c>45/49 ≈ 91.8%</li><li>9/11 ≈ 81.8%</li><li>36/49 ≈ 73.5%</li><li>2/3 ≈ 66.7%</li></ol><div class="sol"><p>\((36+9)/(36+9+4)=45/49\). Using the unsquared \(\sigma\)'s gives (6+3)/11, which isn't energy. 36/49 is what \(A_1\) keeps.</p></div></div>
+    <div class="q" data-l="3"><p>What does the Eckart–Young theorem say?</p><ol class="opts"><li data-c>No matrix of rank \(\le k\) is closer to \(A\) than \(A_k\), in the spectral or Frobenius norm</li><li>\(A_k\) equals \(A\) whenever \(k\ge1\)</li><li>Every matrix has rank at most \(k\)</li><li>The singular values of \(A_k\) are \(\sigma_{k+1},\dots,\sigma_r\)</li></ol><div class="sol"><p>Truncating the SVD is the optimal rank-\(k\) approximation. The singular values of \(A_k\) are the <em>first</em> \(k\); those of \(A-A_k\) are the rest.</p></div></div>
+    <div class="q" data-l="3"><p>For a 100×100 matrix, what is the smallest \(k\) at which storing \(k(m+n+1)\) numbers no longer saves space?</p><ol class="opts"><li data-c>50</li><li>100</li><li>49</li><li>10</li></ol><div class="sol"><p>Need \(201k\ge10{,}000\), so \(k\ge49.75\). At \(k=49\): 9,849 (still saves). At \(k=50\): 10,050 (more than the original).</p></div></div>
+    <div class="q" data-l="4"><p>What are the singular values of the rank-one matrix \(\begin{bmatrix}3&amp;4\\6&amp;8\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}\begin{bmatrix}3&amp;4\end{bmatrix}\)?</p><ol class="opts"><li data-c>\(5\sqrt5\approx11.18\) and 0</li><li>11 and 0</li><li>5 and \(\sqrt5\)</li><li>3 and 8</li></ol><div class="sol"><p>\(\mathbf x\mathbf y^\top = |\mathbf x||\mathbf y|\,\hat{\mathbf x}\hat{\mathbf y}^\top\), so \(\sigma_1=|\mathbf x||\mathbf y|=\sqrt5\cdot5\) and the other is 0. Check with Frobenius: \(\sqrt{9+16+36+64}=\sqrt{125}=5\sqrt5\) ✓. (11 is the trace, which is the nonzero eigenvalue, not the singular value.)</p></div></div>
+    <div class="q" data-l="4"><p>You compress a photo with \(k=1\). What does the result look like?</p><ol class="opts"><li data-c>A "plaid" image: every row is a scaled copy of the same row pattern</li><li>The first row of the photo, repeated</li><li>A single-colour image of the average brightness</li><li>The photo at a lower resolution, with square pixels</li></ol><div class="sol"><p>\(A_1=\sigma_1\mathbf u_1\mathbf v_1^\top\): row \(i\) is \(\sigma_1u_{1i}\mathbf v_1^\top\), so all rows share the shape \(\mathbf v_1^\top\), just brighter or darker. It captures the dominant horizontal and vertical structure of the whole picture, not any single row.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="linear-algebra-2-ch7a"></div>
+  <div class="quizscore" data-sec="ch7"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch7"> Mark chapter 7 as done</label>
+</section>

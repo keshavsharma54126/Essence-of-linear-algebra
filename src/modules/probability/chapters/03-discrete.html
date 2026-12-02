@@ -1,0 +1,48 @@
+<!-- ===================== CHAPTER 3 ===================== -->
+<section class="chapter" id="ch3" data-toc="3 · Bernoulli, binomial, categorical" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 3</div><h2>Discrete distributions: Bernoulli, binomial and categorical</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=8idr1WZ1A7Q" target="_blank" rel="noopener"><span class="play"></span>Watch: Binomial distributions | Probabilities of probabilities (3Blue1Brown)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=J8jNoF-K8E8" target="_blank" rel="noopener"><span class="play"></span>Watch: The binomial distribution, clearly explained (StatQuest)</a></header>
+  <p class="tldr">Three distributions cover most of the discrete randomness in ML. A Bernoulli is one yes/no trial, a binomial counts the yeses in n independent trials, and a categorical picks one of K classes. Every classifier outputs one of these.</p>
+  <h3>Bernoulli: one coin flip</h3>
+  <p>A <b>Bernoulli</b> random variable takes the value 1 ("success") with probability \(p\) and 0 with probability \(1-p\). Click or no click, spam or not, the pixel is on or off. One compact formula covers both cases:</p>
+  \[P(X = x) = p^x (1-p)^{1-x}, \qquad x \in \{0, 1\}.\]
+  <p>Plug in \(x = 1\) and you get \(p\); plug in \(x = 0\) and you get \(1-p\). This trick of using the exponent as a switch looks like a gimmick now, but its logarithm, \(x \log p + (1-x)\log(1-p)\), is the binary cross-entropy loss you'll meet in chapter 12.</p>
+  <h3>Binomial: counting successes</h3>
+  <p>Repeat a Bernoulli trial \(n\) times independently and count the successes. That count \(X\) is <b>binomial</b>, \(X \sim \text{Binomial}(n, p)\). Any particular sequence with \(k\) successes, like SSF…S, has probability \(p^k(1-p)^{n-k}\) by independence, and there are \(\binom nk = \frac{n!}{k!(n-k)!}\) such sequences, so</p>
+  \[P(X = k) = \binom nk p^k (1-p)^{n-k}.\]
+  <p>Its mean is \(np\) and its variance is \(np(1-p)\) (chapter 4 shows why: a binomial is a sum of \(n\) independent Bernoullis, and means and variances of independent pieces add). As \(n\) grows the histogram gets wider in absolute terms, about \(\sqrt n\), but narrower relative to \(n\), and it starts to look like a bell curve. That's the central limit theorem knocking (chapter 6).</p>
+  <p>3Blue1Brown's video asks a lovely question with this: a seller with 10 reviews, all positive, versus one with 48 positive out of 50. Which is better? The binomial tells you how likely each record is <em>for each possible true rate</em> \(p\), which turns the question around into "what should I believe about \(p\)?" We'll answer that in chapters 8 and 9.</p>
+  <h3>Categorical: one of K classes</h3>
+  <p>A <b>categorical</b> distribution generalises the Bernoulli to \(K\) outcomes: class \(k\) has probability \(p_k\), with \(p_k \ge 0\) and \(\sum_k p_k = 1\). Writing the outcome as a <b>one-hot</b> vector \(\mathbf y\) (all zeros except a 1 in position \(k\)) gives the same exponent trick:</p>
+  \[P(\mathbf y) = \prod_{k=1}^K p_k^{\,y_k}.\]
+  <p>Only the factor for the actual class survives; all the others are raised to the power 0. The count version, "how many of each class in \(n\) draws", is the <b>multinomial</b>, which is to the categorical what the binomial is to the Bernoulli.</p>
+  <figure class="fig" data-fig="probBinom"><figcaption>Bars show Binomial(n, p). Move n and p: the mean (dashed) sits at np and the spread is √(np(1−p)), widest at p = 0.5. The gold bars are the tail P(X ≥ k). <b>Simulate</b> runs 500 real experiments; the purple dots are how often each count came up, and they sit near the bar tops.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>A model answers 10 questions</h4>
+  <p>A model gets each question right with probability 0.95, independently. Let \(X\) be the number right out of 10.</p>
+  <ul><li>\(P(X = 10) = 0.95^{10} \approx 0.599\). Even a 95% model gets a perfect score only 60% of the time.</li>
+  <li>\(P(X = 9) = \binom{10}{9}\,0.95^9\,0.05 = 10 \times 0.6302 \times 0.05 \approx 0.315\).</li>
+  <li>\(P(X \ge 9) \approx 0.599 + 0.315 = 0.914\).</li>
+  <li>Mean \(np = 9.5\), variance \(np(1-p) = 10 \times 0.95 \times 0.05 = 0.475\), standard deviation \(\approx 0.69\).</li></ul></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"The most likely count is the only likely count."</b> For Binomial(100, 0.5), the single most likely value, 50, has probability only about 8%. Each exact value is unlikely; ranges are what carry the probability.</li>
+    <li><b>"Binomial works for any repeated trials."</b> It needs a fixed \(n\), independent trials and the same \(p\) every time. Drawing cards without replacement breaks independence.</li>
+    <li><b>"Categorical labels are numbers, so class 3 is 'more' than class 1."</b> The indices are names. That's why we one-hot encode them rather than feeding 1, 2, 3 to a model as if they were measurements.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p>A binary classifier with a sigmoid output is a <b>Bernoulli</b> model: it outputs \(p = P(y = 1 \mid \mathbf x)\). A multi-class classifier with a softmax output is a <b>categorical</b> model: it outputs \(p_1, \ldots, p_K\). A language model is a categorical distribution over a vocabulary of maybe 100 000 tokens, produced once per position. Dropout zeroes each unit with an independent Bernoulli draw. And the binomial tells you how much an accuracy measured on \(n\) test examples can wobble: its standard deviation is \(\sqrt{p(1-p)/n}\), so 1000 test examples pin a 90% accuracy down only to about ±1%.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>\(X\) is Bernoulli with \(p = 0.3\). What is \(P(X = 0)\)?</p><ol class="opts"><li data-c>0.7</li><li>0.3</li><li>0</li><li>0.21</li></ol><div class="sol"><p>\(P(X=0) = (1-p) = 0.7\). From the formula: \(0.3^0 \times 0.7^1 = 0.7\).</p></div></div>
+    <div class="q" data-l="1"><p>A categorical distribution over 4 classes has \(p_1 = 0.1\), \(p_2 = 0.2\), \(p_3 = 0.3\). What is \(p_4\)?</p><ol class="opts"><li data-c>0.4</li><li>0.25</li><li>0.6</li><li>It can be any number between 0 and 1</li></ol><div class="sol"><p>The probabilities must add to 1: \(1 - 0.1 - 0.2 - 0.3 = 0.4\).</p></div></div>
+    <div class="q" data-l="2"><p>\(X \sim \text{Binomial}(4, 0.5)\). What is \(P(X = 2)\)?</p><ol class="opts"><li data-c>0.375</li><li>0.5</li><li>0.25</li><li>0.0625</li></ol><div class="sol"><p>\(\binom42 (0.5)^2(0.5)^2 = 6/16 = 0.375\). (0.0625 is one particular sequence, forgetting the 6 ways to arrange it.)</p></div></div>
+    <div class="q" data-l="2"><p>\(X \sim \text{Binomial}(20, 0.25)\). What are its mean and variance?</p><ol class="opts"><li data-c>5 and 3.75</li><li>5 and 5</li><li>5 and 0.1875</li><li>0.25 and 3.75</li></ol><div class="sol"><p>Mean \(np = 20 \times 0.25 = 5\); variance \(np(1-p) = 5 \times 0.75 = 3.75\). (0.1875 is the variance of a single trial.)</p></div></div>
+    <div class="q" data-l="3"><p>Each incoming email is spam with probability 0.1, independently. In a batch of 10 emails, what is the probability that none is spam?</p><ol class="opts"><li data-c>\(0.9^{10} \approx 0.349\)</li><li>\(0.9\)</li><li>\(1 - 0.1^{10}\)</li><li>\(0.1^{10}\)</li></ol><div class="sol"><p>"None spam" means all 10 independent emails are not spam: \(0.9^{10} \approx 0.349\). It's the \(k = 0\) term of Binomial(10, 0.1).</p></div></div>
+    <div class="q" data-l="3"><p>For which \(p\) is the variance of a Bernoulli(\(p\)) largest, and what is that variance?</p><ol class="opts"><li data-c>\(p = 0.5\), variance 0.25</li><li>\(p = 1\), variance 1</li><li>\(p = 0.5\), variance 0.5</li><li>Every \(p\) gives the same variance</li></ol><div class="sol"><p>\(p(1-p)\) is a downward parabola with its peak at \(p = 0.5\), where it equals 0.25. At \(p = 0\) or \(1\) the outcome is certain and the variance is 0: maximum uncertainty is a fair coin.</p></div></div>
+    <div class="q" data-l="4"><p>A model gets each of 5 questions right with probability 0.8, independently. What is the probability it gets at least 4 right?</p><ol class="opts"><li data-c>0.737</li><li>0.410</li><li>0.328</li><li>0.800</li></ol><div class="sol"><p>\(P(X=4) = \binom54 0.8^4 \times 0.2 = 5 \times 0.4096 \times 0.2 = 0.4096\), and \(P(X=5) = 0.8^5 = 0.32768\). Add them: \(0.73728 \approx 0.737\). The other options are each piece on its own, or the per-question rate.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="probability-ch3a"></div>
+  <div class="quizscore" data-sec="ch3"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch3"> Mark chapter 3 as done</label>
+</section>

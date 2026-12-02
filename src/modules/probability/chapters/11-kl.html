@@ -1,0 +1,52 @@
+<!-- ===================== CHAPTER 11 ===================== -->
+<section class="chapter" id="ch11" data-toc="11 · Cross-entropy & KL divergence" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 11</div><h2>Cross-entropy and KL divergence</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=ErfnhcEV1O8" target="_blank" rel="noopener"><span class="play"></span>Watch: A short introduction to entropy, cross-entropy and KL-divergence (Aurélien Géron)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=SxGYPqCgJWM" target="_blank" rel="noopener"><span class="play"></span>Watch: Intuitively understanding the KL divergence (Adian Liusie)</a></header>
+  <p class="tldr">Cross-entropy H(p, q) is the average surprise when reality follows p but you predict with q. It's never less than the entropy H(p), and the gap is the KL divergence, D_KL(p‖q): the price of believing the wrong distribution. KL is zero only when q = p, and it isn't symmetric.</p>
+  <p>Chapter 10 measured the surprise of a distribution against itself. In ML there are always two distributions: the true one, \(p\) (where the data really comes from), and the model's, \(q\) (what we predict). When an outcome \(x\) happens, we are surprised by \(-\log q(x)\), because \(q\) is what we believed. Averaging over what actually happens gives the <b>cross-entropy</b>:</p>
+  \[H(p, q) = \mathbb E_{x \sim p}[-\log q(x)] = -\sum_x p(x)\log q(x).\]
+  <p>In coding terms: if you design a code that's optimal for \(q\) (about \(-\log_2 q(x)\) bits for symbol \(x\)) but the symbols actually come from \(p\), then \(H(p, q)\) is your average code length.</p>
+  <p>You can never do better than coding for the truth: \(H(p, q) \ge H(p)\), with equality only when \(q = p\) (this is called Gibbs' inequality). The extra cost is the <b>Kullback–Leibler divergence</b>:</p>
+  \[D_{\mathrm{KL}}(p\,\|\,q) = H(p, q) - H(p) = \sum_x p(x)\log\frac{p(x)}{q(x)} \;\ge\; 0.\]
+  <p>KL measures how different \(q\) is from \(p\), in a specific sense: the expected extra surprise (or extra bits) from using \(q\) when the truth is \(p\).</p>
+  <h3>Three properties worth remembering</h3>
+  <ul>
+    <li><b>It's zero exactly when the distributions match</b>, and positive otherwise.</li>
+    <li><b>It isn't symmetric</b>: \(D_{\mathrm{KL}}(p\,\|\,q) \ne D_{\mathrm{KL}}(q\,\|\,p)\) in general. So it's a "divergence", not a true distance. The two directions ask different questions: \(D_{\mathrm{KL}}(p\|q)\) averages over \(p\), so it heavily punishes \(q\) for being small where \(p\) is large; \(D_{\mathrm{KL}}(q\|p)\) averages over \(q\), so it punishes \(q\) for putting mass where \(p\) has little.</li>
+    <li><b>It can be infinite.</b> If \(q(x) = 0\) for an outcome that \(p\) says can happen, then \(-\log q(x) = \infty\): you said it was impossible, and it happened. That's why models should never assign exactly zero probability.</li>
+  </ul>
+  <p>The asymmetry matters when you fit \(q\) to \(p\). Minimising <b>forward KL</b> \(D_{\mathrm{KL}}(p\|q)\) makes \(q\) "cover" everywhere \(p\) has mass, spreading out if it must (mode-covering). Minimising <b>reverse KL</b> \(D_{\mathrm{KL}}(q\|p)\) makes \(q\) avoid places \(p\) doesn't go, so it may lock onto a single peak (mode-seeking).</p>
+  <h3>Why cross-entropy is the classification loss</h3>
+  <p>When we train a model \(q_\theta\), the truth \(p\) is fixed, so \(H(p)\) is a constant. Therefore</p>
+  \[\arg\min_\theta H(p, q_\theta) = \arg\min_\theta \big[H(p) + D_{\mathrm{KL}}(p\,\|\,q_\theta)\big] = \arg\min_\theta D_{\mathrm{KL}}(p\,\|\,q_\theta).\]
+  <p>Minimising cross-entropy <em>is</em> minimising KL from the truth to the model. And when \(p\) is the empirical distribution of the training data, \(H(p, q_\theta) = -\frac1n\sum_i \log q_\theta(x_i)\) is exactly the average negative log-likelihood from chapter 8. Three names, one objective: <b>minimise cross-entropy = minimise KL = maximise likelihood</b>.</p>
+  <figure class="fig" data-fig="probKL"><figcaption>Gold bars are the true distribution p, purple bars are the model q; drag either set of bar tops. The readout shows H(p), the cross-entropy H(p, q), and the KL divergence in both directions. Press <b>Make q = p</b> to get KL = 0, then <b>Swap p and q</b> to see the two directions disagree. <b>q nearly misses outcome 1</b> shows how fast D_KL(p‖q) explodes when q puts almost no mass where p does.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>A fair coin, modelled badly</h4>
+  <p>Truth \(p = (0.5, 0.5)\), model \(q = (0.9, 0.1)\), in bits.</p>
+  <ul><li>\(H(p) = 1\) bit.</li>
+  <li>\(H(p, q) = -0.5\log_2 0.9 - 0.5\log_2 0.1 \approx 0.5(0.152) + 0.5(3.322) = 1.737\) bits.</li>
+  <li>\(D_{\mathrm{KL}}(p\,\|\,q) = 1.737 - 1 = 0.737\) bits.</li>
+  <li>The other direction: \(D_{\mathrm{KL}}(q\,\|\,p) = 0.9\log_2\frac{0.9}{0.5} + 0.1\log_2\frac{0.1}{0.5} \approx 0.763 - 0.232 = 0.531\) bits. Different, as promised.</li></ul></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"KL divergence is a distance."</b> It's not symmetric and doesn't satisfy the triangle inequality. Always say which direction you mean.</li>
+    <li><b>"Cross-entropy and KL are different objectives."</b> For a fixed target \(p\) they differ by the constant \(H(p)\), so they have the same minimiser and the same gradients with respect to the model.</li>
+    <li><b>"A cross-entropy loss of 0 is the goal."</b> Only if the labels are certain (one-hot). With genuinely noisy labels the best possible cross-entropy is \(H(p) > 0\).</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p>The cross-entropy loss of every classifier and language model is this chapter. <b>Knowledge distillation</b> trains a small student to match a big teacher's soft predictions by minimising KL between them. <b>VAEs</b> add a KL term keeping the encoder's distribution close to a Gaussian prior. <b>RLHF</b> and related fine-tuning methods add a KL penalty that stops the tuned model from drifting too far from the original. Policy-gradient methods like TRPO and PPO limit how much KL each update may change the policy. And variational inference, which approximates intractable posteriors, works by minimising a reverse KL.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>What is \(D_{\mathrm{KL}}(p\,\|\,p)\)?</p><ol class="opts"><li data-c>0</li><li>\(H(p)\)</li><li>1</li><li>It depends on \(p\)</li></ol><div class="sol"><p>Every term is \(p(x)\log\frac{p(x)}{p(x)} = p(x)\log 1 = 0\). A distribution doesn't diverge from itself.</p></div></div>
+    <div class="q" data-l="1"><p>Which inequality always holds?</p><ol class="opts"><li data-c>\(H(p, q) \ge H(p)\)</li><li>\(H(p, q) \le H(p)\)</li><li>\(D_{\mathrm{KL}}(p\,\|\,q) \le 0\)</li><li>\(H(p, q) = H(q, p)\)</li></ol><div class="sol"><p>Coding with the wrong distribution can only cost extra bits: \(H(p,q) = H(p) + D_{\mathrm{KL}}(p\|q)\) with \(D_{\mathrm{KL}} \ge 0\).</p></div></div>
+    <div class="q" data-l="2"><p>The true label is one-hot, \(p = (1, 0)\), and the model predicts \(q = (0.25, 0.75)\). What is the cross-entropy \(H(p, q)\) in bits?</p><ol class="opts"><li data-c>2 bits</li><li>0.415 bits</li><li>0.25 bits</li><li>0.811 bits</li></ol><div class="sol"><p>Only the true class counts: \(-1 \cdot \log_2 0.25 = 2\) bits. With a one-hot target, cross-entropy is just the surprise of the correct answer. (0.415 is \(-\log_2 0.75\), the surprise of the wrong class.)</p></div></div>
+    <div class="q" data-l="2"><p>\(p = (0.5, 0.5)\) and \(q = (0.25, 0.75)\). What is \(D_{\mathrm{KL}}(p\,\|\,q)\) in bits?</p><ol class="opts"><li data-c>About 0.208</li><li>About 0.189</li><li>About 1.208</li><li>0</li></ol><div class="sol"><p>\(0.5\log_2\frac{0.5}{0.25} + 0.5\log_2\frac{0.5}{0.75} = 0.5(1) + 0.5(-0.585) \approx 0.208\). (1.208 is the cross-entropy \(H(p,q)\); 0.189 is the other direction.)</p></div></div>
+    <div class="q" data-l="3"><p>Same \(p = (0.5, 0.5)\) and \(q = (0.25, 0.75)\). What is \(D_{\mathrm{KL}}(q\,\|\,p)\) in bits?</p><ol class="opts"><li data-c>About 0.189</li><li>About 0.208, the same as \(D_{\mathrm{KL}}(p\,\|\,q)\)</li><li>About −0.208</li><li>About 0.811</li></ol><div class="sol"><p>\(0.25\log_2\frac{0.25}{0.5} + 0.75\log_2\frac{0.75}{0.5} = -0.25 + 0.75(0.585) \approx 0.189\). Close to, but not equal to, the forward direction: KL isn't symmetric, and it's never negative. (0.811 is \(H(q)\).)</p></div></div>
+    <div class="q" data-l="3"><p>A model assigns probability exactly 0 to an outcome that actually happens 10% of the time. What is \(D_{\mathrm{KL}}(p\,\|\,q)\)?</p><ol class="opts"><li data-c>Infinite</li><li>0.1 times something finite</li><li>0, because the outcome is rare</li><li>Undefined but treated as 0</li></ol><div class="sol"><p>That outcome contributes \(0.1 \times \log\frac{0.1}{0} = \infty\). The model said "impossible" and was wrong, so its expected surprise is unbounded. This is why softmax outputs are never exactly 0.</p></div></div>
+    <div class="q" data-l="4"><p>Soft targets \(p = (0.7, 0.2, 0.1)\) (say, a teacher's predictions in distillation). Among all model outputs \(q\), which minimises the cross-entropy \(H(p, q)\), and what is the minimum?</p><ol class="opts"><li data-c>\(q = p\), and the minimum is \(H(p) \approx 1.157\) bits</li><li>\(q = (1, 0, 0)\), and the minimum is 0</li><li>\(q = (1/3, 1/3, 1/3)\), and the minimum is \(\log_2 3\)</li><li>\(q = p\), and the minimum is 0</li></ol><div class="sol"><p>\(H(p,q) = H(p) + D_{\mathrm{KL}}(p\|q)\), and KL is zero only at \(q = p\). The minimum is \(H(p) = -0.7\log_2 0.7 - 0.2\log_2 0.2 - 0.1\log_2 0.1 \approx 0.360 + 0.464 + 0.332 = 1.157\) bits, not 0, because the targets themselves are uncertain. \(q = (1,0,0)\) would give infinite cross-entropy.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="probability-ch11a"></div>
+  <div class="quizscore" data-sec="ch11"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch11"> Mark chapter 11 as done</label>
+</section>

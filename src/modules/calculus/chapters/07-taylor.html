@@ -1,0 +1,56 @@
+<!-- ===================== CHAPTER 7 ===================== -->
+<section class="chapter" id="ch7" data-toc="7 · Taylor series" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 7</div><h2>Higher-order derivatives and Taylor series</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=BLkz5LGWihw" target="_blank" rel="noopener"><span class="play"></span>Watch: Higher order derivatives (3Blue1Brown)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=3d6DsjIBzJ4" target="_blank" rel="noopener"><span class="play"></span>Watch: Taylor series (3Blue1Brown)</a></header>
+  <p class="tldr">The second derivative measures how the slope itself changes: curvature. Stacking derivatives lets you build a polynomial that matches a function's value, slope, curvature and more at one point; that's a Taylor polynomial. The quadratic version is the model behind Newton's method and second-order optimisation, and Taylor expansions explain many approximations used in ML.</p>
+  <p>The derivative \(f'\) is itself a function, so you can differentiate it again. The result, \(f''\), is the <b>second derivative</b>: the rate of change of the slope. If \(s(t)\) is position, \(s'\) is velocity and \(s''\) is acceleration.</p>
+  <p>On a graph, \(f''\) is <b>curvature</b> (strictly, "bendiness"):</p>
+  <ul>
+    <li>\(f''>0\): the slope is increasing, the graph bends upward like a bowl (convex). A flat point here is a <b>minimum</b>.</li>
+    <li>\(f''\lt0\): the slope is decreasing, the graph bends downward like a dome. A flat point is a <b>maximum</b>.</li>
+    <li>\(f''=0\): no bending at that point, possibly an inflection, where the bend switches direction.</li>
+  </ul>
+  <p>That gives the <b>second-derivative test</b>: at a point where \(f'(a)=0\), the sign of \(f''(a)\) tells you whether you're at the bottom of a valley or the top of a hill. You can keep going: \(f'''\), \(f^{(4)}\), and so on.</p>
+  <h3>Taylor polynomials: copy the derivatives</h3>
+  <p>Suppose you want a simple polynomial \(P(x)\) that imitates a complicated \(f(x)\) near \(x=a\). Make it agree in more and more ways:</p>
+  <ul>
+    <li>Same value: \(P(x)=f(a)\). (A flat line.)</li>
+    <li>Same slope too: add \(f'(a)(x-a)\). (The tangent line, chapter 1's linear approximation.)</li>
+    <li>Same curvature too: add \(\frac{f''(a)}{2}(x-a)^2\). The \(\frac12\) is there because \(\frac{d^2}{dx^2}(x-a)^2=2\), and we want the second derivative of the new term to be exactly \(f''(a)\).</li>
+  </ul>
+  <p>In general, the term \(c_n(x-a)^n\) has \(n\)-th derivative \(n!\,c_n\), so to match \(f^{(n)}(a)\) we need \(c_n=\frac{f^{(n)}(a)}{n!}\). The <b>Taylor polynomial</b> of degree \(n\) is</p>
+  \[P_n(x)=f(a)+f'(a)(x-a)+\frac{f''(a)}{2!}(x-a)^2+\frac{f'''(a)}{3!}(x-a)^3+\dots+\frac{f^{(n)}(a)}{n!}(x-a)^n.\]
+  <p>Around \(a=0\), three famous ones (each a direct consequence of the derivative rules):</p>
+  \[e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots\qquad \sin x=x-\frac{x^3}{3!}+\frac{x^5}{5!}-\cdots\qquad \cos x=1-\frac{x^2}{2!}+\frac{x^4}{4!}-\cdots\]
+  <p>For these, adding terms forever (a <b>Taylor series</b>) gives the function exactly, for every \(x\). Other functions only converge in a range: \(\ln(1+x)=x-\frac{x^2}{2}+\frac{x^3}{3}-\cdots\) works only for \(-1\lt x\le1\). Near \(a\), the error of \(P_n\) shrinks like \(|x-a|^{n+1}\), so even low degrees are excellent very close to the centre.</p>
+  <figure class="fig" data-fig="calcTaylor"><figcaption>The thick curve is the function; the gold curve is its Taylor polynomial of degree \(n\) around the purple centre \(a\) (drag it). Raise the degree: the polynomial hugs the function over a wider and wider window. Try \(\ln(1+x)\): beyond \(x=1\), adding terms makes things <em>worse</em>, because the series has a limited range.</figcaption></figure>
+  <h3>The quadratic model and Newton's method</h3>
+  <p>The degree-2 Taylor polynomial is the best "bowl" fitting \(f\) at \(a\): \(f(a+d)\approx f(a)+f'(a)\,d+\frac12f''(a)\,d^2\). If \(f''(a)>0\), the bowl's bottom is where its derivative is zero: \(f'(a)+f''(a)\,d=0\), so \(d=-\frac{f'(a)}{f''(a)}\). Jumping there and repeating is <b>Newton's method</b> for minimisation:</p>
+  \[x\leftarrow x-\frac{f'(x)}{f''(x)}.\]
+  <p>Compare with gradient descent, \(x\leftarrow x-\eta f'(x)\): Newton picks the step size \(\frac{1}{f''}\) automatically, taking big steps where the curve is gentle and small ones where it's sharp. On a perfect quadratic it lands on the minimum in one step.</p>
+  <div class="box example"><h4><span class="tag">Worked example</span>The \(\tanh\) approximation inside GELU</h4>
+  <p>GELU, the activation in BERT and GPT, is \(x\,\Phi(x)\), where \(\Phi\) is the Gaussian CDF. \(\Phi\) has no simple formula, so the original implementations used a cheap stand-in, \(\Phi(x)\approx\frac12\big(1+\tanh(\surd(2/\pi)\,(x+0.044715x^3))\big)\). Where does that come from? Taylor-expand both sides around 0. \(\Phi(x)=\frac12+\frac{x}{\surd(2\pi)}-\frac{x^3}{6\surd(2\pi)}+\cdots\) and \(\tanh u=u-\frac{u^3}{3}+\cdots\). Plug \(u=k(x+cx^3)\) with \(k=\surd(2/\pi)\) into \(\frac12(1+\tanh u)\) and keep terms up to \(x^3\): you get \(\frac12+\frac k2x+\frac12\big(kc-\frac{k^3}{3}\big)x^3\). The \(x\) terms already agree, because \(\frac k2=\frac{1}{\surd(2\pi)}\). Matching the \(x^3\) terms gives \(c=\frac{k^2}{3}-\frac16=\frac{2}{3\pi}-\frac16\approx0.0455\). The published constant 0.044715 is almost exactly this; it was nudged slightly to reduce the error over a wide range of \(x\). The result stays within about 0.0005 of the exact GELU for every \(x\): matching a few Taylor terms buys a cheap, accurate formula.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"\(f''>0\) means the function is increasing."</b> That's \(f'>0\). \(f''>0\) means the <em>slope</em> is increasing: bowl-shaped. \(x^2\) at \(x=-1\) is decreasing but has \(f''=2>0\).</li>
+    <li><b>"Forget the factorials."</b> Without \(\frac{1}{n!}\), the \(n\)-th derivatives don't match. \(e^x\neq1+x+x^2+x^3+\dots\) (that's \(\frac{1}{1-x}\)).</li>
+    <li><b>"More terms is always better."</b> Only inside the series' range of convergence. And a Taylor polynomial is a <em>local</em> model: far from \(a\), even a high-degree one can be wildly off.</li>
+    <li><b>"Newton's method always finds a minimum."</b> If \(f''\lt0\) it jumps to a <em>maximum</em> of the local model, and if \(f''\approx0\) it can jump very far.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p>Every optimiser is built on a Taylor model of the loss. Gradient descent trusts the first-order (linear) model only a little way, hence the small learning rate. <b>Second-order</b> methods (Newton, L-BFGS, natural gradient, Shampoo, K-FAC) use the quadratic term to choose better steps; chapter 10 does this with many weights at once. Taylor expansions also justify approximations: \(\ln(1+x)\approx x\) for small \(x\) (why small log-returns add), \(e^x\approx1+x\), the GELU formula above, and the analysis of why <b>softmax</b> with a temperature \(T\to\infty\) becomes uniform (\(e^{z/T}\approx1+z/T\)).</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>For \(f(x)=x^3\), what is \(f''(2)\)?</p><ol class="opts"><li data-c>12</li><li>6</li><li>8</li><li>24</li></ol><div class="sol"><p>\(f'=3x^2\), \(f''=6x\), so \(f''(2)=12\).</p></div></div>
+    <div class="q" data-l="1"><p>At a point where \(f'(a)=0\) and \(f''(a)=5\), the function has…</p><ol class="opts"><li data-c>a local minimum</li><li>a local maximum</li><li>an inflection point</li><li>no conclusion possible</li></ol><div class="sol"><p>Flat and bending upward: the bottom of a bowl.</p></div></div>
+    <div class="q" data-l="2"><p>The degree-2 Taylor polynomial of \(\cos x\) around 0 is…</p><ol class="opts"><li data-c>\(1-\frac{x^2}{2}\)</li><li>\(1-x^2\)</li><li>\(1+x-\frac{x^2}{2}\)</li><li>\(x-\frac{x^3}{6}\)</li></ol><div class="sol"><p>\(\cos0=1\), \(\cos'(0)=-\sin0=0\), \(\cos''(0)=-\cos0=-1\). So \(1+0\cdot x+\frac{-1}{2}x^2\).</p></div></div>
+    <div class="q" data-l="2"><p>Using \(e^x\approx1+x+\frac{x^2}{2}\), estimate \(e^{0.1}\).</p><ol class="opts"><li data-c>1.105</li><li>1.1</li><li>1.11</li><li>1.01</li></ol><div class="sol"><p>\(1+0.1+0.005=1.105\). The true value is 1.10517…; the error is about the next term, \(\frac{0.1^3}{6}\approx0.00017\).</p></div></div>
+    <div class="q" data-l="3"><p>Minimise \(f(w)=w^2-4w\) with one Newton step starting from \(w=0\). Where do you land?</p><ol class="opts"><li data-c>\(w=2\), the exact minimum</li><li>\(w=4\)</li><li>\(w=0.4\)</li><li>\(w=-2\)</li></ol><div class="sol"><p>\(f'(0)=-4\), \(f''=2\). Newton: \(0-\frac{-4}{2}=2\). Since \(f\) is exactly quadratic, its Taylor model is perfect, and one step finds the minimum.</p></div></div>
+    <div class="q" data-l="3"><p>What is the coefficient of \(x^3\) in the Taylor series of \(\sin x\) around 0?</p><ol class="opts"><li data-c>\(-\frac16\)</li><li>\(\frac16\)</li><li>\(-\frac13\)</li><li>0</li></ol><div class="sol"><p>\(\sin'''(0)=-\cos0=-1\), divided by \(3!=6\).</p></div></div>
+    <div class="q" data-l="4"><p>Use the degree-3 Taylor polynomial of \(\ln(1+x)\) around 0 to estimate \(\ln(1.1)\).</p><ol class="opts"><li data-c>about 0.09533</li><li>0.1</li><li>about 0.095</li><li>about 0.10533</li></ol><div class="sol"><p>\(x-\frac{x^2}{2}+\frac{x^3}{3}=0.1-0.005+0.000333=0.095333\). The true value is 0.0953102…, so the error is about \(\frac{x^4}{4}=0.000025\). (0.095 stops at degree 2.)</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="calculus-ch7a"></div>
+  <div class="quizscore" data-sec="ch7"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch7"> Mark chapter 7 as done</label>
+</section>

@@ -1,0 +1,22 @@
+{
+  "number": 4,
+  "title": "Optimization",
+  "short": "How models actually learn: loss landscapes, gradient descent, momentum, Adam, convexity, regularization, constraints and Newton's method, with figures you can drag.",
+  "lede": "Training a model means finding the parameters that make a loss small. This module is about how that search works: rolling downhill with gradient descent \\(\\theta \\leftarrow \\theta - \\eta\\,\\nabla L(\\theta)\\), choosing the step size, adding momentum, adapting per-parameter step sizes with Adam, and the geometry (convexity, saddle points, constraints, curvature) that decides when it's easy and when it's hard. Every chapter has a figure where you can watch an optimizer move.",
+  "minutes_per_test": 50,
+  "playlists": [
+    {"title": "3Blue1Brown: Neural networks", "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi"},
+    {"title": "DeepLearning.AI: Improving Deep Neural Networks (Andrew Ng)", "url": "https://www.youtube.com/playlist?list=PLkDaE6sCZn6Hn0vK8co82zjQtt3T2Nkqc"}
+  ],
+  "resources": [
+    {"title": "Distill: Why Momentum Really Works", "url": "https://distill.pub/2017/momentum/", "note": "Gabriel Goh's interactive essay on momentum, with the eigenvalue analysis from chapters 3 and 5 taken much further.", "top": true},
+    {"title": "Sebastian Ruder: An overview of gradient descent optimization algorithms", "url": "https://www.ruder.io/optimizing-gradient-descent/", "note": "A readable tour of SGD, momentum, Nesterov, AdaGrad, RMSProp, Adam and friends.", "top": true},
+    {"title": "Goodfellow, Bengio & Courville: Deep Learning, chapter 8", "url": "https://www.deeplearningbook.org/contents/optimization.html", "note": "Optimization for training deep models: saddle points, plateaus, momentum, adaptive methods and second-order methods."},
+    {"title": "Boyd & Vandenberghe: Convex Optimization (free book)", "url": "https://web.stanford.edu/~boyd/cvxbook/", "note": "The standard text on convexity, duality and Lagrange multipliers, free online."},
+    {"title": "Kingma & Ba (2014): Adam: A Method for Stochastic Optimization", "url": "https://arxiv.org/abs/1412.6980", "note": "The original Adam paper, including the bias-correction argument from chapter 6."},
+    {"title": "Loshchilov & Hutter: Decoupled Weight Decay Regularization (AdamW)", "url": "https://arxiv.org/abs/1711.05101", "note": "Why L2 regularization and weight decay are not the same thing inside Adam."},
+    {"title": "Loshchilov & Hutter: SGDR, Stochastic Gradient Descent with Warm Restarts", "url": "https://arxiv.org/abs/1608.03983", "note": "Where the cosine learning-rate schedule from chapter 12 comes from."},
+    {"title": "DeepLearning.AI: Improving Deep Neural Networks (playlist)", "url": "https://www.youtube.com/playlist?list=PLkDaE6sCZn6Hn0vK8co82zjQtt3T2Nkqc", "note": "Andrew Ng's short lectures on mini-batches, momentum, RMSProp, Adam, learning-rate decay and regularization."}
+  ],
+  "credits": "Part of Math for ML. Videos are linked, not copied; all explanations, figures and questions here are original."
+}

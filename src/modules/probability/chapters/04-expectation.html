@@ -1,0 +1,52 @@
+<!-- ===================== CHAPTER 4 ===================== -->
+<section class="chapter" id="ch4" data-toc="4 · Expectation, variance, covariance" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 4</div><h2>Expectation, variance and covariance</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=KLs_7b7SKi4" target="_blank" rel="noopener"><span class="play"></span>Watch: Expected values, main ideas (StatQuest)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=qtaqvPAeEJY" target="_blank" rel="noopener"><span class="play"></span>Watch: Covariance, clearly explained (StatQuest)</a></header>
+  <p class="tldr">The expectation is a distribution's balance point, the variance measures how far it spreads from that point, and the covariance measures whether two random variables move together. These three numbers summarise most of what ML needs from a distribution.</p>
+  <h3>Expectation: the balance point</h3>
+  <p>The <b>expected value</b> (or mean) of a discrete random variable is the probability-weighted average of its values:</p>
+  \[\mathbb E[X] = \sum_x x\,p(x).\]
+  <p>Picture the PMF as weights hung on a ruler at positions \(x\). The expectation is where you'd put your finger to balance it. It need not be a value \(X\) can actually take: a fair die has \(\mathbb E[X] = 3.5\). And it's the long-run average: roll many times and the average of your rolls settles near 3.5.</p>
+  <p>The single most useful fact about expectation is <b>linearity</b>:</p>
+  \[\mathbb E[aX + bY + c] = a\,\mathbb E[X] + b\,\mathbb E[Y] + c,\]
+  <p>and it holds <em>always</em>, whether or not \(X\) and \(Y\) are independent. For example, a Binomial(\(n, p\)) count is a sum of \(n\) Bernoullis each with mean \(p\), so its mean is \(np\) with no algebra at all. For a function of \(X\), weight the function's values: \(\mathbb E[g(X)] = \sum_x g(x)p(x)\). Careful: in general \(\mathbb E[g(X)] \ne g(\mathbb E[X])\); for instance \(\mathbb E[X^2] \ne (\mathbb E[X])^2\).</p>
+  <h3>Variance: the spread</h3>
+  <p>The <b>variance</b> is the expected squared distance from the mean, and the <b>standard deviation</b> \(\sigma\) is its square root, which brings it back to the original units:</p>
+  \[\operatorname{Var}(X) = \mathbb E\big[(X - \mu)^2\big] = \mathbb E[X^2] - \mu^2, \qquad \sigma = \sqrt{\operatorname{Var}(X)}.\]
+  <p>Shifting doesn't change spread and scaling multiplies it: \(\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)\). Notice the square: doubling \(X\) quadruples its variance and doubles its standard deviation.</p>
+  <h3>Covariance and correlation: moving together</h3>
+  <p>For two random variables, the <b>covariance</b> asks: when \(X\) is above its mean, is \(Y\) usually above its mean too?</p>
+  \[\operatorname{Cov}(X, Y) = \mathbb E\big[(X - \mu_X)(Y - \mu_Y)\big] = \mathbb E[XY] - \mu_X\mu_Y.\]
+  <p>Positive: they rise together. Negative: one up, the other down. Its size depends on units, so we often divide by both standard deviations to get the <b>correlation</b> \(\rho = \frac{\operatorname{Cov}(X,Y)}{\sigma_X\sigma_Y}\), which always lies between −1 and 1. Covariance also fixes the variance of a sum:</p>
+  \[\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y).\]
+  <p>If \(X\) and \(Y\) are independent their covariance is 0, so variances simply add. The converse is false: zero covariance only rules out a <em>straight-line</em> relationship.</p>
+  <figure class="fig" data-fig="probBalance"><figcaption>Drag the teal bar tops to reshape a distribution on 0…6 (the others rescale so it still adds to 1). The dashed blue line is the mean, and the purple bar spans μ ± σ. The beam underneath carries the same weights: drag the gold triangle until it balances, or press <b>Balance it</b>. It always balances at the mean.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>A fair die</h4>
+  <ul><li>\(\mathbb E[X] = \frac{1+2+3+4+5+6}{6} = 3.5\).</li>
+  <li>\(\mathbb E[X^2] = \frac{1+4+9+16+25+36}{6} = \frac{91}{6} \approx 15.17\).</li>
+  <li>\(\operatorname{Var}(X) = \frac{91}{6} - 3.5^2 = \frac{35}{12} \approx 2.92\), so \(\sigma \approx 1.71\).</li>
+  <li>The total of two dice: \(\mathbb E = 7\), and since the dice are independent \(\operatorname{Var} = 2 \times \frac{35}{12} \approx 5.83\).</li>
+  <li>The <em>average</em> of two dice, \((X_1 + X_2)/2\): mean 3.5, variance \(\frac14 \times 5.83 \approx 1.46\). Averaging keeps the mean and shrinks the spread, the idea behind chapter 6.</li></ul></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"The expected value is the most likely value."</b> That's the mode. A die's expected value, 3.5, is impossible to roll.</li>
+    <li><b>"Var(X − Y) = Var(X) − Var(Y)."</b> Variances of independent variables <em>add</em> even when you subtract: \(\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)\), because \((-1)^2 = 1\). Uncertainty never cancels by subtraction.</li>
+    <li><b>"Zero covariance means independent."</b> Take \(X\) uniform on {−1, 0, 1} and \(Y = X^2\). \(Y\) is completely determined by \(X\), yet \(\operatorname{Cov}(X, Y) = \mathbb E[X^3] - 0 = 0\).</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p>The training loss is an expectation, \(\mathbb E_{(\mathbf x, y)}[\ell(\mathbf x, y)]\) over the data distribution, and a mini-batch average is an estimate of it; the stochastic gradient is an <em>unbiased</em> estimate of the true gradient because expectation is linear. Variance explains why bigger batches give smoother training (the batch-mean's variance falls like \(1/B\)). Weight initialisation schemes (Xavier, He) are chosen so each layer's output has about the same variance as its input. Batch norm and layer norm subtract a mean and divide by a standard deviation. And the covariance matrix of your features, coming in chapter 7, is the starting point of PCA.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>\(X\) is 0 with probability 0.5 and 10 with probability 0.5. What is \(\mathbb E[X]\)?</p><ol class="opts"><li data-c>5</li><li>10</li><li>0</li><li>0.5</li></ol><div class="sol"><p>\(0 \times 0.5 + 10 \times 0.5 = 5\), a value \(X\) never takes.</p></div></div>
+    <div class="q" data-l="1"><p>\(\mathbb E[X] = 4\). What is \(\mathbb E[3X + 2]\)?</p><ol class="opts"><li data-c>14</li><li>12</li><li>36</li><li>It depends on the distribution of \(X\)</li></ol><div class="sol"><p>Linearity: \(3 \times 4 + 2 = 14\). No other information about \(X\) is needed.</p></div></div>
+    <div class="q" data-l="2"><p>\(\operatorname{Var}(X) = 3\). What is \(\operatorname{Var}(2X + 5)\)?</p><ol class="opts"><li data-c>12</li><li>6</li><li>11</li><li>17</li></ol><div class="sol"><p>\(2^2 \times 3 = 12\). Adding 5 shifts the distribution without changing its spread; the factor 2 is squared.</p></div></div>
+    <div class="q" data-l="2"><p>\(X\) takes values 1, 2, 3 with probabilities 0.2, 0.5, 0.3. What is \(\operatorname{Var}(X)\)?</p><ol class="opts"><li data-c>0.49</li><li>2.1</li><li>4.9</li><li>0.7</li></ol><div class="sol"><p>\(\mathbb E[X] = 0.2 + 1.0 + 0.9 = 2.1\) and \(\mathbb E[X^2] = 0.2 + 2.0 + 2.7 = 4.9\). So \(\operatorname{Var} = 4.9 - 2.1^2 = 4.9 - 4.41 = 0.49\), and \(\sigma = 0.7\).</p></div></div>
+    <div class="q" data-l="3"><p>\(\operatorname{Var}(X) = 4\), \(\operatorname{Var}(Y) = 9\) and \(\operatorname{Cov}(X, Y) = -3\). What is \(\operatorname{Var}(X + Y)\)?</p><ol class="opts"><li data-c>7</li><li>13</li><li>10</li><li>19</li></ol><div class="sol"><p>\(4 + 9 + 2(-3) = 7\). Negative covariance means the two tend to cancel, so their sum varies less than either alone would suggest. (13 forgets the covariance; 19 adds it with the wrong sign.)</p></div></div>
+    <div class="q" data-l="3"><p>\(X\) is uniform on {−1, 0, 1} and \(Y = X^2\). Which is true?</p><ol class="opts"><li data-c>\(\operatorname{Cov}(X, Y) = 0\), but \(X\) and \(Y\) are dependent</li><li>\(\operatorname{Cov}(X, Y) = 0\), so they are independent</li><li>\(\operatorname{Cov}(X, Y) > 0\), because \(Y\) grows with \(|X|\)</li><li>\(\operatorname{Cov}(X, Y) = 1\), because \(Y\) is a function of \(X\)</li></ol><div class="sol"><p>\(\mathbb E[X] = 0\) and \(\mathbb E[XY] = \mathbb E[X^3] = (-1 + 0 + 1)/3 = 0\), so the covariance is 0. But knowing \(X\) tells you \(Y\) exactly, so they're as dependent as can be. Covariance only sees straight-line trends, and this relationship is a symmetric U.</p></div></div>
+    <div class="q" data-l="4"><p>You average \(n = 100\) independent measurements, each with standard deviation 2. What is the standard deviation of the average?</p><ol class="opts"><li data-c>0.2</li><li>0.02</li><li>2</li><li>0.04</li></ol><div class="sol"><p>The sum has variance \(100 \times 4 = 400\); dividing by 100 divides variance by \(100^2\), giving \(400/10\,000 = 0.04\). The standard deviation is \(\sqrt{0.04} = 0.2 = 2/\sqrt{100}\). (0.04 is the variance, not the standard deviation.)</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="probability-ch4a"></div>
+  <div class="quizscore" data-sec="ch4"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch4"> Mark chapter 4 as done</label>
+</section>

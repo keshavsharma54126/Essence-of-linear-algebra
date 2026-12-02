@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "title": "Calculus & Backpropagation",
+  "short": "Derivatives, gradients, Jacobians and Hessians, built up visually until you can write backpropagation yourself.",
+  "lede": "Every neural network learns the same way: it measures how wrong it is, asks <em>which way is downhill?</em>, and takes a small step. That question is answered by calculus. This module starts with the slope of a curve, \\(f'(x)=\\lim_{h\\to0}\\frac{f(x+h)-f(x)}{h}\\), and builds, one picture at a time, to gradients, Jacobians, Hessians and the chain rule run backwards through a computation graph: backpropagation. You finish by writing a tiny autodiff engine in Python and training something with it.",
+  "minutes_per_test": 50,
+  "playlists": [
+    {"title": "3Blue1Brown: Essence of Calculus", "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr"},
+    {"title": "Karpathy: building micrograd", "url": "https://www.youtube.com/watch?v=VMj-3S1tku0"}
+  ],
+  "resources": [
+    {"title": "3Blue1Brown: Essence of Calculus (playlist)", "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr", "note": "The visual single-variable calculus series that chapters 1 to 7 follow.", "top": true},
+    {"title": "Andrej Karpathy: building micrograd", "url": "https://www.youtube.com/watch?v=VMj-3S1tku0", "note": "Two and a half hours of building an autodiff engine from scratch. The natural sequel to chapter 12.", "top": true},
+    {"title": "3Blue1Brown: Backpropagation calculus", "url": "https://www.youtube.com/watch?v=tIeHLnjs5U8", "note": "The chain rule inside a neural network, one weight at a time."},
+    {"title": "Khan Academy: Multivariable calculus", "url": "https://www.khanacademy.org/math/multivariable-calculus", "note": "Partial derivatives, gradients, Jacobians and Hessians, many lessons taught by Grant Sanderson."},
+    {"title": "The Matrix Cookbook", "url": "https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf", "note": "A dense reference of matrix-calculus identities, for when you need one fast."},
+    {"title": "Parr and Howard: The Matrix Calculus You Need For Deep Learning", "url": "https://explained.ai/matrix-calculus/", "note": "A friendly long-form article on Jacobians and vector chain rules for deep learning."}
+  ],
+  "credits": "Part of Math for ML. Videos are linked, not copied; all explanations, figures and questions here are original."
+}

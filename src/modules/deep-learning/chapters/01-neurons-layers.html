@@ -1,0 +1,51 @@
+<!-- ===================== CHAPTER 1 ===================== -->
+<section class="chapter" id="ch1" data-toc="1 · Neurons and layers" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 1</div><h2>Neurons and layers: a network is linear maps plus bends</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=aircAruvnKk" target="_blank" rel="noopener"><span class="play"></span>Watch: But what is a neural network? (3Blue1Brown)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=VMj-3S1tku0" target="_blank" rel="noopener"><span class="play"></span>Watch: Building micrograd (Andrej Karpathy)</a></header>
+  <p class="tldr">A neuron takes a weighted sum of its inputs, adds a bias and passes the result through a simple nonlinear function. A layer does this for many neurons at once, which is one matrix–vector product. A network is layers composed one after another: matrix, bend, matrix, bend, …</p>
+  <p>Forget brains for a moment. A <b>neuron</b> in deep learning is a tiny formula. It receives numbers \(x_1, \dots, x_n\), multiplies each by a <b>weight</b>, adds them up together with a <b>bias</b> \(b\), and then applies a fixed function \(\sigma\) called the <b>activation</b>:</p>
+  \[a = \sigma(w_1x_1 + w_2x_2 + \dots + w_nx_n + b) = \sigma(\mathbf{w}\cdot\mathbf{x} + b).\]
+  <p>The weighted sum \(z = \mathbf{w}\cdot\mathbf{x} + b\) is called the <b>pre-activation</b>. Geometrically, \(\mathbf{w}\cdot\mathbf{x} + b = 0\) is a line (in 2D) or a flat hyperplane (in more dimensions). The neuron measures how far, and on which side, the input sits relative to that hyperplane. The weights pick the direction it "looks" in; the bias shifts the threshold.</p>
+  <h3>A layer is a matrix</h3>
+  <p>Now put \(m\) neurons side by side, all looking at the same input. Stack their weight vectors as the <b>rows</b> of a matrix \(W\) (size \(m\times n\)) and their biases into a vector \(\mathbf{b}\). All \(m\) weighted sums at once are one matrix–vector product, the thing you met in <a href="../linear-algebra/#ch3">Linear Algebra chapter 3</a>:</p>
+  \[\mathbf{z} = W\mathbf{x} + \mathbf{b}, \qquad \mathbf{a} = \sigma(\mathbf{z}) \text{ (applied to each entry).}\]
+  <p>Row \(i\) of \(W\) dotted with \(\mathbf{x}\) gives neuron \(i\)'s sum. A layer with \(n\) inputs and \(m\) outputs has \(mn\) weights and \(m\) biases: its <b>parameters</b>, the numbers training will tune.</p>
+  <h3>A network is a composition</h3>
+  <p>Feed one layer's output into the next and you have a <b>multilayer perceptron</b> (MLP):</p>
+  \[f(\mathbf{x}) = W_3\,\sigma\big(W_2\,\sigma(W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2\big) + \mathbf{b}_3.\]
+  <p>Read it inside-out: transform linearly, bend, transform linearly, bend, transform linearly. The middle outputs are <b>hidden</b> activations. The last layer usually has no activation (or a special one, like softmax in chapter 3). 3Blue1Brown's digit recognizer is exactly this with sizes 784 → 16 → 16 → 10: 784 pixel brightnesses in, ten digit scores out.</p>
+  <p>Why the bends? Without \(\sigma\), two layers collapse into one:</p>
+  \[W_2(W_1\mathbf{x}+\mathbf{b}_1)+\mathbf{b}_2 = (W_2W_1)\mathbf{x} + (W_2\mathbf{b}_1+\mathbf{b}_2),\]
+  <p>which is again just one linear layer. Stacking a hundred linear layers buys nothing. Chapter 2 is all about this.</p>
+  <h3>Batches: the code convention</h3>
+  <p>In code we push many examples through at once. Put \(N\) examples as the <b>rows</b> of a matrix \(X\) (shape \(N\times n\)) and write the layer as \(Z = XW + \mathbf{b}\), with \(W\) of shape \(n\times m\) and \(\mathbf{b}\) added to every row. That's the same math transposed: \(W_{\text{code}} = W_{\text{math}}^\top\). PyTorch's <code>nn.Linear</code> stores the \(m\times n\) version and computes \(XW^\top + \mathbf{b}\). Whenever you're unsure, check shapes: the inner dimensions must match.</p>
+  <figure class="fig" data-fig="dlNet"><figcaption>A real network with 2 inputs, one hidden layer of tanh neurons and a sigmoid output, classifying the two colours of points. The background shows its prediction everywhere; the dark curve is the decision boundary. Press <b>Train</b> and watch gradient descent bend the boundary; drag points around while it trains. Untick <b>nonlinear</b> and the boundary can only ever be a straight line, however many neurons you add.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>A forward pass by hand</h4>
+  <p>Take \(\mathbf{x} = (1, 2)\), a hidden layer with \(W_1 = \begin{bmatrix}1 & -1\\ 2 & 0\end{bmatrix}\), \(\mathbf{b}_1 = (0, -1)\) and ReLU (\(\sigma(z) = \max(0, z)\)), then an output neuron with weights \((1, 1)\) and bias \(0.5\).</p>
+  <ul><li>Pre-activations: \(z_1 = 1\cdot1 + (-1)\cdot2 + 0 = -1\) and \(z_2 = 2\cdot1 + 0\cdot2 - 1 = 1\).</li>
+  <li>ReLU: \(\mathbf{h} = (\max(0,-1), \max(0,1)) = (0, 1)\). The first neuron is "off" for this input.</li>
+  <li>Output: \(y = 1\cdot0 + 1\cdot1 + 0.5 = 1.5\).</li></ul>
+  <p>Parameter count: the hidden layer has \(2\cdot2 + 2 = 6\), the output \(2 + 1 = 3\), so 9 in total.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Neurons are where the learning lives."</b> The learned numbers are the weights and biases, the connections. The activation function is fixed.</li>
+    <li><b>"More layers always means more power."</b> Only with nonlinearities between them. Linear layers stacked are one linear layer.</li>
+    <li><b>"\(W\) is \(\text{inputs}\times\text{outputs}\)."</b> It depends on the convention. In math (\(W\mathbf{x}\)) it's outputs × inputs; in batched code (\(XW\)) it's inputs × outputs. Let shapes, not habit, decide.</li>
+    <li><b>"Biases are optional details."</b> Without a bias, every neuron's hyperplane must pass through the origin, which is a real restriction.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4><p>Every modern architecture is built from this block. The "MLP" (or "feed-forward") half of every transformer layer is exactly \(W_2\,\sigma(W_1\mathbf{x}+\mathbf{b}_1)+\mathbf{b}_2\), applied to each token separately, and it holds about two-thirds of a large language model's parameters. Counting parameters, as in the questions below, is how people quote model sizes like "7B".</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>A layer maps 3 inputs to 5 outputs, written as \(\mathbf{z} = W\mathbf{x} + \mathbf{b}\). What shape is \(W\)?</p><ol class="opts"><li data-c>5 × 3</li><li>3 × 5</li><li>5 × 5</li><li>15 × 1</li></ol><div class="sol"><p>\(W\mathbf{x}\) must turn a length-3 vector into a length-5 vector, so \(W\) has 5 rows (one per neuron) and 3 columns (one per input): <b>5 × 3</b>.</p></div></div>
+    <div class="q" data-l="1"><p>How many parameters (weights and biases) does a dense layer from 3 inputs to 5 outputs have?</p><ol class="opts"><li data-c>20</li><li>15</li><li>18</li><li>8</li></ol><div class="sol"><p>15 weights (\(5\times3\)) plus 5 biases, one per output neuron: <b>20</b>. Forgetting biases gives 15.</p></div></div>
+    <div class="q" data-l="2"><p>A ReLU neuron has weights \(\mathbf{w} = (2, -1, 0.5)\) and bias \(b = 1\). What does it output for \(\mathbf{x} = (1, 3, 2)\)?</p><ol class="opts"><li data-c>1</li><li>0</li><li>2</li><li>3</li></ol><div class="sol"><p>\(z = 2\cdot1 - 1\cdot3 + 0.5\cdot2 + 1 = 2 - 3 + 1 + 1 = 1\). ReLU leaves a positive number alone, so the output is <b>1</b>.</p></div></div>
+    <div class="q" data-l="2"><p>How many parameters does the 784 → 16 → 16 → 10 digit network have in total?</p><ol class="opts"><li data-c>13,002</li><li>12,960</li><li>12,544</li><li>13,560</li></ol><div class="sol"><p>Weights: \(784\cdot16 + 16\cdot16 + 16\cdot10 = 12544 + 256 + 160 = 12960\). Biases: \(16 + 16 + 10 = 42\). Total <b>13,002</b>. (12,960 forgets the biases.)</p></div></div>
+    <div class="q" data-l="2"><p>A batch \(X\) of 32 examples with 10 features goes through \(Z = XW + \mathbf{b}\), a layer with 4 outputs. What shape is \(Z\)?</p><ol class="opts"><li data-c>32 × 4</li><li>4 × 32</li><li>10 × 4</li><li>32 × 10</li></ol><div class="sol"><p>\(X\) is \(32\times10\), so \(W\) must be \(10\times4\), and \(XW\) is <b>32 × 4</b>: one row of 4 outputs per example. The bias (length 4) is added to every row.</p></div></div>
+    <div class="q" data-l="3"><p>Two layers with no activation between them compute \(W_2(W_1\mathbf{x}+\mathbf{b}_1)+\mathbf{b}_2\). Which single layer computes the same function?</p><ol class="opts"><li data-c>Weights \(W_2W_1\), bias \(W_2\mathbf{b}_1+\mathbf{b}_2\)</li><li>Weights \(W_1W_2\), bias \(\mathbf{b}_1+\mathbf{b}_2\)</li><li>Weights \(W_2W_1\), bias \(\mathbf{b}_1+\mathbf{b}_2\)</li><li>No single layer can; two layers are strictly more powerful</li></ol><div class="sol"><p>Distribute: \(W_2W_1\mathbf{x} + W_2\mathbf{b}_1 + \mathbf{b}_2\). The bias of the first layer also passes through \(W_2\). The order is \(W_2W_1\) because \(W_1\) acts first (Linear Algebra chapter 4). So the stack collapses to one linear layer.</p></div></div>
+    <div class="q" data-l="4"><p>A network has 2 inputs, one hidden layer of 3 ReLU neurons and a linear output. Each hidden neuron switches on and off along a line in the input plane. At most how many regions, each with its own linear formula, can the plane be cut into?</p><ol class="opts"><li data-c>7</li><li>6</li><li>8</li><li>3</li></ol><div class="sol"><p>Inside each region every neuron is either on or off, so the network is linear there. The regions are cut out by 3 lines. \(n\) lines in general position cut the plane into at most \(1 + n + \binom{n}{2}\) regions: \(1 + 3 + 3 = \) <b>7</b>. (Not \(2^3 = 8\): three lines can't make all 8 on/off patterns.)</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="deep-learning-ch1a"></div>
+  <div class="quizscore" data-sec="ch1"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch1"> Mark chapter 1 as done</label>
+</section>

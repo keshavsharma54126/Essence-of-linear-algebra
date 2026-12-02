@@ -1,0 +1,50 @@
+<!-- ===================== CHAPTER 3 ===================== -->
+<section class="chapter" id="ch3" data-toc="3 · Softmax and cross-entropy" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 3</div><h2>Softmax and cross-entropy: from logits to a loss</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=KpKog-L9veg" target="_blank" rel="noopener"><span class="play"></span>Watch: ArgMax and SoftMax (StatQuest)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=6ArSys5qHAU" target="_blank" rel="noopener"><span class="play"></span>Watch: Cross Entropy (StatQuest)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noopener"><span class="play"></span>Watch: Transformers, the tech behind LLMs: softmax with temperature (3Blue1Brown)</a></header>
+  <p class="tldr">A classifier's last layer outputs one raw score per class, the <b>logits</b>. Softmax turns them into probabilities by exponentiating and normalizing. Cross-entropy then charges \(-\log p\) for the probability given to the correct class. The gradient of the two together is beautifully simple: predicted probabilities minus the one-hot truth.</p>
+  <h3>Softmax</h3>
+  <p>Suppose the network outputs \(\mathbf{z} = (z_1,\dots,z_K)\) for \(K\) classes. These can be any real numbers. To get probabilities, make them positive with the exponential and then divide by the total:</p>
+  \[p_i = \mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i}}{\sum_{j=1}^K e^{z_j}}.\]
+  <p>Every \(p_i\) is positive and they sum to 1. The biggest logit gets the biggest probability, but the others aren't zeroed out: it's a "soft" version of picking the max. Three properties matter in practice:</p>
+  <ul>
+    <li><b>Only differences matter.</b> Adding the same constant \(c\) to every logit multiplies top and bottom by \(e^c\), which cancels. Code uses this for safety: subtract \(\max_j z_j\) first, so the largest exponent is \(e^0=1\) and nothing overflows.</li>
+    <li><b>Gaps become ratios.</b> \(p_i/p_j = e^{z_i - z_j}\). A logit 1 higher means \(e\approx2.7\) times as likely; \(\ln 3\approx1.1\) higher means 3 times as likely.</li>
+    <li><b>Temperature.</b> Using \(\mathrm{softmax}(\mathbf{z}/T)\) with \(T\lt1\) sharpens the distribution toward the top class (as \(T\to0\) it becomes the one-hot argmax); \(T\gt1\) flattens it (as \(T\to\infty\) it becomes uniform). This is the "temperature" knob when you sample from a language model.</li>
+  </ul>
+  <h3>Cross-entropy loss</h3>
+  <p>If the correct class is \(y\), the <b>cross-entropy loss</b> is</p>
+  \[L = -\log p_y.\]
+  <p>A confident correct answer (\(p_y\to1\)) costs nearly 0; a confident wrong one (\(p_y\to0\)) costs a lot, without bound. With a one-hot target vector \(\mathbf{y}\) the same thing is written \(L = -\sum_i y_i \log p_i\). Averaged over a dataset, minimizing it is the same as maximizing the likelihood of the data under the model. A model that guesses uniformly has \(p_y = 1/K\) and loss \(\log K\): a great sanity check for the loss at the start of training.</p>
+  <h3>The gradient: \(\mathbf{p} - \mathbf{y}\)</h3>
+  <p>Write \(L = -z_y + \log\sum_j e^{z_j}\). Differentiate with respect to \(z_i\): the first term gives \(-1\) if \(i=y\) and 0 otherwise; the second gives \(e^{z_i}/\sum_j e^{z_j} = p_i\). So</p>
+  \[\frac{\partial L}{\partial z_i} = p_i - y_i, \qquad \nabla_{\mathbf{z}} L = \mathbf{p} - \mathbf{y}.\]
+  <p>Read it as: push the correct logit up by \(1 - p_y\), and push every wrong logit down by however much probability it stole. The gradient is never bigger than 1 in size, and it fades smoothly as the prediction becomes right.</p>
+  <figure class="fig" data-fig="dlSoftmax"><figcaption>Drag the four logits (left) up and down; the right side shows the softmax probabilities. Pick the true class with the buttons: its bar is outlined and the readout gives the cross-entropy loss and the gradient \(\mathbf{p}-\mathbf{y}\). Slide the temperature: low makes the top class take everything, high flattens all bars toward 0.25. Then add the same amount to every logit and notice that nothing changes.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>Three classes</h4>
+  <p>Logits \(\mathbf{z} = (2, 1, 0)\). Exponentials: \(e^2\approx7.389\), \(e^1\approx2.718\), \(e^0 = 1\), total \(\approx11.107\). So \(\mathbf{p}\approx(0.665, 0.245, 0.090)\).</p>
+  <p>If the true class is the first, \(L = -\ln 0.665 \approx 0.408\), and the gradient is \(\mathbf{p}-\mathbf{y} \approx (-0.335, 0.245, 0.090)\). Gradient descent subtracts it, raising \(z_1\) and lowering the other two. If the true class were the third, \(L = -\ln 0.090\approx2.408\): a much bigger penalty.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Softmax probabilities are proportional to the logits."</b> They're proportional to \(e^{z_i}\). Logits (1, 2) don't give a 1 : 2 ratio; they give \(1 : e\).</li>
+    <li><b>"Negative logits mean negative probability."</b> Exponentials are always positive. Logit −5 just means unlikely.</li>
+    <li><b>"Compute softmax, then take the log."</b> For large logits the exponentials overflow, and tiny probabilities round to 0 and give \(\log 0\). Libraries fuse them (<code>log_softmax</code>, <code>cross_entropy</code> on raw logits) and subtract the max.</li>
+    <li><b>"Loss 0 is the goal."</b> It needs \(p_y=1\), meaning infinitely large logit gaps. A model that gets there is usually overconfident and overfit.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4><p>Every image classifier and every language model ends with softmax + cross-entropy: an LLM's vocabulary of ~50,000 tokens is a 50,000-way classification at every position. People report <b>perplexity</b> \(e^{L}\), the "effective number of choices" the model is torn between. Softmax also appears <em>inside</em> transformers: attention weights are a softmax over scores (chapter 10). Binary classification is the \(K=2\) case: softmax over logits \((a, b)\) gives \(\sigma(a-b)\).</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>What is \(\mathrm{softmax}(0, 0, 0, 0)\)?</p><ol class="opts"><li data-c>(0.25, 0.25, 0.25, 0.25)</li><li>(0, 0, 0, 0)</li><li>(1, 1, 1, 1)</li><li>undefined</li></ol><div class="sol"><p>Each \(e^0 = 1\), the total is 4, so every class gets <b>1/4</b>. Equal logits mean a uniform guess.</p></div></div>
+    <div class="q" data-l="1"><p>The model gives the correct class probability 1. What is the cross-entropy loss?</p><ol class="opts"><li data-c>0</li><li>1</li><li>−1</li><li>infinity</li></ol><div class="sol"><p>\(-\log 1 = 0\). Infinity is the opposite case, probability 0 on the correct class.</p></div></div>
+    <div class="q" data-l="2"><p>What is \(\mathrm{softmax}(1,\ 1+\ln 3)\)?</p><ol class="opts"><li data-c>(0.25, 0.75)</li><li>(0.5, 0.5)</li><li>(1/3, 2/3)</li><li>(0.4, 0.6)</li></ol><div class="sol"><p>Only the difference matters: the ratio is \(p_2/p_1 = e^{\ln 3} = 3\). Probabilities in ratio 1 : 3 that sum to 1 are <b>(0.25, 0.75)</b>.</p></div></div>
+    <div class="q" data-l="2"><p>A freshly initialized model predicts the next character out of 27 options, almost uniformly. Roughly what loss should you see at step 0?</p><ol class="opts"><li data-c>about 3.30</li><li>about 4.75</li><li>about 0.037</li><li>about 27</li></ol><div class="sol"><p>Uniform means \(p_y = 1/27\), so \(L = \ln 27 \approx 3.30\) (natural log). 4.75 is \(\log_2 27\). If your initial loss is much bigger than \(\ln K\), the initial logits are too large: chapter 5's lesson.</p></div></div>
+    <div class="q" data-l="3"><p>Softmax gives \(\mathbf{p} = (0.7, 0.2, 0.1)\) and the true class is the <em>third</em>. What is \(\nabla_{\mathbf{z}}L\)?</p><ol class="opts"><li data-c>(0.7, 0.2, −0.9)</li><li>(−0.3, 0.2, 0.1)</li><li>(0.7, 0.2, 0.1)</li><li>(0, 0, −2.303)</li></ol><div class="sol"><p>\(\mathbf{p} - \mathbf{y} = (0.7, 0.2, 0.1) - (0, 0, 1) = \) <b>(0.7, 0.2, −0.9)</b>. The wrong-but-confident first class gets the biggest push down; the true class gets pushed up hard.</p></div></div>
+    <div class="q" data-l="3"><p>What happens to \(\mathrm{softmax}(\mathbf{z}/T)\) as the temperature \(T\) goes to 0 (logits all different)?</p><ol class="opts"><li data-c>It becomes one-hot on the largest logit</li><li>It becomes uniform</li><li>It stays the same</li><li>Every probability goes to 0</li></ol><div class="sol"><p>Dividing by a tiny \(T\) blows up every gap \((z_i - z_{\max})/T\) to \(-\infty\) except for the top class, so all probability moves onto the argmax. High temperature does the opposite: gaps shrink and the distribution flattens.</p></div></div>
+    <div class="q" data-l="4"><p>A binary classifier uses softmax over two logits \((a, b)\). Which formula gives the probability of the first class?</p><ol class="opts"><li data-c>\(\sigma(a - b)\)</li><li>\(\sigma(a)/(\sigma(a)+\sigma(b))\)</li><li>\(\sigma(a + b)\)</li><li>\(a/(a+b)\)</li></ol><div class="sol"><p>\(\frac{e^a}{e^a+e^b} = \frac{1}{1+e^{-(a-b)}} = \sigma(a-b)\) (divide top and bottom by \(e^a\)). So sigmoid is two-class softmax with one logit fixed at 0, and only the difference of logits matters.</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="deep-learning-ch3a"></div>
+  <div class="quizscore" data-sec="ch3"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch3"> Mark chapter 3 as done</label>
+</section>

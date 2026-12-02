@@ -264,9 +264,13 @@ p9 = one(p9, '/* ============================== TOC + progress', code_js + '\n' 
 p9 = one(p9, "$$('input[data-done]').forEach(c=>{c.checked=done.includes(c.dataset.done);});}", "$$('input[data-done]').forEach(c=>{c.checked=done.includes(c.dataset.done);});updateScores();}")
 
 out = p1 + body + p6 + rd('p7_figs1.js') + rd('p8_figs2.js') + p9
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'linear-algebra', 'index.html')
-os.makedirs(os.path.dirname(OUT), exist_ok=True)
-open(OUT, 'w').write(out)
+ARGS = sys.argv[1:]
+MODULE_ONLY = ARGS[ARGS.index('--module') + 1] if '--module' in ARGS else None
+POS = [a for i, a in enumerate(ARGS) if not a.startswith('--') and (i == 0 or ARGS[i - 1] != '--module')]
+OUT = POS[0] if POS else os.path.join(ROOT, 'linear-algebra', 'index.html')
+if not MODULE_ONLY:
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    open(OUT, 'w').write(out)
 print('built', len(out), 'bytes; questions', sum(len(v) for v in Q.values()), 'problems', len(PROBS))
 
 # ============================== home page (Math for ML) ==============================
@@ -278,11 +282,21 @@ HOME_ALT = ('Banner: "Math for ML". A transformed grid with the basis vectors i-
             'a gradient formula and a Python attention function, with the list of modules.')
 head_src = rd('head.html')
 TOKENS = head_src[head_src.index('<style>') + len('<style>'):head_src.index('*{box-sizing:border-box}')].strip()
-home = open(os.path.join(ROOT, 'src', 'home', 'index.html'), encoding='utf-8').read()
-for k, v in {'{{META}}': share_meta(SITE, SITE + 'og-math-for-ml.jpg', HOME_TITLE, HOME_DESC, HOME_ALT),
-             '{{TOKENS}}': TOKENS, '{{PWA_JS}}': PWA_JS.replace('__SW_PATH__', 'sw.js')}.items():
-    assert home.count(k) == 1, k
-    home = home.replace(k, v)
-if len(sys.argv) <= 1:
-    open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(home)
-    print('built home page', len(home), 'bytes')
+HOME_META = share_meta(SITE, SITE + 'og-math-for-ml.jpg', HOME_TITLE, HOME_DESC, HOME_ALT)
+
+# ============================== modules ==============================
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import build_modules
+_figs3 = rd('figures-3.js')
+MOD_CTX = dict(ROOT=ROOT, SITE=SITE, share_meta=share_meta, ENGINE=p6, CODE_TMPL=rd('code.js'), RUNNER=rd('runner.py'), PWA=PWA_JS,
+               CSS=p1[p1.index('<style>') + len('<style>'):p1.index('</style>')],
+               BODY_TOP=p1[p1.index('<body>'):p1.index('<main id="main"><div class="wrap">') + len('<main id="main"><div class="wrap">')],
+               TOC_TAIL=_figs3[_figs3.index('/* ============================== init figures'):].replace(
+                   "$$('input[data-done]').forEach(c=>{c.checked=done.includes(c.dataset.done);});}",
+                   "$$('input[data-done]').forEach(c=>{c.checked=done.includes(c.dataset.done);});updateScores();}"))
+SKIP_MODULES = os.environ.get('MFML_SKIP_MODULES') == '1'   # test the site shell while modules are still being written
+MODULES = [] if (SKIP_MODULES and not MODULE_ONLY) else build_modules.build_all(MOD_CTX, only=MODULE_ONLY)
+if not MODULE_ONLY and not POS:
+    import build_home
+    build_home.build_site(dict(ROOT=ROOT, HOME_META=HOME_META, TOKENS=TOKENS, PWA=PWA_JS),
+                          [] if SKIP_MODULES else build_modules.list_modules(ROOT))

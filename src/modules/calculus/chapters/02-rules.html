@@ -1,0 +1,56 @@
+<!-- ===================== CHAPTER 2 ===================== -->
+<section class="chapter" id="ch2" data-toc="2 · Derivative rules" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 2</div><h2>Derivative rules through geometry</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=S0_qX4VJhMQ" target="_blank" rel="noopener"><span class="play"></span>Watch: Derivative formulas through geometry (3Blue1Brown)</a></header>
+  <p class="tldr">You don't need to take a limit every time. A handful of rules (power rule, sums and constants, sine and cosine) cover most of what you'll meet, and each one has a picture that explains <em>why</em> it's true.</p>
+  <p>Chapter 1 found the derivative of \(x^2\) by algebra. Here's a picture that does the same job and generalises. Think of \(x^2\) as the <b>area of a square</b> with side \(x\). Grow the side by a tiny \(dx\). The new area is made of the old square plus three new pieces:</p>
+  <ul>
+    <li>two thin strips along the sides, each of area \(x\,dx\);</li>
+    <li>a tiny corner square of area \(dx^2\).</li>
+  </ul>
+  <p>So \(d(x^2) = 2x\,dx + dx^2\). When \(dx\) is tiny, \(dx^2\) is <em>tiny squared</em>, far smaller than the strips (if \(dx=0.001\), the strips are about a thousand times bigger than the corner). Ratios of the change to \(dx\) give \(2x + dx \to 2x\). The derivative of \(x^2\) is \(2x\): it's the total length of the edges where the new area attaches.</p>
+  <p>A <b>cube</b> works the same way. Grow the side of \(x^3\) by \(dx\) and the main new volume is three thin slabs, one on each visible face, each \(x^2\,dx\). The edges and corner are \(dx^2\) and \(dx^3\) pieces, negligible. So \(\frac{d}{dx}x^3 = 3x^2\).</p>
+  <p>The pattern is the <b>power rule</b>:</p>
+  \[\frac{d}{dx}x^n = n\,x^{n-1}.\]
+  <p>Algebraically: \((x+dx)^n\) expands to \(x^n + n\,x^{n-1}dx + (\text{terms with } dx^2 \text{ or more})\). Only the one term with exactly one \(dx\) survives the division and the limit. The rule also works for negative and fractional powers: \(\frac{1}{x}=x^{-1}\) has derivative \(-x^{-2}=-\frac{1}{x^2}\), and \(\surd x =x^{1/2}\) has derivative \(\frac12x^{-1/2}=\frac{1}{2\surd x }\).</p>
+  <p>Two rules let you combine pieces:</p>
+  <ul>
+    <li><b>Constants scale:</b> \(\frac{d}{dx}[c\,f(x)] = c\,f'(x)\). Stretch a graph vertically by 3 and every slope triples.</li>
+    <li><b>Sums add:</b> \(\frac{d}{dx}[f(x)+g(x)] = f'(x)+g'(x)\). Nudge \(x\), and the total change is the change in \(f\) plus the change in \(g\).</li>
+  </ul>
+  <p>Together these say <b>differentiation is linear</b>, the same "linear" as in linear algebra. With the power rule they handle every polynomial: \(\frac{d}{dx}(4x^3-2x+7)=12x^2-2\). (A constant like 7 has slope 0: it never changes.)</p>
+  <p><b>Sine and cosine.</b> Walk around the unit circle; your angle is \(\theta\), and your height is \(\sin\theta\). Take a tiny step \(d\theta\) along the circle. That step is a tiny arrow tangent to the circle, of length \(d\theta\), and it's tilted so that its vertical part is \(\cos\theta\,d\theta\) and its horizontal part is \(-\sin\theta\,d\theta\). So</p>
+  \[\frac{d}{d\theta}\sin\theta=\cos\theta,\qquad \frac{d}{d\theta}\cos\theta=-\sin\theta.\]
+  <p>Check the picture: at \(\theta=0\) you're moving straight up, so \(\sin\) grows at full speed (slope \(\cos0=1\)); at the top, \(\theta=\pi/2\), you're moving sideways and the height has stopped changing (slope \(\cos\frac{\pi}{2}=0\)). These only hold with angles in <b>radians</b>, where arc length equals angle.</p>
+  <figure class="fig" data-fig="calcSquare"><figcaption>A square of side \(x\) grows by \(dx\). The gold strips are the \(2x\,dx\) that the derivative keeps; the red corner is the \(dx^2\) it throws away. Shrink \(dx\) and watch the corner's share of the new area vanish.</figcaption></figure>
+  <figure class="fig" data-fig="calcTracer"><figcaption>Pick a function, then drag the gold point along it. The teal tangent line's slope is plotted below as a purple dot; press <b>Trace</b> to sweep the point and draw the whole derivative curve. For \(\sin\) the purple curve is \(\cos\); for \(x^2\) it's the line \(2x\).</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>Differentiate \(f(x)=3x^4-5x^2+2\surd x +\sin x\)</h4>
+  <p>Take it term by term (sums add) and pull constants out (constants scale):</p>
+  <ul><li>\(3x^4\to 3\cdot4x^3=12x^3\)</li>
+  <li>\(-5x^2\to -5\cdot2x=-10x\)</li>
+  <li>\(2\surd x =2x^{1/2}\to 2\cdot\frac12x^{-1/2}=\frac{1}{\surd x }\)</li>
+  <li>\(\sin x\to\cos x\)</li></ul>
+  <p>So \(f'(x)=12x^3-10x+\frac{1}{\surd x }+\cos x\). At \(x=1\): \(12-10+1+\cos1\approx 3.540\). A quick numeric check with \(h=10^{-5}\) agrees to many digits.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"\(\frac{d}{dx}x^n = x^{n-1}\)."</b> Don't drop the \(n\) in front: there are \(n\) faces that grow, not one.</li>
+    <li><b>"\(\frac{d}{dx}\frac{1}{x} = \frac{1}{1}\) or \(\ln x\)."</b> Write it as \(x^{-1}\) and apply the power rule: \(-x^{-2}\). (\(\ln x\) is what you <em>integrate</em> \(\frac1x\) to; chapter 4.)</li>
+    <li><b>"The derivative of \(\cos\) is \(\sin\)."</b> It's \(-\sin\). Just after \(\theta=0\), cos is going down from 1, so its slope must be negative.</li>
+    <li><b>"\(\frac{d}{dx}\sin(x^\circ)=\cos(x^\circ)\) in degrees."</b> In degrees an extra factor \(\pi/180\) appears. Calculus (and every ML library) uses radians.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p>The squared error \((\hat y-y)^2\) is a power, so its derivative \(2(\hat y-y)\) is just "twice the error": big mistakes push weights hard, small ones gently. Linearity of the derivative is why the gradient of a <b>sum</b> of per-example losses is the sum of per-example gradients, which is exactly what lets you average gradients over a mini-batch, or split a batch across GPUs and add the results. Sines and cosines show up in <b>positional encodings</b> of transformers and in Fourier features, and their tidy derivatives keep those layers easy to train.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>What is \(\frac{d}{dx}x^5\)?</p><ol class="opts"><li data-c>\(5x^4\)</li><li>\(x^4\)</li><li>\(5x^5\)</li><li>\(4x^5\)</li></ol><div class="sol"><p>Power rule: bring the 5 down and lower the power by one: \(5x^4\).</p></div></div>
+    <div class="q" data-l="1"><p>What is the slope of \(\sin x\) at \(x=0\)?</p><ol class="opts"><li data-c>1</li><li>0</li><li>−1</li><li>\(\pi\)</li></ol><div class="sol"><p>\(\frac{d}{dx}\sin x=\cos x\), and \(\cos0=1\). Near 0, \(\sin x\approx x\).</p></div></div>
+    <div class="q" data-l="2"><p>For \(f(x)=3x^2+2x-7\), what is \(f'(1)\)?</p><ol class="opts"><li data-c>8</li><li>5</li><li>6</li><li>−2</li></ol><div class="sol"><p>\(f'(x)=6x+2\), so \(f'(1)=8\). The constant \(-7\) contributes nothing.</p></div></div>
+    <div class="q" data-l="2"><p>What is the derivative of \(f(x)=\frac{1}{x}\) at \(x=2\)?</p><ol class="opts"><li data-c>\(-0.25\)</li><li>\(0.5\)</li><li>\(-0.5\)</li><li>\(0.25\)</li></ol><div class="sol"><p>\(x^{-1}\to -x^{-2}=-\frac{1}{x^2}=-\frac14\). The curve \(1/x\) is decreasing for \(x>0\), so a negative slope makes sense.</p></div></div>
+    <div class="q" data-l="3"><p>A square has side 3 cm. The side grows by 0.01 cm. Using the derivative (the two strips), by about how much does the area grow?</p><ol class="opts"><li data-c>0.06 cm²</li><li>0.03 cm²</li><li>0.0001 cm²</li><li>0.09 cm²</li></ol><div class="sol"><p>\(dA\approx2x\,dx=2\cdot3\cdot0.01=0.06\). The exact change is \(3.01^2-9=0.0601\); the missing 0.0001 is the corner \(dx^2\).</p></div></div>
+    <div class="q" data-l="3"><p>What is \(\frac{d}{dx}\surd x \) at \(x=4\)?</p><ol class="opts"><li data-c>\(0.25\)</li><li>\(2\)</li><li>\(0.5\)</li><li>\(4\)</li></ol><div class="sol"><p>\(x^{1/2}\to\frac12x^{-1/2}=\frac{1}{2\surd x }=\frac{1}{4}\).</p></div></div>
+    <div class="q" data-l="4"><p>On \(0\le x\le\pi\), where is the graph of \(g(x)=\sin x+\cos x\) flat (zero slope)?</p><ol class="opts"><li data-c>\(x=\pi/4\)</li><li>\(x=\pi/2\)</li><li>\(x=0\)</li><li>\(x=3\pi/4\)</li></ol><div class="sol"><p>\(g'(x)=\cos x-\sin x=0\) when \(\cos x=\sin x\), i.e. \(\tan x=1\), so \(x=\pi/4\) in that range. That's the peak of \(g\), with height \(\surd 2 \). (At \(3\pi/4\), \(\cos=-\sin\), which makes \(g\) itself zero, not its slope.)</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="calculus-ch2a"></div>
+  <div class="quizscore" data-sec="ch2"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch2"> Mark chapter 2 as done</label>
+</section>

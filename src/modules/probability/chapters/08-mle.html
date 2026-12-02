@@ -1,0 +1,51 @@
+<!-- ===================== CHAPTER 8 ===================== -->
+<section class="chapter" id="ch8" data-toc="8 · Maximum likelihood" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 8</div><h2>Maximum likelihood estimation</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=XepXtl9YKwc" target="_blank" rel="noopener"><span class="play"></span>Watch: Maximum likelihood, clearly explained (StatQuest)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=pYxNSUDSFH4" target="_blank" rel="noopener"><span class="play"></span>Watch: Probability is not likelihood (StatQuest)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=Dn6b9fCIUpM" target="_blank" rel="noopener"><span class="play"></span>Watch: Maximum likelihood for the normal distribution (StatQuest)</a></header>
+  <p class="tldr">The likelihood turns the question around: instead of "how probable is this data under these parameters?", it asks "which parameters make this data most probable?" Maximising it, or equivalently minimising the negative log-likelihood, is how almost every ML model is trained.</p>
+  <p>So far we've had a distribution and asked about data. In practice it's the other way round: you have data and you want the distribution. Flip a coin of unknown bias \(\theta = P(\text{heads})\) ten times and see 7 heads. What's your best guess for \(\theta\)?</p>
+  <p>For any candidate \(\theta\), the probability of exactly this sequence of flips is \(\theta^7(1-\theta)^3\). Read as a function of \(\theta\) with the data held fixed, that's the <b>likelihood</b>:</p>
+  \[L(\theta) = p(\text{data} \mid \theta) = \prod_{i=1}^n p(x_i \mid \theta).\]
+  <p>The product comes from independence (chapter 1). The <b>maximum likelihood estimate</b> (MLE) \(\hat\theta\) is the \(\theta\) that makes the observed data most probable. For the coin you can see on the figure that \(L(\theta) = \theta^7(1-\theta)^3\) peaks at 0.7.</p>
+  <p>Important: \(L(\theta)\) is <em>not</em> a probability distribution over \(\theta\). It doesn't integrate to 1 over \(\theta\) (here the area is \(1/1320\)), and it doesn't tell you "the probability that \(\theta = 0.7\)". It only ranks parameter values by how well they explain the data. Turning it into beliefs about \(\theta\) needs a prior: that's chapter 9.</p>
+  <h3>Take the log</h3>
+  <p>Products of many small numbers are awful to work with: \(1000\) probabilities of about 0.5 multiply to \(10^{-301}\), on the edge of what a computer can store. So we take logs. The log is increasing, so it doesn't move the peak, and it turns the product into a sum:</p>
+  \[\ell(\theta) = \log L(\theta) = \sum_{i=1}^n \log p(x_i \mid \theta).\]
+  <p>ML libraries <em>minimise</em>, so they use the <b>negative log-likelihood</b> (NLL), \(-\ell(\theta)\). Minimising NLL and maximising likelihood find the same \(\hat\theta\).</p>
+  <h3>Two classic answers</h3>
+  <p><b>Coin.</b> With \(h\) heads and \(t\) tails, \(\ell(\theta) = h\log\theta + t\log(1-\theta)\). Setting the derivative to zero, \(\frac h\theta - \frac t{1-\theta} = 0\), gives</p>
+  \[\hat\theta = \frac{h}{h+t},\]
+  <p>the fraction of heads, as you'd hope.</p>
+  <p><b>Gaussian.</b> For data \(x_1, \ldots, x_n\) from \(\mathcal N(\mu, \sigma^2)\), each point contributes \(\log p(x_i) = -\frac{(x_i-\mu)^2}{2\sigma^2} - \log\sigma - \frac12\log 2\pi\). Maximising over \(\mu\) means minimising \(\sum_i (x_i - \mu)^2\), a sum of squared errors, which is solved by the sample mean. Then maximising over \(\sigma\) gives the average squared deviation:</p>
+  \[\hat\mu = \frac1n\sum_i x_i, \qquad \hat\sigma^2 = \frac1n\sum_i (x_i - \hat\mu)^2.\]
+  <p>Notice the \(\frac1n\), not the \(\frac1{n-1}\) you might have met in statistics. The MLE variance is slightly biased low (it measures spread around the data's own mean, which is always a bit too close to the data); the \(n-1\) version corrects that. For large \(n\) the difference vanishes.</p>
+  <figure class="fig" data-fig="probLik"><figcaption>Set the number of heads and tails, or flip a coin whose true bias is 0.3 one flip at a time. The teal curve is the likelihood θ^h(1 − θ)^t, scaled so its peak is 1; the dashed line marks the MLE h/(h + t). Drag the gold point to compare any θ with the best one. As the data grows the curve gets narrower: more data, more certainty. Tick <b>Log-likelihood</b> to see the same curve as the sum of logs.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>7 heads in 10 flips</h4>
+  <ul><li>\(L(0.7) = 0.7^7 \times 0.3^3 \approx 0.0823 \times 0.027 \approx 0.00222\).</li>
+  <li>\(L(0.5) = 0.5^{10} \approx 0.000977\).</li>
+  <li>Ratio: \(L(0.7)/L(0.5) \approx 2.28\). The data favour \(\theta = 0.7\) over a fair coin, but only by a factor of about 2: ten flips aren't much evidence.</li>
+  <li>NLL at the peak: \(-7\ln 0.7 - 3\ln 0.3 \approx 2.497 + 3.612 = 6.109\) nats.</li></ul></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"The likelihood is the probability of the parameter."</b> It's the probability of the <em>data</em>, viewed as a function of the parameter. It doesn't add up to 1 over θ.</li>
+    <li><b>"Maximum likelihood is always sensible."</b> With little data it overfits: 3 heads in 3 flips gives \(\hat\theta = 1\), a coin that can never land tails. A word that never appeared in training gets probability 0. Priors (chapter 9) fix this.</li>
+    <li><b>"Taking the log changes the answer."</b> The log is strictly increasing, so the peak is in the same place. It only changes the curve's shape, making it easier to optimise and to compute without underflow.</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p>Training a neural network is (almost always) maximum likelihood. The network with weights \(\mathbf w\) defines a distribution \(p(y \mid \mathbf x, \mathbf w)\), and the loss is the average NLL of the training labels: \(-\frac1n\sum_i \log p(y_i \mid \mathbf x_i, \mathbf w)\). Gradient descent then hunts for the MLE. Chapter 12 shows that choosing the distribution fixes the loss: Gaussian gives mean squared error, categorical gives cross-entropy. Language models are trained by maximising the likelihood of the next token, and the "loss" printed during LLM training is the per-token NLL in nats.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>A coin lands heads 12 times in 20 flips. What is the MLE of \(\theta = P(\text{heads})\)?</p><ol class="opts"><li data-c>0.6</li><li>0.5</li><li>12</li><li>0.4</li></ol><div class="sol"><p>\(\hat\theta = h/n = 12/20 = 0.6\).</p></div></div>
+    <div class="q" data-l="1"><p>Why do we usually maximise the <em>log</em>-likelihood instead of the likelihood?</p><ol class="opts"><li data-c>It turns a product into a sum, avoids numerical underflow, and has the same maximiser</li><li>It gives a different, more accurate answer</li><li>The likelihood can be negative, the log can't</li><li>The log-likelihood is a probability distribution over the parameters</li></ol><div class="sol"><p>The log is increasing, so the argmax is unchanged. Sums are easier to differentiate and don't underflow the way products of thousands of small probabilities do.</p></div></div>
+    <div class="q" data-l="2"><p>You fit a Gaussian by maximum likelihood to the data 2, 4, 9. What is \(\hat\mu\)?</p><ol class="opts"><li data-c>5</li><li>4</li><li>15</li><li>4.5</li></ol><div class="sol"><p>The MLE of the mean is the sample mean: \((2 + 4 + 9)/3 = 5\). (4 is the median.)</p></div></div>
+    <div class="q" data-l="2"><p>Same data, 2, 4, 9. What is the MLE of the variance, \(\hat\sigma^2\)?</p><ol class="opts"><li data-c>26/3 ≈ 8.67</li><li>13</li><li>26</li><li>\(\sqrt{26/3} \approx 2.94\)</li></ol><div class="sol"><p>Deviations from 5 are −3, −1, 4; squares 9, 1, 16; sum 26. The MLE divides by \(n = 3\): \(26/3 \approx 8.67\). (13 divides by \(n - 1\); 2.94 is \(\hat\sigma\).)</p></div></div>
+    <div class="q" data-l="3"><p>With 7 heads in 10 flips, how many times more likely is the data under \(\theta = 0.7\) than under \(\theta = 0.5\)?</p><ol class="opts"><li data-c>About 2.28</li><li>1.4</li><li>About 0.44</li><li>About 7</li></ol><div class="sol"><p>\(\frac{0.7^7 \times 0.3^3}{0.5^{10}} \approx \frac{0.002224}{0.000977} \approx 2.28\). (1.4 is just 0.7/0.5; 0.44 is the ratio upside down.)</p></div></div>
+    <div class="q" data-l="3"><p>A word appears 0 times in 10 000 training words. What does maximum likelihood estimate for its probability, and what's the problem?</p><ol class="opts"><li data-c>0, so any text containing the word gets probability 0 (infinite NLL)</li><li>1/10 000, which is a fine estimate</li><li>The MLE doesn't exist when a count is 0</li><li>0, which is harmless because the word is rare</li></ol><div class="sol"><p>The MLE of a categorical probability is count / total = 0. Then any test sentence containing the word has likelihood 0 and NLL \(= -\log 0 = \infty\). That's maximum likelihood overfitting; smoothing, which is a prior, fixes it.</p></div></div>
+    <div class="q" data-l="4"><p>Waiting times are modelled as exponential with density \(\lambda e^{-\lambda x}\) for \(x \ge 0\). You observe 1, 2 and 3 minutes. What is the MLE of \(\lambda\)?</p><ol class="opts"><li data-c>0.5 per minute</li><li>2 per minute</li><li>6 per minute</li><li>3 per minute</li></ol><div class="sol"><p>\(\ell(\lambda) = \sum_i(\log\lambda - \lambda x_i) = 3\log\lambda - 6\lambda\). Setting \(\ell'(\lambda) = 3/\lambda - 6 = 0\) gives \(\hat\lambda = 3/6 = 0.5\): one over the average waiting time of 2 minutes. (2 is the average itself.)</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="probability-ch8a"></div>
+  <div class="quizscore" data-sec="ch8"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch8"> Mark chapter 8 as done</label>
+</section>

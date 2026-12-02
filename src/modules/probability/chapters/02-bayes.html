@@ -1,0 +1,56 @@
+<!-- ===================== CHAPTER 2 ===================== -->
+<section class="chapter" id="ch2" data-toc="2 · Conditional probability & Bayes" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 2</div><h2>Conditional probability and Bayes' rule</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=HZGCoVF3YvM" target="_blank" rel="noopener"><span class="play"></span>Watch: Bayes theorem, the geometry of changing beliefs (3Blue1Brown)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=lG4VkPoG3ko" target="_blank" rel="noopener"><span class="play"></span>Watch: The medical test paradox (3Blue1Brown)</a></header>
+  <p class="tldr">Conditioning on evidence means zooming in on the part of the world where the evidence is true and re-measuring. Bayes' rule turns "how likely is this evidence if my hypothesis is true?" into "how likely is my hypothesis now that I've seen the evidence?", and the base rate matters enormously.</p>
+  <p>Learning something changes the odds. The chance a random person has a rare disease is small; the chance <em>given that they tested positive</em> is larger. We write that as \(P(\text{sick} \mid +)\), read "probability of sick <b>given</b> positive".</p>
+  <p>The definition is a zoom: throw away every outcome where the evidence \(B\) didn't happen, and ask what fraction of what's left is in \(A\):</p>
+  \[P(A \mid B) = \frac{P(A \cap B)}{P(B)}.\]
+  <p>Rearranging gives the <b>multiplication rule</b> \(P(A \cap B) = P(A \mid B)\,P(B)\), which is how you build probabilities step by step: "the chance of B, then the chance of A once B has happened." Independence, from chapter 1, is the special case \(P(A \mid B) = P(A)\): learning \(B\) doesn't move your belief in \(A\).</p>
+  <p>If some hypotheses \(H_1, H_2, \ldots\) cover every possibility without overlapping, the <b>law of total probability</b> adds up the routes to the evidence:</p>
+  \[P(E) = \sum_i P(E \mid H_i)\,P(H_i).\]
+  <h3>Bayes' rule</h3>
+  <p>The multiplication rule works in both orders, \(P(H \mid E)P(E) = P(E \mid H)P(H)\). Divide by \(P(E)\) and you get <b>Bayes' rule</b>:</p>
+  \[\underbrace{P(H \mid E)}_{\text{posterior}} = \frac{\overbrace{P(E \mid H)}^{\text{likelihood}}\;\overbrace{P(H)}^{\text{prior}}}{P(E)}.\]
+  <ul>
+    <li>The <b>prior</b> \(P(H)\) is what you believed before the evidence.</li>
+    <li>The <b>likelihood</b> \(P(E \mid H)\) is how well the hypothesis predicts the evidence.</li>
+    <li>The <b>posterior</b> \(P(H \mid E)\) is your updated belief.</li>
+    <li>The denominator \(P(E)\), from the law of total probability, just rescales so the posteriors add to 1.</li>
+  </ul>
+  <p>The cleanest way to <em>see</em> it is to imagine a population. Of 1000 people, put the ones with the hypothesis on one side; the evidence picks out a slice of each side; the posterior is the fraction of the evidence slice that sits on the hypothesis side. That's what the figure below draws.</p>
+  <h3>The medical test paradox</h3>
+  <p>A disease affects 1% of people. A test catches 90% of real cases (its <b>sensitivity</b>, \(P(+ \mid \text{sick})\)) and correctly clears 95% of healthy people (its <b>specificity</b>, \(P(- \mid \text{healthy})\)). You test positive. How worried should you be? Most people, including many doctors in surveys, guess about 90%. The real answer is about 15%. In a town of 10 000: 100 are sick and 90 of them test positive; 9900 are healthy and 5% of them, 495 people, test positive anyway. Of the 585 positives, only 90 are sick: \(90/585 \approx 15\%\).</p>
+  <p>The test is good, but the healthy group is so much bigger that its small error rate still produces most of the positives. That's <b>base-rate neglect</b>: ignoring the prior.</p>
+  <p><b>The odds form</b> makes repeated updates easy. Odds are \(P/(1-P)\). Each piece of evidence multiplies the odds by its <b>likelihood ratio</b> (Bayes factor), \(\frac{P(E \mid H)}{P(E \mid \text{not }H)}\). For a positive test that's \(0.90/0.05 = 18\): prior odds 1 : 99 become 18 : 99, which is \(18/117 \approx 15\%\). A second, independent positive test multiplies by 18 again: 324 : 99, about 77%.</p>
+  <figure class="fig" data-fig="probBayes"><figcaption>Each square is one of 1000 people: red are sick, teal are healthy; solid squares test positive. P(sick | positive) is the share of <em>solid</em> squares that are red. Slide the prior down to 0.1% and watch the red solid squares vanish among the teal false positives; raise specificity to 99.5% and the false positives melt away.</figcaption></figure>
+  <div class="box example"><h4><span class="tag">Worked example</span>A spam word</h4>
+  <p>40% of your email is spam. The word "winner" appears in 20% of spam emails and 1% of real ones. An email contains "winner". Is it spam?</p>
+  <ul><li>Prior: \(P(S) = 0.4\), \(P(\text{not }S) = 0.6\).</li>
+  <li>Likelihoods: \(P(w \mid S) = 0.2\), \(P(w \mid \text{not }S) = 0.01\).</li>
+  <li>Total: \(P(w) = 0.2 \times 0.4 + 0.01 \times 0.6 = 0.08 + 0.006 = 0.086\).</li>
+  <li>Posterior: \(P(S \mid w) = 0.08 / 0.086 \approx 0.930\).</li></ul>
+  <p>Odds check: prior odds 0.4 : 0.6, likelihood ratio 20, posterior odds 8 : 0.6, so \(8/8.6 \approx 0.930\) ✓. A naive Bayes spam filter does exactly this for every word, assuming the words are independent given the class, and adds up the log likelihood ratios.</p></div>
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"P(A | B) and P(B | A) are about the same."</b> They can be wildly different. Most professional basketball players are tall; very few tall people are professional basketball players. Swapping them is called the <em>prosecutor's fallacy</em>.</li>
+    <li><b>"The test is 95% accurate, so a positive means 95% likely sick."</b> That ignores the prior. Accuracy describes \(P(\text{result} \mid \text{status})\); you want \(P(\text{status} \mid \text{result})\).</li>
+    <li><b>"Conditioning makes events independent."</b> It can create or destroy dependence. Two independent causes of an alarm become dependent once you know the alarm went off ("explaining away").</li>
+  </ul></div>
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p>A classifier is trying to estimate the posterior \(P(y \mid \mathbf x)\): the probability of each label given the input. <b>Generative</b> classifiers such as naive Bayes model \(P(\mathbf x \mid y)\) and \(P(y)\) and apply Bayes' rule; <b>discriminative</b> ones like logistic regression and neural networks learn \(P(y \mid \mathbf x)\) directly. Base rates matter in practice too: with 1% fraud, a model that flags everything at 95% specificity buries the real cases under false alarms, which is why we look at precision (that's \(P(\text{fraud} \mid \text{flagged})\), a posterior!) and not just accuracy. Chapter 9 uses Bayes' rule on a model's <em>parameters</em>, which is where regularization comes from.</p></div>
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>\(P(A \cap B) = 0.12\) and \(P(B) = 0.4\). What is \(P(A \mid B)\)?</p><ol class="opts"><li data-c>0.3</li><li>0.048</li><li>0.12</li><li>0.52</li></ol><div class="sol"><p>\(P(A \mid B) = 0.12 / 0.4 = 0.3\). Among the outcomes where \(B\) happens, 30% also have \(A\).</p></div></div>
+    <div class="q" data-l="1"><p>Which quantity equals \(P(A \mid B)\,P(B)\)?</p><ol class="opts"><li data-c>\(P(A \cap B)\)</li><li>\(P(B \mid A)\)</li><li>\(P(A \cup B)\)</li><li>\(P(A)\)</li></ol><div class="sol"><p>That's the multiplication rule: the chance of \(B\), times the chance of \(A\) once \(B\) has happened, is the chance of both.</p></div></div>
+    <div class="q" data-l="2"><p>A factory has two machines. Machine A makes 60% of the parts and 2% of its parts are defective; machine B makes 40% and 5% of its parts are defective. What fraction of all parts is defective?</p><ol class="opts"><li data-c>0.032</li><li>0.035</li><li>0.07</li><li>0.020</li></ol><div class="sol"><p>Total probability: \(0.6 \times 0.02 + 0.4 \times 0.05 = 0.012 + 0.020 = 0.032\). (0.035 is the unweighted average of 2% and 5%, which ignores how many parts each machine makes.)</p></div></div>
+    <div class="q" data-l="2"><p>Same factory. A part is defective. What is the probability it came from machine B?</p><ol class="opts"><li data-c>0.625</li><li>0.4</li><li>0.05</li><li>0.375</li></ol><div class="sol"><p>Bayes: \(P(B \mid D) = \frac{P(D \mid B)P(B)}{P(D)} = \frac{0.05 \times 0.4}{0.032} = \frac{0.020}{0.032} = 0.625\). The defect is evidence for B, so the 40% prior rises to 62.5%. (0.375 is the posterior for A.)</p></div></div>
+    <div class="q" data-l="3"><p>A bag holds two fair coins and one coin with heads on both sides. You pick a coin at random, flip it, and see heads. What is the probability you picked the two-headed coin?</p><ol class="opts"><li data-c>1/2</li><li>1/3</li><li>2/3</li><li>1</li></ol><div class="sol"><p>\(P(H) = \frac23 \cdot \frac12 + \frac13 \cdot 1 = \frac23\). Then \(P(\text{two-headed} \mid H) = \frac{1 \cdot 1/3}{2/3} = \frac12\). Heads is twice as likely from the trick coin, which doubles its odds from 1 : 2 to 1 : 1.</p></div></div>
+    <div class="q" data-l="3"><p>A disease affects 2% of people. A test has sensitivity 99% and specificity 99%. You test positive. About how likely are you to be sick?</p><ol class="opts"><li data-c>About 67%</li><li>About 99%</li><li>About 2%</li><li>About 50%</li></ol><div class="sol"><p>Per 10 000 people: 200 sick, 198 test positive; 9800 healthy, 98 test positive. \(198/(198+98) = 198/296 \approx 0.669\). Even a 99% test leaves a one-in-three chance of a false alarm when the condition is rare.</p></div></div>
+    <div class="q" data-l="4"><p>The prior is 1%, and a positive test has likelihood ratio \(P(+\mid\text{sick})/P(+\mid\text{healthy}) = 18\). You take <b>two</b> independent tests and both are positive. What is the posterior probability of being sick?</p><ol class="opts"><li data-c>About 0.77</li><li>About 0.15</li><li>About 0.36</li><li>About 0.97</li></ol><div class="sol"><p>Odds form: prior odds \(1 : 99\). Each positive multiplies the odds by 18, so two give \(18 \times 18 = 324\), and the odds become \(324 : 99\). As a probability, \(324 / 423 \approx 0.766\). (0.15 is the answer after one test; 0.36 doubles it, which is not how evidence combines.)</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="probability-ch2a"></div>
+  <div class="quizscore" data-sec="ch2"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch2"> Mark chapter 2 as done</label>
+</section>
