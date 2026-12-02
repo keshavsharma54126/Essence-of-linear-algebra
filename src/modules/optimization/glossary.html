@@ -1,0 +1,36 @@
+<!-- ===================== GLOSSARY ===================== -->
+<section class="extra" id="glossary" data-toc="Glossary" data-group="Reference">
+  <h2>Glossary</h2>
+  <dl class="gloss">
+    <dt>Adam</dt><dd>An optimizer that keeps bias-corrected running averages of the gradient (momentum) and of its square (scale) for every parameter, and steps by their ratio. (Ch 6)</dd>
+    <dt>AdamW</dt><dd>Adam with weight decay applied directly to the weights instead of being added to the gradient. (Ch 9)</dd>
+    <dt>Bias correction</dt><dd>Dividing a running average started at 0 by \(1 - \beta^t\), so early estimates aren't shrunk toward zero. (Ch 6)</dd>
+    <dt>Condition number κ</dt><dd>\(\lambda_{\max}/\lambda_{\min}\) of the Hessian: how stretched the bowl is. Large κ means slow gradient descent. (Ch 3)</dd>
+    <dt>Convex function</dt><dd>One whose chords lie on or above its graph; every local minimum is global. (Ch 7)</dd>
+    <dt>Cosine schedule</dt><dd>A learning rate that follows half a cosine wave from its peak down to a minimum. (Ch 12)</dd>
+    <dt>Critical point</dt><dd>A point where the gradient is zero: a minimum, maximum or saddle. (Ch 8)</dd>
+    <dt>Divergence</dt><dd>Iterates growing without bound, typically because \(\eta \gt 2/\lambda_{\max}\). (Ch 3)</dd>
+    <dt>Epoch</dt><dd>One full pass over the training set: \(\lceil N/b\rceil\) mini-batch steps. (Ch 4)</dd>
+    <dt>Gradient</dt><dd>The vector of partial derivatives; it points in the direction of steepest ascent. (Ch 2)</dd>
+    <dt>Gradient clipping</dt><dd>Shrinking a gradient whose norm exceeds a threshold \(c\) to length \(c\), keeping its direction. (Ch 12)</dd>
+    <dt>Gradient descent</dt><dd>Repeating \(x \leftarrow x - \eta\nabla f(x)\). (Ch 2)</dd>
+    <dt>Hessian</dt><dd>The symmetric matrix of second partial derivatives; its eigenvalues are curvatures. (Ch 8, 11)</dd>
+    <dt>KKT conditions</dt><dd>The optimality conditions for inequality constraints, including "multiplier × constraint = 0". (Ch 10)</dd>
+    <dt>L1 / L2 regularization</dt><dd>Adding \(\lambda\|w\|_1\) (gives sparse weights) or \(\tfrac\lambda2\|w\|^2\) (shrinks weights) to the loss. (Ch 9)</dd>
+    <dt>Lagrange multiplier</dt><dd>The \(\lambda\) in \(\nabla f = \lambda\nabla g\); the rate at which the best value changes as the constraint is relaxed. (Ch 10)</dd>
+    <dt>Learning rate η</dt><dd>The multiplier on the gradient in each update; the step size. (Ch 2, 3)</dd>
+    <dt>Loss function</dt><dd>A single number measuring how badly a model with given parameters fits the data. (Ch 1)</dd>
+    <dt>Loss landscape</dt><dd>The loss viewed as a height over the space of parameters. (Ch 1)</dd>
+    <dt>Mini-batch</dt><dd>A random subset of training examples used to estimate the gradient. (Ch 4)</dd>
+    <dt>Minimizer (argmin)</dt><dd>The parameter value where the minimum is achieved, as opposed to the minimum value itself. (Ch 1)</dd>
+    <dt>Momentum</dt><dd>Adding a decaying sum of past gradients to the update, so consistent directions speed up and oscillations cancel. (Ch 5)</dd>
+    <dt>Newton's method</dt><dd>Jumping to the minimum of the local quadratic model: \(x \leftarrow x - H^{-1}\nabla f\). (Ch 11)</dd>
+    <dt>Projected gradient descent</dt><dd>A gradient step followed by moving back to the nearest allowed point. (Ch 10)</dd>
+    <dt>RMSProp</dt><dd>Dividing each parameter's gradient by the root of a running average of its squares. (Ch 6)</dd>
+    <dt>Saddle point</dt><dd>A critical point that curves up in some directions and down in others (mixed-sign Hessian eigenvalues). (Ch 8)</dd>
+    <dt>Soft thresholding</dt><dd>\(\operatorname{sign}(z)\max(|z| - t, 0)\): the L1 proximal step that sets small values to exactly 0. (Ch 9)</dd>
+    <dt>Stochastic gradient descent (SGD)</dt><dd>Gradient descent using noisy gradients from single examples or mini-batches. (Ch 4)</dd>
+    <dt>Warmup</dt><dd>Ramping the learning rate up from near zero over the first steps of training. (Ch 12)</dd>
+    <dt>Weight decay</dt><dd>Multiplying weights by \(1 - \eta\lambda\) each step; equals L2 regularization for plain SGD. (Ch 9)</dd>
+  </dl>
+</section>

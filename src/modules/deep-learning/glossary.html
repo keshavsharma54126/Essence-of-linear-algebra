@@ -1,0 +1,35 @@
+<section class="extra" id="glossary" data-toc="Glossary" data-group="Reference">
+  <h2>Glossary</h2>
+  <dl class="gloss">
+    <dt>Activation function</dt><dd>The fixed nonlinear function applied after each layer's linear map (ReLU, sigmoid, tanh, GELU). Without it, layers collapse into one linear map. (Ch 2)</dd>
+    <dt>Attention</dt><dd>Each token takes a weighted average of other tokens' values, with weights from a softmax of query–key dot products: softmax(QKᵀ/√d<sub>k</sub>)V. (Ch 10)</dd>
+    <dt>Backpropagation</dt><dd>Computing the gradient of the loss with respect to every parameter in one backward sweep of the chain rule, reusing values stored in the forward pass. (Ch 4)</dd>
+    <dt>Batch norm</dt><dd>Normalizing each feature using the mean and variance over the examples in a batch, then scaling by γ and shifting by β. (Ch 6)</dd>
+    <dt>Causal mask</dt><dd>Setting attention scores to −∞ for later positions so each token only attends to itself and earlier tokens. (Ch 10)</dd>
+    <dt>Convolution</dt><dd>Sliding a small kernel along the input and taking a dot product at each position: a linear map with local, shared weights. (Ch 8)</dd>
+    <dt>Cosine similarity</dt><dd>The dot product of two vectors divided by both lengths: the cosine of the angle between them. (Ch 9)</dd>
+    <dt>Cross-entropy loss</dt><dd>−log of the probability the model gives the correct class. (Ch 3)</dd>
+    <dt>Dead ReLU</dt><dd>A ReLU unit whose input is negative for every example, so it outputs 0 and gets zero gradient forever. (Ch 2)</dd>
+    <dt>Embedding</dt><dd>A learned vector for each token, stored as a row of the V × d embedding matrix. (Ch 9)</dd>
+    <dt>Fan-in / fan-out</dt><dd>The number of inputs to / outputs from a layer; they set the right initialization scale. (Ch 5)</dd>
+    <dt>He initialization</dt><dd>Random weights with variance 2/fan-in, keeping signal size constant through ReLU layers. (Ch 5)</dd>
+    <dt>Layer norm</dt><dd>Normalizing each example's vector across its own features; independent of the batch. Used in transformers. (Ch 6)</dd>
+    <dt>Logits</dt><dd>The raw, unnormalized scores a classifier outputs before softmax. (Ch 3)</dd>
+    <dt>MLP (multilayer perceptron)</dt><dd>Dense layers alternating with activation functions; the feed-forward half of every transformer block. (Ch 1, 11)</dd>
+    <dt>Multi-head attention</dt><dd>Running h attention heads in parallel, each on d/h dimensions, then concatenating and mixing with W<sub>O</sub>. (Ch 11)</dd>
+    <dt>Positional encoding</dt><dd>Information about each token's position, added to the embeddings (sinusoidal, learned) or applied inside attention (RoPE). (Ch 12)</dd>
+    <dt>Pre-activation</dt><dd>The weighted sum z = w·x + b before the activation function is applied. (Ch 1)</dd>
+    <dt>Query, key, value</dt><dd>Three linear projections of each token: what it looks for, what it offers to be matched on, and what it passes on. (Ch 10)</dd>
+    <dt>Residual connection</dt><dd>Adding a block's input to its output, y = x + F(x), giving gradients an identity path. (Ch 7)</dd>
+    <dt>Residual stream</dt><dd>The per-token vector in a transformer that every block reads from and adds to. (Ch 7, 11)</dd>
+    <dt>RMSNorm</dt><dd>Layer norm without mean subtraction: divide by the root-mean-square, then scale by γ. (Ch 6)</dd>
+    <dt>RoPE</dt><dd>Rotary position embedding: rotate each 2D pair of query and key coordinates by an angle proportional to position, so scores depend on relative position. (Ch 12)</dd>
+    <dt>Saturation</dt><dd>When an activation like sigmoid or tanh is in its flat region, so its slope (and the gradient through it) is nearly zero. (Ch 2, 5)</dd>
+    <dt>Softmax</dt><dd>Exponentiate and normalize: turns any vector of scores into positive probabilities that sum to 1. (Ch 3)</dd>
+    <dt>Superposition</dt><dd>Storing more features than dimensions by using nearly perpendicular directions. (Ch 9, 12)</dd>
+    <dt>Temperature</dt><dd>Dividing logits by T before softmax: T &lt; 1 sharpens, T &gt; 1 flattens. (Ch 3)</dd>
+    <dt>Vanishing / exploding gradients</dt><dd>Gradients shrinking or growing exponentially with depth because per-layer factors multiply. (Ch 2, 5, 7)</dd>
+    <dt>Weight sharing</dt><dd>Using the same parameters at many positions, as a convolution does. (Ch 8)</dd>
+    <dt>Xavier (Glorot) initialization</dt><dd>Random weights with variance 2/(fan-in + fan-out), balancing forward and backward signal. (Ch 5)</dd>
+  </dl>
+</section>

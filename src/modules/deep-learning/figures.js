@@ -312,7 +312,7 @@ FIG.dlConv=function(fig){
 /* ============================== CH9: word embeddings and cosine similarity ============================== */
 FIG.dlEmbed=function(fig){
   const W0=[['man',[1,-0.5]],['woman',[1,0.5]],['king',[2.4,-0.5]],['queen',[2.4,0.5]],['prince',[1.9,-1]],['apple',[-1.5,1.4]],['banana',[-1.9,0.9]],['cherry',[-1.1,1.8]]];
-  const st={w:W0.map(([n,v])=>({n,v:v.slice()})),q:[2,0.9],an:false};
+  const st={w:W0.map(([n,v])=>({n,v:v.slice()})),q:[2.1,0.6],an:false};
   const cos=(a,b)=>{const na=Math.hypot(...a),nb=Math.hypot(...b);return na&&nb?V.dot(a,b)/(na*nb):0;};
   const ctrl=panel(fig,'ctrl'),read=panel(fig,'read');
   const P=new Plane(fig,{range:2.7,hint:'drag q (purple) or any word',draw:p=>{
@@ -332,7 +332,7 @@ FIG.dlEmbed=function(fig){
   st.w.forEach(w=>P.handles.push({get:()=>w.v,set:(x,y)=>{w.v=[x,y];},color:'v',snap:false}));
   const g=group(ctrl);
   check(g,' analogy: king − man + woman',false,v=>{st.an=v;P.render();});
-  button(g,'Reset',()=>{st.w.forEach((w,i)=>w.v=W0[i][1].slice());st.q=[2,0.9];P.render();});
+  button(g,'Reset',()=>{st.w.forEach((w,i)=>w.v=W0[i][1].slice());st.q=[2.1,0.6];P.render();});
 };
 
 /* ============================== CH10: attention heatmap with draggable queries and keys ============================== */
@@ -353,7 +353,7 @@ FIG.dlAttn=function(fig){
     for(let i=0;i<5;i++){p.text(x0-6,y0+i*c+c/2,T[i],i===st.sel?col.w:col.ink2,{size:narrow?10:12,align:'right',weight:i===st.sel?'700':'600'});
       p.text(x0+i*c+c/2,y0-12,narrow?String(i+1):T[i],col.ink2,{size:narrow?10:11});
       for(let j=0;j<5;j++){const w=A[i].w[j],masked=A[i].sc[j]===-Infinity;dlRect(p,x0+j*c,y0+i*c,c,c,masked?col.line:col.v,masked?0.35:0.08+0.92*w);dlStroke(p,x0+j*c,y0+i*c,c,c,col.canvas,1);
-        if(c>26&&!masked)p.text(x0+j*c+c/2,y0+i*c+c/2,fmt(w,2),w>0.5?col.canvas:col.ink,{size:10});}}
+        if(c>26&&!masked)p.text(x0+j*c+c/2,y0+i*c+c/2,fmt(w,2),col.ink,{size:10});}}
     dlStroke(p,x0,y0+st.sel*c,5*c,c,col.w,2.5);
     p.text(x0+2.5*c,y0+5*c+14,'rows: who looks · columns: looked at',col.muted,{size:11});
     const r=A[st.sel];

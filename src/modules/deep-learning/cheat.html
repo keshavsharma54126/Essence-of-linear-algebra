@@ -1,0 +1,46 @@
+<section class="extra" id="cheat" data-toc="Cheat sheet" data-group="Reference">
+  <h2>One-page cheat sheet</h2>
+  <p class="muted">The whole module, compressed. Code convention: rows of \(X\) are examples, \(Z = XW + \mathbf{b}\).</p>
+  <div class="cheat">
+    <div class="box"><h4>Layers (ch 1)</h4>
+      <p>Neuron: \(a = \sigma(\mathbf{w}\cdot\mathbf{x} + b)\). Layer: \(\mathbf{a} = \sigma(W\mathbf{x}+\mathbf{b})\), \(W\) is out × in.</p>
+      <p>Batch: \(Z = XW + \mathbf{b}\), \(W\) is in × out. Params of a dense layer: \(n_{\text{in}}n_{\text{out}} + n_{\text{out}}\).</p>
+      <p>No activation ⇒ layers collapse: \(W_2W_1\mathbf{x} + (W_2\mathbf{b}_1+\mathbf{b}_2)\).</p></div>
+    <div class="box"><h4>Activations (ch 2)</h4>
+      <p>ReLU \(\max(0,z)\), slope 0 or 1. Sigmoid \(\sigma = 1/(1+e^{-z})\), \(\sigma' = \sigma(1-\sigma)\le 0.25\).</p>
+      <p>\(\tanh' = 1-\tanh^2\le1\). GELU \(= z\,\Phi(z)\). Flat regions ⇒ tiny gradients (saturation, dead ReLU).</p></div>
+    <div class="box"><h4>Softmax &amp; cross-entropy (ch 3)</h4>
+      <p>\(p_i = e^{z_i}/\sum_j e^{z_j}\); only differences matter; subtract the max.</p>
+      <p>\(L = -\log p_y\); uniform guess ⇒ \(L = \ln K\). Gradient: \(\nabla_{\mathbf{z}}L = \mathbf{p}-\mathbf{y}\).</p>
+      <p>Temperature: \(\mathrm{softmax}(\mathbf{z}/T)\). Two classes: \(\sigma(a-b)\). Perplexity \(e^L\).</p></div>
+    <div class="box"><h4>Backprop (ch 4)</h4>
+      <p>\(Z = XW+\mathbf{b}\), \(G = \partial L/\partial Z\): \(\partial W = X^\top G\), \(\partial\mathbf{b} = \sum_{\text{rows}}G\), \(\partial X = GW^\top\).</p>
+      <p>Elementwise \(\sigma\): multiply by \(\sigma'(Z)\). Reused values: gradients add. A gradient has its variable's shape.</p></div>
+    <div class="box"><h4>Initialization (ch 5)</h4>
+      <p>\(\mathrm{Var}(z) = n\,\mathrm{Var}(w)\,\mathbb{E}[x^2]\); \(L\) layers multiply the factor \(L\) times.</p>
+      <p>LeCun \(1/n_{\text{in}}\), Xavier \(2/(n_{\text{in}}+n_{\text{out}})\), He \(2/n_{\text{in}}\) (ReLU halves \(\mathbb{E}[a^2]\)).</p>
+      <p>Never all-equal weights (symmetry).</p></div>
+    <div class="box"><h4>Normalization (ch 6)</h4>
+      <p>\(\hat x = (x-\mu)/\surd(\sigma^2+\varepsilon)\), \(y = \gamma\hat x + \beta\).</p>
+      <p>Batch norm: per feature over the batch (running stats at test). Layer norm: per example over features. RMSNorm: divide by RMS only.</p></div>
+    <div class="box"><h4>Residuals (ch 7)</h4>
+      <p>\(\mathbf{y} = \mathbf{x} + F(\mathbf{x})\), Jacobian \(I + F'\).</p>
+      <p>Plain: \(\prod F_l'\) (vanishes/explodes). Residual: \(\prod(1+F_l')\), \(2^L\) paths incl. the identity.</p></div>
+    <div class="box"><h4>Convolution (ch 8)</h4>
+      <p>\(y_i = \sum_j k_jx_{i+j}\) (no flip). Output \(\lfloor(n+2p-m)/s\rfloor+1\).</p>
+      <p>Toeplitz matrix: local + shared weights. 2D params: \(C_{\text{out}}C_{\text{in}}k_hk_w + C_{\text{out}}\). Receptive field of \(L\) 3-wide layers: \(2L+1\).</p></div>
+    <div class="box"><h4>Embeddings (ch 9)</h4>
+      <p>\(E\) is \(V\times d\); lookup \(=\mathbf{e}_i^\top E\). Cosine \(=\frac{\mathbf{u}\cdot\mathbf{v}}{\|\mathbf{u}\|\|\mathbf{v}\|}\).</p>
+      <p>Analogy: \(\mathbf{v}_b-\mathbf{v}_a+\mathbf{v}_c\). Random unit vectors in \(d\) dims: cosine \(\approx\pm1/\surd d\). Unembedding: \(\mathbf{h}E^\top\).</p></div>
+    <div class="box"><h4>Attention (ch 10)</h4>
+      <p>\(Q = XW_Q, K = XW_K, V = XW_V\); \(\mathrm{softmax}(QK^\top/\surd(d_k))\,V\).</p>
+      <p>\(\mathrm{Var}(\mathbf{q}\cdot\mathbf{k}) = d_k\) ⇒ divide by \(\surd d_k\). Causal: \(-\infty\) above the diagonal before softmax.</p></div>
+    <div class="box"><h4>Transformer block (ch 11)</h4>
+      <p>\(h\) heads, \(d_k = d/h\): \((T,d)\to(T,h,d_k)\to(h,T,d_k)\).</p>
+      <p>\(X \mathrel{+}= \mathrm{MHA}(\mathrm{LN}(X))\); \(X \mathrel{+}= \mathrm{MLP}(\mathrm{LN}(X))\). Params ≈ \(4d^2 + 8d^2 = 12d^2\) per block.</p></div>
+    <div class="box"><h4>Positions &amp; facts (ch 12)</h4>
+      <p>Sinusoidal: \((\sin(\text{pos}\,\omega_i), \cos(\text{pos}\,\omega_i))\), \(\omega_i = 10000^{-2i/d}\).</p>
+      <p>RoPE: \(\mathbf{q}_m = R(m\theta)\mathbf{q}\) per pair; \(\mathbf{q}_m\cdot\mathbf{k}_n = \mathbf{q}^\top R((n-m)\theta)\mathbf{k}\).</p>
+      <p>MLP as memory: rows of \(W_{\text{up}}\) detect, columns of \(W_{\text{down}}\) write.</p></div>
+  </div>
+</section>

@@ -1,4 +1,6 @@
 <!-- ===================== CHAPTER 1 ===================== -->
+<style>/* Keep KaTeX's visually hidden MathML copy from reporting off-screen boxes when an inline formula wraps; screen readers still read it. */
+.katex .katex-mathml math{transform:scale(0);transform-origin:0 0}</style>
 <section class="chapter" id="ch1" data-toc="1 · Events & random variables" data-group="Chapters" data-progress>
   <header><div class="chno">Chapter 1</div><h2>Probability basics: outcomes, events and random variables</h2>
   <a class="vid" href="https://www.youtube.com/watch?v=3v9w79NhsfI" target="_blank" rel="noopener"><span class="play"></span>Watch: Random variables (Khan Academy)</a>
@@ -20,7 +22,7 @@
   <p>A <b>random variable</b> is a rule that turns each outcome into a number. For two dice, \(S\) = "the sum" maps (2, 5) to 7. The name is misleading: it's not a variable and it's not random; it's a function, and the randomness lives in which outcome happens. Once you have \(S\), you can ask about events like \(\{S = 7\}\) or \(\{S \ge 10\}\).</p>
   <p>For a random variable with a list of possible values (a <b>discrete</b> one), its <b>probability mass function</b> (PMF) \(p(x) = P(X = x)\) says how likely each value is. The PMF of the two-dice sum rises from \(p(2) = 1/36\) to \(p(7) = 6/36\) and falls back to \(p(12) = 1/36\). The values are never negative and always add to 1. That list of probabilities is the <b>distribution</b> of \(S\), and most of this module is about distributions.</p>
   <h3>Independence</h3>
-  <p>Two events are <b>independent</b> when knowing one happened tells you nothing about the other. In symbols, \(P(A \cap B) = P(A)\,P(B)\). Separate dice are independent: \(P(\text{first is 6 and second is 6}) = \frac16 \cdot \frac16 = \frac1{36}\). Independence is what lets you multiply, and it's the reason "at least one" questions are easiest through the complement: \(P(\text{at least one 6 in two rolls}) = 1 - P(\text{no 6s}) = 1 - (5/6)^2 = 11/36\).</p>
+  <p>Two events are <b>independent</b> when knowing one happened tells you nothing about the other. In symbols, \(P(A \cap B) = P(A)\,P(B)\). Separate dice are independent: \(P(\text{first is 6 and second is 6}) = \frac16 \cdot \frac16 = \frac1{36}\). Independence is what lets you multiply, and it's the reason "at least one" questions are easiest through the complement: the chance of at least one 6 in two rolls is \(1 - P(\text{no 6s}) = 1 - (5/6)^2 = 11/36\).</p>
   <figure class="fig" data-fig="probDice"><figcaption>The 6 × 6 grid is the sample space of two dice; the gold cells are the event you picked (use the buttons and the k slider). Its probability is just gold cells ÷ 36. Press <b>Roll 100</b> or <b>Keep rolling</b>: the purple line is the fraction of rolls that landed in the event, and it wanders at first, then settles on the dashed blue line, the probability.</figcaption></figure>
   <div class="box example"><h4><span class="tag">Worked example</span>Three questions about two dice</h4>
   <ul><li><b>Sum = 7:</b> 6 favourable cells of 36, so \(P = 6/36 = 1/6 \approx 0.167\).</li>

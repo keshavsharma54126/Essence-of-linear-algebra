@@ -69,7 +69,7 @@ FIG.probDice=function(fig){
     const cc=p.ctx;cc.save();cc.strokeStyle=col.k;cc.lineWidth=2;cc.setLineDash([6,5]);cc.beginPath();cc.moveTo(F.x(0),F.y(pr));cc.lineTo(F.x(N),F.y(pr));cc.stroke();cc.restore();
     if(st.hist.length){cc.save();cc.strokeStyle=col.w;cc.lineWidth=2;cc.beginPath();const step=Math.max(1,Math.floor(st.hist.length/500));
       for(let i=0;i<st.hist.length;i+=step){const X=F.x(i+1),Y=F.y(st.hist[i]);i?cc.lineTo(X,Y):cc.moveTo(X,Y);}cc.stroke();cc.restore();}
-    p.text((F.x(0)+F.x(N))/2,22,'fraction of rolls in the event',col.muted,{size:11});
+    p.text((F.x(0)+F.x(N))/2,22,'fraction of rolls in the event'.slice(0,p.W<500?17:99),col.muted,{size:11});
     p.text(F.x(N)-4,F.y(pr)-10,'P = '+fmt(pr,3),col.k,{size:12,align:'right'});
     read.innerHTML='Event “<b>'+EV[st.ev][0].replace('k',st.k)+'</b>”: <span class="cv">'+fav+'</span> of 36 equally likely outcomes, so P = '+fav+'/36 = <span class="big">'+fmt(pr,4)+'</span>'+
       '<br>Rolled <b>'+st.n+'</b> times'+(st.last?' (last: '+st.last[0]+' + '+st.last[1]+')':'')+': the event happened '+st.hits+' times, a fraction of <b class="cw">'+(st.n?fmt(st.hits/st.n,4):'—')+'</b>'+
@@ -89,7 +89,7 @@ FIG.probBayes=function(fig){
   const P=new Plane(fig,{range:5,draw:p=>{
     const col=p.col,c=p.ctx,pr=st.prior/100,se=st.sens/100,sp=st.spec/100;
     const S=Math.round(1000*pr),TP=Math.round(S*se),H=1000-S,FP=Math.round(H*(1-sp));
-    const cols=p.W>=520?40:25,rows=1000/cols,cs=Math.min((p.W-24)/cols,(p.H-56)/rows),x0=(p.W-cs*cols)/2,y0=14;
+    const cols=40,rows=1000/cols,cs=Math.min((p.W-24)/cols,(p.H-56)/rows),x0=(p.W-cs*cols)/2,y0=14;
     for(let i=0;i<1000;i++){const cI=Math.floor(i/rows),rI=i%rows,sick=i<S,pos=sick?i<TP:(i-S)<FP;
       c.save();c.globalAlpha=pos?1:(st.onlyPos?.06:.22);c.fillStyle=sick?col.j:col.s;c.fillRect(x0+cI*cs+0.8,y0+rI*cs+0.8,cs-1.6,cs-1.6);c.restore();}
     const ly=y0+rows*cs+18;
@@ -311,8 +311,8 @@ FIG.probPenalty=function(fig){
     const w2=a/(1+lam),w1=Math.sign(a)*Math.max(0,Math.abs(a)-lam/2);
     F.curve(w=>(w-a)**2,-3.5,3.5,col.muted,1.5,{dash:[3,4]});F.curve(L2,-3.5,3.5,col.k,2.8);F.curve(L1,-3.5,3.5,col.v,2.8);
     p.dot(F.toPlane(w2,L2(w2)),col.k,6);p.dot(F.toPlane(w1,L1(w1)),col.v,6);
-    p.text(F.x(-3.4),F.y(9.4),'—— (w − w_data)² + λw²   (Gaussian prior, L2)',col.k,{size:12,align:'left'});
-    p.text(F.x(-3.4),F.y(8.5),'—— (w − w_data)² + λ|w|   (Laplace prior, L1)',col.v,{size:12,align:'left'});
+    p.text(F.x(-3.4),F.y(8.9),p.W<500?'—— L2: + λw²':'—— (w − w_data)² + λw²   (Gaussian prior, L2)',col.k,{size:12,align:'left'});
+    p.text(F.x(-3.4),F.y(8.0),p.W<500?'—— L1: + λ|w|':'—— (w − w_data)² + λ|w|   (Laplace prior, L1)',col.v,{size:12,align:'left'});
     read.innerHTML='Data alone: w = <b style="color:var(--s);font-weight:700">'+fmt(a,3)+'</b>. &nbsp; With L2 (ridge): w = w_data/(1 + λ) = <b class="ck">'+fmt(w2,3)+'</b> &nbsp; With L1 (lasso): w = <b class="cv">'+fmt(w1,3)+'</b>'+
       (w1===0?' <span class="good">exactly zero!</span>':'')+'<br><span class="muted">L1 snaps w to 0 whenever |w_data| ≤ λ/2 = '+fmt(lam/2,3)+'. L2 only ever shrinks it by a factor.</span>';
   }});

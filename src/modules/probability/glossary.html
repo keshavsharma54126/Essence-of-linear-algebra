@@ -1,0 +1,40 @@
+<section class="extra" id="glossary" data-toc="Glossary" data-group="Reference">
+  <h2>Glossary</h2>
+  <dl class="gloss">
+    <dt>Bayes' rule</dt><dd>\(P(H \mid E) = P(E \mid H)P(H)/P(E)\): how to update a belief (the prior) into a posterior after seeing evidence. (Ch 2, 9)</dd>
+    <dt>Bernoulli distribution</dt><dd>A single yes/no trial: 1 with probability \(p\), 0 otherwise. (Ch 3)</dd>
+    <dt>Beta distribution</dt><dd>A distribution over a probability \(\theta \in [0, 1]\), with density ∝ \(\theta^{a-1}(1-\theta)^{b-1}\); the standard prior for a coin. (Ch 9)</dd>
+    <dt>Binomial distribution</dt><dd>The number of successes in \(n\) independent Bernoulli(\(p\)) trials. (Ch 3)</dd>
+    <dt>Categorical distribution</dt><dd>One of \(K\) outcomes, with probabilities \(p_1, \ldots, p_K\) adding to 1. A softmax output is one. (Ch 3, 12)</dd>
+    <dt>Central limit theorem</dt><dd>The average of many independent draws with finite variance is approximately \(\mathcal N(\mu, \sigma^2/n)\), whatever the original distribution. (Ch 6)</dd>
+    <dt>Conditional probability</dt><dd>\(P(A \mid B) = P(A \cap B)/P(B)\): the probability of \(A\) once you know \(B\) happened. (Ch 2)</dd>
+    <dt>Convolution</dt><dd>The operation that gives the distribution of a sum of independent random variables: \(\sum_k p(k)\,q(s - k)\). (Ch 6)</dd>
+    <dt>Correlation</dt><dd>Covariance divided by both standard deviations; always between −1 and 1. (Ch 4)</dd>
+    <dt>Covariance</dt><dd>\(\mathbb E[(X - \mu_X)(Y - \mu_Y)]\): whether two variables move together. (Ch 4)</dd>
+    <dt>Covariance matrix</dt><dd>The matrix \(\Sigma\) of all pairwise covariances of a random vector; symmetric and positive semi-definite. (Ch 7)</dd>
+    <dt>Cross-entropy</dt><dd>\(H(p, q) = -\sum p\log q\): the average surprise when outcomes follow \(p\) but you predict with \(q\). The standard classification loss. (Ch 11, 12)</dd>
+    <dt>Density (PDF)</dt><dd>A curve whose area over an interval is the probability of landing in it. Not itself a probability. (Ch 5)</dd>
+    <dt>Entropy</dt><dd>\(H(p) = -\sum p\log p\): the average surprise, or uncertainty, of a distribution. (Ch 10)</dd>
+    <dt>Event</dt><dd>A set of outcomes. (Ch 1)</dd>
+    <dt>Expectation</dt><dd>The probability-weighted average \(\sum x\,p(x)\); the balance point of a distribution. (Ch 4)</dd>
+    <dt>Gaussian (normal) distribution</dt><dd>The bell curve \(\mathcal N(\mu, \sigma^2)\). (Ch 5)</dd>
+    <dt>Independence</dt><dd>\(P(A \cap B) = P(A)P(B)\): learning one tells you nothing about the other. (Ch 1)</dd>
+    <dt>KL divergence</dt><dd>\(D_{\mathrm{KL}}(p\|q) = \sum p\log(p/q)\): the extra cost of using \(q\) when the truth is \(p\). Non-negative and not symmetric. (Ch 11)</dd>
+    <dt>L1 / L2 regularization</dt><dd>Penalties \(\lambda\|\mathbf w\|_1\) and \(\lambda\|\mathbf w\|_2^2\); MAP estimation with Laplace and Gaussian priors. (Ch 9)</dd>
+    <dt>Likelihood</dt><dd>\(L(\theta) = p(\text{data} \mid \theta)\), viewed as a function of the parameters. (Ch 8)</dd>
+    <dt>Logits</dt><dd>The raw scores a network outputs before the softmax. (Ch 12)</dd>
+    <dt>Mahalanobis distance</dt><dd>\(\surd((\mathbf x-\boldsymbol\mu)^\top\Sigma^{-1}(\mathbf x-\boldsymbol\mu))\): distance measured in standard deviations, accounting for the shape of the distribution. (Ch 7)</dd>
+    <dt>MAP estimate</dt><dd>The parameters that maximise the posterior: maximum likelihood plus a penalty from the prior. (Ch 9)</dd>
+    <dt>Maximum likelihood (MLE)</dt><dd>The parameters that make the observed data most probable. (Ch 8)</dd>
+    <dt>Negative log-likelihood (NLL)</dt><dd>\(-\sum_i \log p(x_i \mid \theta)\); the loss that training minimises. (Ch 8, 12)</dd>
+    <dt>Perplexity</dt><dd>\(e^{\text{cross-entropy in nats}}\): the effective number of equally likely choices a language model is torn between. (Ch 12)</dd>
+    <dt>PMF</dt><dd>Probability mass function \(p(x) = P(X = x)\) of a discrete random variable. (Ch 1)</dd>
+    <dt>Posterior / prior</dt><dd>Beliefs after and before seeing the evidence. (Ch 2, 9)</dd>
+    <dt>Random variable</dt><dd>A function that turns each outcome into a number. (Ch 1)</dd>
+    <dt>Sample space</dt><dd>The set \(\Omega\) of all possible outcomes. (Ch 1)</dd>
+    <dt>Softmax</dt><dd>\(e^{z_k}/\sum_j e^{z_j}\): turns logits into a categorical distribution. (Ch 12)</dd>
+    <dt>Standard deviation</dt><dd>The square root of the variance; spread in the original units. (Ch 4)</dd>
+    <dt>Temperature</dt><dd>Dividing logits by \(T\) before the softmax: \(T &lt; 1\) sharpens, \(T &gt; 1\) flattens. (Ch 12)</dd>
+    <dt>Variance</dt><dd>\(\mathbb E[(X - \mu)^2]\): the average squared distance from the mean. (Ch 4)</dd>
+  </dl>
+</section>

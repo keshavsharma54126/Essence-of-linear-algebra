@@ -364,3 +364,113 @@ def ridge(A, b, lam):
       ('bound holds for random perturbations', 'import numpy as np\nrng = np.random.default_rng(24)\nA = rng.normal(size=(5, 5)); b = rng.normal(size=5)\nfor _ in range(20):\n    assert amplification(A, b, 1e-6 * rng.normal(size=5)) <= cond(A) * (1 + 1e-6)'),
       ('ridge improves conditioning', 'import numpy as np\nA = np.diag([10., 0.1])\nw = ridge(A, [10, 0.1], 1.0)\nassert np.allclose(w, [100/101, 0.01/1.01]), f"got {w}"\nassert abs(cond(A.T @ A + np.eye(2)) - 100) < 1e-9 and abs(cond(A.T @ A) - 1e4) < 1e-6'),
       ('ridge with lam = 0 is least squares', 'import numpy as np\nrng = np.random.default_rng(25)\nA = rng.normal(size=(9, 3)); b = rng.normal(size=9)\nassert np.allclose(ridge(A, b, 0.0), np.linalg.lstsq(A, b, rcond=None)[0])')])
+
+# ---------------- Chapter 11 ----------------
+prob('linear-algebra-2-ch11a', 'ch11', 'No loops allowed: distances and attention with broadcasting and einsum',
+ r'''<p>Write these <b>without Python loops</b>:</p>
+<ul><li><code>pairwise_sq_dists(X, Y)</code>: for <code>X</code> of shape (n, d) and <code>Y</code> of shape (m, d), return the (n, m) array of squared distances \(|\mathbf x_i-\mathbf y_j|^2\). Hint: <code>X[:, None, :] - Y[None, :, :]</code> has shape (n, m, d).</li>
+<li><code>softmax(S)</code>: softmax over the <b>last</b> axis of an array of any shape. Subtract the max over the last axis first for stability (use <code>keepdims=True</code>).</li>
+<li><code>attention(Q, K, V)</code>: for shapes (B, T, D), (B, S, D), (B, S, E), return <code>softmax(scores) @ V</code> with scores \(=QK^\top/\sqrt D\) computed by <code>np.einsum('btd,bsd-&gt;bts', Q, K)</code>. Output shape (B, T, E).</li></ul>''',
+'''
+import numpy as np
+
+def pairwise_sq_dists(X, Y):
+    pass
+
+def softmax(S):
+    pass
+
+def attention(Q, K, V):
+    pass
+''', '''
+import numpy as np
+
+def pairwise_sq_dists(X, Y):
+    D = np.asarray(X, dtype=float)[:, None, :] - np.asarray(Y, dtype=float)[None, :, :]
+    return np.sum(D**2, axis=-1)
+
+def softmax(S):
+    S = np.asarray(S, dtype=float)
+    E = np.exp(S - S.max(axis=-1, keepdims=True))
+    return E / E.sum(axis=-1, keepdims=True)
+
+def attention(Q, K, V):
+    d = Q.shape[-1]
+    scores = np.einsum('btd,bsd->bts', Q, K) / np.sqrt(d)
+    return softmax(scores) @ V
+''', [('distances', 'import numpy as np\nD = pairwise_sq_dists(np.array([[0., 0.], [1., 1.]]), np.array([[3., 4.], [1., 0.], [0., 0.]]))\nassert D.shape == (2, 3), f"shape should be (2, 3), got {D.shape}"\nassert np.allclose(D, [[25, 1, 0], [13, 1, 2]]), f"got {D}"'),
+      ('distances vs loops', 'import numpy as np\nrng = np.random.default_rng(26)\nX = rng.normal(size=(7, 4)); Y = rng.normal(size=(5, 4))\nref = np.array([[np.sum((x - y)**2) for y in Y] for x in X])\nassert np.allclose(pairwise_sq_dists(X, Y), ref)'),
+      ('softmax rows sum to 1, any shape, stable', 'import numpy as np\nS = np.random.default_rng(27).normal(size=(2, 3, 5)) * 50 + 1000\nP = softmax(S)\nassert P.shape == S.shape and np.all(np.isfinite(P)), "keep the shape; no overflow for big inputs"\nassert np.allclose(P.sum(axis=-1), 1), "each slice along the last axis must sum to 1"\nassert np.allclose(softmax(np.array([0., np.log(3)])), [0.25, 0.75])'),
+      ('attention shape and values', 'import numpy as np\nrng = np.random.default_rng(28)\nQ = rng.normal(size=(2, 5, 8)); K = rng.normal(size=(2, 6, 8)); V = rng.normal(size=(2, 6, 3))\nO = attention(Q, K, V)\nassert O.shape == (2, 5, 3), f"expected (2, 5, 3), got {O.shape}"\nS = Q[1] @ K[1].T / np.sqrt(8); W = np.exp(S - S.max(1, keepdims=True)); W /= W.sum(1, keepdims=True)\nassert np.allclose(O[1], W @ V[1]), "batch item 1 does not match a direct computation"')])
+
+# ---------------- Chapter 12 ----------------
+prob('linear-algebra-2-ch12a', 'ch12', 'A LoRA layer',
+ r'''<p>Implement a LoRA-adapted linear layer. Inputs come as a batch <code>X</code> of shape (n, k) (one row per example); the frozen weight <code>W0</code> has shape (d, k), <code>B</code> is (d, r) and <code>A</code> is (r, k).</p>
+<ul><li><code>lora_forward(X, W0, A, B, alpha)</code>: return \(XW_0^\top + \frac{\alpha}{r}(XA^\top)B^\top\), shape (n, d). Compute the low-rank path as <code>(X @ A.T) @ B.T</code>, never forming \(BA\).</li>
+<li><code>merge(W0, A, B, alpha)</code>: the merged weight \(W_0+\frac{\alpha}{r}BA\).</li>
+<li><code>lora_params(d, k, r)</code>: the number of trainable parameters, \(r(d+k)\).</li></ul>''',
+'''
+import numpy as np
+
+def lora_forward(X, W0, A, B, alpha):
+    pass
+
+def merge(W0, A, B, alpha):
+    pass
+
+def lora_params(d, k, r):
+    pass
+''', '''
+import numpy as np
+
+def lora_forward(X, W0, A, B, alpha):
+    r = A.shape[0]
+    return X @ W0.T + (alpha / r) * ((X @ A.T) @ B.T)
+
+def merge(W0, A, B, alpha):
+    return W0 + (alpha / A.shape[0]) * (B @ A)
+
+def lora_params(d, k, r):
+    return r * (d + k)
+''', [('parameter count', 'assert lora_params(4096, 4096, 8) == 65536 and lora_params(1024, 1024, 4) == 8192'),
+      ('B = 0 gives the pretrained layer', 'import numpy as np\nrng = np.random.default_rng(29)\nX = rng.normal(size=(5, 6)); W0 = rng.normal(size=(4, 6)); A = rng.normal(size=(2, 6)); B = np.zeros((4, 2))\nassert np.allclose(lora_forward(X, W0, A, B, 16), X @ W0.T), "with B = 0 the output must equal X W0^T"'),
+      ('matches the merged weight', 'import numpy as np\nrng = np.random.default_rng(30)\nX = rng.normal(size=(5, 6)); W0 = rng.normal(size=(4, 6)); A = rng.normal(size=(3, 6)); B = rng.normal(size=(4, 3))\nY = lora_forward(X, W0, A, B, 6)\nassert Y.shape == (5, 4), f"output shape should be (5, 4), got {Y.shape}"\nassert np.allclose(Y, X @ merge(W0, A, B, 6).T), "forward pass and merged weight disagree"'),
+      ('scaling alpha / r', 'import numpy as np\nW0 = np.zeros((2, 2)); A = np.array([[1., 0.], [0., 1.]]); B = np.eye(2)\nassert np.allclose(merge(W0, A, B, 4), 2 * np.eye(2)), "alpha / r = 4 / 2 = 2"'),
+      ('update has rank at most r', 'import numpy as np\nrng = np.random.default_rng(31)\nW0 = rng.normal(size=(30, 20)); A = rng.normal(size=(3, 20)); B = rng.normal(size=(30, 3))\nassert np.linalg.matrix_rank(merge(W0, A, B, 3) - W0) == 3')])
+
+prob('linear-algebra-2-ch12b', 'ch12', 'Fill in missing ratings with alternating least squares',
+ r'''<p><code>R</code> is a (users × items) ratings array and <code>mask</code> a boolean array of the same shape, <code>True</code> where a rating was observed. Write <code>als(R, mask, k, lam=0.1, iters=30, seed=0)</code> returning <code>(U, V)</code> of shapes (users, k) and (items, k), so that <code>U @ V.T</code> approximates the observed ratings.</p>
+<p>Start from small random values (<code>np.random.default_rng(seed).normal(scale=0.1, size=...)</code>). Then repeat <code>iters</code> times:</p>
+<ul><li>for each user \(i\): with \(V_i\) = rows of <code>V</code> for the items user \(i\) rated and \(\mathbf r_i\) their ratings, set \(\mathbf u_i\) to the solution of \((V_i^\top V_i+\lambda I)\mathbf u=V_i^\top\mathbf r_i\);</li>
+<li>for each item \(j\): the same with the roles swapped.</li></ul>
+<p>Use only the observed entries: never treat a missing rating as 0.</p>''',
+'''
+import numpy as np
+
+def als(R, mask, k, lam=0.1, iters=30, seed=0):
+    R = np.asarray(R, dtype=float); mask = np.asarray(mask, dtype=bool)
+    m, n = R.shape
+    rng = np.random.default_rng(seed)
+    U = rng.normal(scale=0.1, size=(m, k)); V = rng.normal(scale=0.1, size=(n, k))
+    # alternate: solve for each row of U, then each row of V
+    return U, V
+''', '''
+import numpy as np
+
+def als(R, mask, k, lam=0.1, iters=30, seed=0):
+    R = np.asarray(R, dtype=float); mask = np.asarray(mask, dtype=bool)
+    m, n = R.shape
+    rng = np.random.default_rng(seed)
+    U = rng.normal(scale=0.1, size=(m, k)); V = rng.normal(scale=0.1, size=(n, k))
+    I = lam * np.eye(k)
+    for _ in range(iters):
+        for i in range(m):
+            Vi = V[mask[i]]
+            U[i] = np.linalg.solve(Vi.T @ Vi + I, Vi.T @ R[i, mask[i]])
+        for j in range(n):
+            Uj = U[mask[:, j]]
+            V[j] = np.linalg.solve(Uj.T @ Uj + I, Uj.T @ R[mask[:, j], j])
+    return U, V
+''', [('fits the observed ratings', 'import numpy as np\nrng = np.random.default_rng(32)\nTU = rng.uniform(0, 1.5, (25, 2)); TV = rng.uniform(0, 1.5, (18, 2)); R = TU @ TV.T\nmask = rng.random(R.shape) < 0.6\nU, V = als(R * mask, mask, 2, lam=0.01, iters=40)\nassert U.shape == (25, 2) and V.shape == (18, 2), "U is (users, k), V is (items, k)"\nrmse = np.sqrt(np.mean((U @ V.T - R)[mask]**2))\nassert rmse < 0.05, f"RMSE on observed ratings is {rmse:.3f}; it should be tiny for exact rank-2 data"'),
+      ('predicts the missing ratings', 'import numpy as np\nrng = np.random.default_rng(33)\nTU = rng.uniform(0, 1.5, (25, 2)); TV = rng.uniform(0, 1.5, (18, 2)); R = TU @ TV.T\nmask = rng.random(R.shape) < 0.6\nU, V = als(np.where(mask, R, 0), mask, 2, lam=0.01, iters=40)\nrmse = np.sqrt(np.mean((U @ V.T - R)[~mask]**2))\nassert rmse < 0.15, f"RMSE on held-out ratings is {rmse:.3f}: did you use only observed entries?"'),
+      ('missing entries are not zeros', 'import numpy as np\nR = np.array([[5., 0.], [5., 5.], [5., 5.]]); mask = np.array([[True, False], [True, True], [True, True]])\nU, V = als(R, mask, 1, lam=0.01, iters=50)\nassert (U @ V.T)[0, 1] > 4, "user 0 should be predicted to like item 1 (everyone else gives it 5); the 0 is just a missing entry"')])

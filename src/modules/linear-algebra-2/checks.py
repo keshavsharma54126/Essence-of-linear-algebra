@@ -1,5 +1,6 @@
 """Recompute every numeric answer in the chapters and final tests of Module 5. Must exit 0."""
 import numpy as np
+np.seterr(all="ignore")  # silence spurious BLAS floating-point warnings on some platforms
 from math import sqrt
 close = lambda a, b, tol=1e-9: np.allclose(np.asarray(a, dtype=float), np.asarray(b, dtype=float), atol=tol)
 
@@ -142,3 +143,29 @@ amp = (np.linalg.norm(x2 - x1) / np.linalg.norm(x1)) / (0.001 / np.linalg.norm([
 assert 2800 < amp < 2860 and close(0.001 / np.linalg.norm([2, 2.001]), 0.00035, 1e-5) and abs(np.linalg.cond(A) - 4002) < 1
 assert close(np.linalg.svd(A, compute_uv=False), [2.0005, 0.0005], 1e-4)
 assert close(np.linalg.cond(0.1 * np.eye(10)), 1) and close(np.linalg.det(0.1 * np.eye(10)), 1e-10)                   # miscon
+
+# ================= Chapter 11 =================
+sh = lambda *s: np.broadcast_shapes(*s)
+assert sh((4, 3), (3,)) == (4, 3) and sh((5, 1), (1, 6)) == (5, 6) and sh((32, 10, 64), (64,)) == (32, 10, 64)       # Q1, Q2, text
+try: sh((2, 3), (2,)); raise SystemExit('should fail')                                                              # Q3
+except ValueError: pass
+try: sh((3,), (3, 4)); raise SystemExit('should fail')
+except ValueError: pass
+try: sh((2, 5), (2, 5, 5)); raise SystemExit('should fail')                                                        # worked ex keepdims
+except ValueError: pass
+assert sh((2, 5, 1), (2, 5, 5)) == (2, 5, 5) and sh((100,), (100, 1)) == (100, 100)                                  # Q5
+Am, xv = np.arange(12.).reshape(3, 4), np.arange(4.); assert close(np.einsum('ij,j->i', Am, xv), Am @ xv)            # Q4
+Qa = np.zeros((2, 4, 10, 16)); assert np.einsum('bhqd,bhkd->bhqk', Qa, Qa).shape == (2, 4, 10, 10)                   # Q6
+Sq = np.arange(16.).reshape(4, 4); assert close(np.einsum('ii->', Sq), np.trace(Sq))                                 # Q7
+assert 8 * 32 * 64 * 16 == 262144 and 8 * 32 * 16 == 4096                                                            # Q8
+Qw = np.zeros((2, 5, 8)); assert np.einsum('btd,bsd->bts', Qw, Qw).shape == (2, 5, 5) and (Qw @ np.zeros((8, 8))).shape == (2, 5, 8) and 2 * 5 * 5 * 8 == 400  # worked ex
+
+# ================= Chapter 12 =================
+assert close(np.array([2, 0.5]) @ [1.5, 0.2], 3.1) and close(np.array([2, 0.5]) @ [0.1, 2], 1.2)                  # worked ex
+assert 4096 * 4096 == 16777216 and 8 * (4096 + 4096) == 65536 and 32 * 4 * 16777216 == 2147483648 and 32 * 4 * 65536 == 8388608
+assert close(65536 / 16777216, 0.0039, 1e-4) and close(8388608 / 2147483648, 1 / 256)
+assert np.array([1, 2]) @ [3, 1] == 5                                                                             # Q1
+assert 4 * (1024 + 1024) == 8192 and close(8192 / 1024**2, 0.0078, 1e-4)                                         # Q2
+Bm = np.random.default_rng(11).normal(size=(1000, 8)); Am = np.random.default_rng(12).normal(size=(8, 1000)); assert np.linalg.matrix_rank(Bm @ Am) == 8  # Q3
+assert 2 * 4096 * 256 == 2097152 and close(2097152 / 16777216, 1 / 8)                                            # Q7
+assert close(8 * 8192 / 4096**2 * 100, 0.390625) and close(8 * 4096 / 4096**2 * 100, 0.1953125)                   # Q8

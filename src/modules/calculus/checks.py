@@ -164,12 +164,79 @@ x1, w1, x2, w2, b, y = 2, -0.5, 1, 1.5, 0.25, 1                                 
 s12 = x1 * w1 + x2 * w2 + b; o12 = math.tanh(s12); L12 = (o12 - y)**2
 assert close(s12, 0.75) and close(o12, 0.6351, 1e-4) and close(L12, 0.1331, 1e-4)
 gs = (1 - o12**2) * 2 * (o12 - y)
-assert close(2 * (o12 - y), -0.7298, 1e-4) and close(1 - o12**2, 0.5966, 1e-4) and close(gs, -0.4354, 1e-4)
+assert close(2 * (o12 - y), -0.7298, 1e-4) and close(1 - o12**2, 0.5966, 1e-4) and close(gs, -0.4353, 1e-4)
 Lf = lambda w1_, w2_, b_, x1_=x1: (math.tanh(x1_ * w1_ + x2 * w2_ + b_) - y)**2
-assert close(d(lambda t: Lf(t, w2, b), w1), -0.8708, 1e-4) and close(d(lambda t: Lf(w1, t, b), w2), -0.4354, 1e-4)
-assert close(d(lambda t: Lf(w1, w2, t), b), -0.4354, 1e-4) and close(d(lambda t: Lf(w1, w2, b, t), x1), 0.2177, 1e-4)
-assert close(w2 * gs, -0.6531, 1e-4)
+assert close(d(lambda t: Lf(t, w2, b), w1), -0.8707, 1e-4) and close(d(lambda t: Lf(w1, t, b), w2), -0.4353, 1e-4)
+assert close(d(lambda t: Lf(w1, w2, t), b), -0.4353, 1e-4) and close(d(lambda t: Lf(w1, w2, b, t), x1), 0.2177, 1e-4)
+assert close(w2 * gs, -0.6530, 1e-4)
 assert close(-2 * 5, -10)                                                          # Q2
 assert close(d(lambda a: a * a, 3), 6)                                             # Q3
 assert close((1 - math.tanh(0.5)**2) * 2, 1.573, 1e-3) and close(math.tanh(0.5), 0.4621, 1e-4)  # Q4
 assert close(3 * -0.4, -1.2) and close(-1 * -0.4, 0.4)                             # Q6
+
+# ================= Final test 1 =================
+assert close(d(lambda x: x * x - 3 * x, 2), 1) and close(4 - 6, -2)                   # Q1
+assert close((8 - 0) / 2, 4) and close(d(lambda x: x**3, 2), 12, 1e-5)                # Q2
+assert close(d(lambda x: 4 * x**3 - x, 1), 11, 1e-5)                                  # Q3
+assert close(d(math.cos, math.pi / 2), -1)                                            # Q4
+assert close(d(lambda x: (2 * x + 1)**5, 0), 10, 1e-5)                                # Q5
+assert close(d(lambda x: x * x * (x + 1), 1), 5, 1e-5)                                # Q6
+assert close(d(lambda x: math.log(3 * x), 2), 0.5)                                    # Q7
+assert close(d(lambda x: math.exp(-x * x), 1), -2 / math.e) and close(-2 / math.e, -0.736, 1e-3)  # Q8
+assert close(lim(lambda x: math.sin(3 * x) / x, 0), 3)                                # Q9
+assert close(mid(lambda x: 1 / x, 1, math.e), 1)                                      # Q10
+assert close(1 / math.factorial(3), 1 / 6)                                            # Q11
+assert close(np.linalg.norm(ngrad(lambda v: 3 * v[0] + 4 * v[1], [0.2, 0.9])), 5)     # Q12
+assert close(d(lambda t: math.cos(t) * math.sin(t), 0), 1)                            # Q13
+assert np.allclose(nhess(lambda v: v[0]**3 + v[1]**2, [1, 0]), [[6, 0], [0, 2]], atol=1e-5)  # Q14
+At1 = np.array([[1., 2], [0, 1]]); assert np.allclose(ngrad(lambda v: v @ At1 @ v, [1, 0]), [2, 2], atol=1e-6)  # Q15
+assert close(d(lambda x: sig(2 * x), 0), 0.5)                                         # Q16
+assert np.allclose(np.array([0, 0]) - 0.25 * np.array([2 * (0 - 1), 2 * (0 + 2)]), [0.5, -1])  # Q17
+assert close(mid(lambda x: x * 2 * math.exp(-2 * x), 0, 40, 200000), 0.5)              # Q18
+dl = sm([0, math.log(3)]) - np.array([1, 0]); assert np.allclose(dl, [-0.75, 0.75])   # Q19
+assert np.allclose(np.outer(dl, [2, -1]), [[-1.5, 0.75], [1.5, -0.75]])
+assert np.allclose(np.zeros(2) - np.linalg.solve(np.diag([2., 4]), [-2, -4]), [1, 1])   # Q20
+
+# ================= Final test 2 =================
+assert close(9 + 6 * (0 - 3), -9) and close(d(lambda x: x * x, 3), 6)                  # Q1 tangent y = 6x - 9
+assert close(d(lambda x: 5 / x**2, 1), -10, 1e-5)                                     # Q2
+assert close(d(lambda x: math.sin(x) + x**3, 0), 1)                                   # Q3
+assert close(d(lambda x: math.sin(math.cos(x)), 0), 0)                                # Q4
+assert close(d(lambda x: x / (x + 1), 1), 0.25)                                       # Q5
+assert close(d(lambda x: math.log(x * x + 1), 1), 1)                                  # Q6
+assert np.allclose(sm([2, 2, 2, 2]), 0.25)                                            # Q7
+assert close(lim(lambda x: (math.exp(2 * x) - 1) / x, 0), 2, 1e-5)                    # Q8
+assert 50 * math.exp(-50) < 1e-15                                                     # Q9
+assert close(mid(math.exp, 0, 1), math.e - 1) and close(math.e - 1, 1.718, 1e-3)      # Q10
+assert close(mid(lambda x: math.exp(-x), 0, 1), 1 - math.exp(-1)) and close(1 - math.exp(-1), 0.632, 1e-3)  # Q11
+assert close(0.2 - 0.2**3 / 6, 0.19867, 1e-5) and close(math.sin(0.2), 0.198669, 1e-6)  # Q12
+assert close(np.dot(ngrad(lambda v: v @ v, [1, 1]), [1, 0]), 2) and close(np.linalg.norm([2, 2]), 2.83, 0.01)  # Q13
+assert close(np.linalg.det(njac(lambda v: np.array([v[0] + v[1], v[0] - v[1]]), [0.3, 0.2])), -2, 1e-6)  # Q14
+assert close(d(lambda a: a * 5 + a, 2), 6)                                            # Q16
+H17 = nhess(lambda v: v[0]**2 + 2 * v[0] * v[1] - v[1]**2, [0, 0]); assert close(np.linalg.det(H17), -8, 1e-3)  # Q17
+assert close(1.1 / 2.1, 0.524, 1e-3) and close(math.exp(0.1) / (1 + math.exp(0.1)), 0.525, 1e-3)  # Q18
+Ec = lambda c: mid(lambda x: 0.5 * (x - c)**2, 0, 2, 4000); assert close(d(Ec, 1, 1e-4), 0, 1e-6)  # Q19
+assert np.allclose(nhess(lambda w: np.sum((X11 @ w - y11)**2), [0.1, 0.2]), [[6, 6], [6, 10]], atol=1e-4)  # Q20
+
+# ================= Final test 3 =================
+assert close(d(lambda x: x**1.5, 4), 3)                                               # Q2
+assert close(d(lambda x: 1 / (x * x + 1), 1), -0.5)                                   # Q3
+assert close(d(lambda x: 10**x, 0), math.log(10)) and close(math.log(10), 2.303, 1e-3)  # Q4
+assert close(-math.log(0.5 * 0.25), math.log(8)) and close(math.log(8), 2.079, 1e-3)  # Q5
+assert close(((2 + 1e-7)**3 - 8) / 1e-7, 12, 1e-5)                                    # Q6
+assert close(mid(lambda x: x**3, -1, 1), 0)                                           # Q7
+assert close((3 - 2) / 4, 0.25)                                                       # Q8
+assert close(d2(lambda x: d(lambda t: math.exp(2 * t), x, 1e-4), 0), 8, 1e-3)         # Q9
+assert np.allclose(ngrad(lambda v: v[0] * math.exp(v[1]), [1, 0]), [1, 1], atol=1e-6)  # Q10
+assert np.allclose(njac(lambda v: 1 / (1 + np.exp(-v)), [0, 0]), np.diag([0.25, 0.25]), atol=1e-7)  # Q11
+assert close(4 / 1, 4)                                                                # Q12
+assert np.allclose(ngrad(lambda v: v @ v, [1, -2]), [2, -4], atol=1e-6)               # Q13
+assert close(d(lambda a: (a + 2) * -3, 1), -3)                                        # Q14
+assert close(d(lambda w: (w * 3 - 4)**2, 2), 12, 1e-5)                                # Q16
+assert close(2 / 4, 0.5)                                                              # Q17
+assert np.allclose(np.array([[1, 2], [3, 4]]).T @ [1, -1], [-2, -2])                   # Q18
+assert np.allclose(ngrad(lambda x: np.dot([1, -1], np.array([[1, 2], [3, 4]]) @ x), [0.3, 0.4]), [-2, -2], atol=1e-6)
+bce = lambda z, y: -(y * math.log(sig(z)) + (1 - y) * math.log(1 - sig(z))); assert close(d(lambda z: bce(z, 1), 0), -0.5)  # Q19
+assert close(lim(lambda x: (math.exp(x) - 1 - x) / x**2, 0, 1e-4), 0.5, 1e-4)         # Q20
+
+print('calculus checks: ok')

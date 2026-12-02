@@ -1,0 +1,45 @@
+<section class="extra" id="cheat" data-toc="Cheat sheet" data-group="Reference">
+  <h2>One-page cheat sheet</h2>
+  <p class="muted">Everything from the 12 chapters, compressed. On paper, it prints on its own (figures hidden).</p>
+  <div class="cheat">
+    <div class="box"><h4>Derivative (ch 1, 5)</h4>
+      <p>\(f'(a)=\lim_{h\to0}\frac{f(a+h)-f(a)}{h}\): slope, rate, sensitivity.</p>
+      <p>\(\Delta f\approx f'(a)\,\Delta x\). Numerically: \(\frac{f(x+h)-f(x-h)}{2h}\), \(h\approx10^{-5}\).</p>
+      <p>Corner (e.g. \(|x|\), ReLU at 0): one-sided limits differ, no derivative.</p></div>
+    <div class="box"><h4>Rules (ch 2, 3)</h4>
+      <p>\((x^n)'=nx^{n-1}\); \((\sin x)'=\cos x\); \((\cos x)'=-\sin x\).</p>
+      <p>Linear: \((af+bg)'=af'+bg'\). Product: \((fg)'=f'g+fg'\).</p>
+      <p>Chain: \((f(g(x)))'=f'(g(x))\,g'(x)\): stretch factors multiply.</p></div>
+    <div class="box"><h4>Exp &amp; log (ch 4)</h4>
+      <p>\((e^x)'=e^x\); \((a^x)'=\ln a\cdot a^x\); \((\ln x)'=\frac1x\).</p>
+      <p>\(\sigma'=\sigma(1-\sigma)\); softplus\('=\sigma\).</p>
+      <p>Softmax \(p_i=e^{z_i}/\sum_je^{z_j}\); subtract \(\max z\) first. \(\partial\,\text{LSE}/\partial z_i=p_i\).</p></div>
+    <div class="box"><h4>Integrals (ch 6)</h4>
+      <p>\(\int_a^bf=F(b)-F(a)\) where \(F'=f\); \(\frac{d}{dx}\int_a^xf=f(x)\).</p>
+      <p>Density: \(P(a\le X\le b)=\int_a^bp\); \(\mathbb{E}[g(X)]=\int g\,p\).</p></div>
+    <div class="box"><h4>Taylor (ch 7)</h4>
+      <p>\(f(a+d)\approx f(a)+f'(a)d+\frac12f''(a)d^2+\dots+\frac{f^{(n)}(a)}{n!}d^n\).</p>
+      <p>\(e^x=\sum\frac{x^k}{k!}\), \(\sin x=x-\frac{x^3}{6}+\dots\), \(\cos x=1-\frac{x^2}{2}+\dots\)</p>
+      <p>Newton: \(x\leftarrow x-f'(x)/f''(x)\).</p></div>
+    <div class="box"><h4>Gradient (ch 8)</h4>
+      <p>\(\nabla f=(\partial_1f,\dots,\partial_nf)\); slope along unit \(u\) is \(\nabla f\cdot u\).</p>
+      <p>Points uphill, length = steepest slope, perpendicular to level curves.</p>
+      <p>Descent: \(w\leftarrow w-\eta\nabla f(w)\).</p></div>
+    <div class="box"><h4>Jacobian &amp; chain rule (ch 9)</h4>
+      <p>\(J_{ij}=\partial F_i/\partial x_j\) (\(m\times n\)); \(F(x+\Delta)\approx F(x)+J\Delta\).</p>
+      <p>\(J_{F\circ G}=J_F(G(x))\,J_G(x)\). Multiply along paths, add over paths.</p>
+      <p>\(|\det J|\) = local area scale.</p></div>
+    <div class="box"><h4>Hessian (ch 10)</h4>
+      <p>\(H_{ij}=\partial^2f/\partial x_i\partial x_j\), symmetric. \(f(x+d)\approx f+\nabla f^\top d+\frac12d^\top Hd\).</p>
+      <p>Eigenvalues all \(+\): min; all \(-\): max; mixed: saddle.</p>
+      <p>GD stable iff \(\eta\lt2/\lambda_{\max}\); \(\kappa=\lambda_{\max}/\lambda_{\min}\). Newton: \(-H^{-1}\nabla f\).</p></div>
+    <div class="box"><h4>Matrix calculus (ch 11)</h4>
+      <p>\(\nabla_w(w^\top x)=x\); \(\nabla_x(x^\top Ax)=(A+A^\top)x\).</p>
+      <p>\(\nabla_w\|Xw-y\|^2=2X^\top(Xw-y)\); normal eqs \(X^\top Xw=X^\top y\).</p>
+      <p>\(z=Wx\): \(\nabla_W=\delta x^\top\), \(\nabla_x=W^\top\delta\). Softmax + CE: \(\nabla_z=\hat y-y\).</p></div>
+    <div class="box"><h4>Backprop (ch 12)</h4>
+      <p>Forward: compute and store values in topological order.</p>
+      <p>Backward: \(\texttt{L.grad}=1\); in reverse order, \(\texttt{u.grad}\mathrel{+}=\frac{\partial v}{\partial u}\,\texttt{v.grad}\).</p>
+      <p>Add copies; multiply swaps; \(\tanh\): \(1-o^2\). Zero grads between passes.</p></div>
+  </div>
+</section>

@@ -28,9 +28,9 @@
   <p><b>Forward:</b> \(n_1=-1\), \(n_2=1.5\), \(s=0.75\), \(o=\tanh0.75\approx0.6351\), \(L=(0.6351-1)^2\approx0.1331\).</p>
   <p><b>Backward:</b></p>
   <ul><li>\(\frac{\partial L}{\partial o}=2(o-y)\approx-0.7298\).</li>
-  <li>\(\frac{\partial L}{\partial s}=(1-o^2)\cdot(-0.7298)\approx0.5966\cdot(-0.7298)\approx-0.4354\).</li>
-  <li>The add node copies it: \(\frac{\partial L}{\partial n_1}=\frac{\partial L}{\partial n_2}=\frac{\partial L}{\partial b}\approx-0.4354\).</li>
-  <li>The multiply nodes swap: \(\frac{\partial L}{\partial w_1}=x_1\cdot(-0.4354)\approx-0.8708\), \(\frac{\partial L}{\partial x_1}=w_1\cdot(-0.4354)\approx0.2177\), \(\frac{\partial L}{\partial w_2}=x_2\cdot(-0.4354)\approx-0.4354\), \(\frac{\partial L}{\partial x_2}=w_2\cdot(-0.4354)\approx-0.6531\).</li></ul>
+  <li>\(\frac{\partial L}{\partial s}=(1-o^2)\cdot(-0.7298)\approx0.5966\cdot(-0.7298)\approx-0.4353\).</li>
+  <li>The add node copies it: \(\frac{\partial L}{\partial n_1}=\frac{\partial L}{\partial n_2}=\frac{\partial L}{\partial b}\approx-0.4353\).</li>
+  <li>The multiply nodes swap: \(\frac{\partial L}{\partial w_1}=x_1\cdot(-0.4353)\approx-0.8707\), \(\frac{\partial L}{\partial x_1}=w_1\cdot(-0.4353)\approx0.2177\), \(\frac{\partial L}{\partial w_2}=x_2\cdot(-0.4353)\approx-0.4353\), \(\frac{\partial L}{\partial x_2}=w_2\cdot(-0.4353)\approx-0.6530\).</li></ul>
   <p>All the weight gradients are negative, so gradient descent increases \(w_1,w_2,b\), raising \(s\) and pushing \(o\) up towards the target 1. And \(w_1\) gets twice \(w_2\)'s push because its input \(x_1\) is twice as big.</p></div>
   <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
     <li><b>"Backprop is a different thing from the chain rule."</b> It's the chain rule, applied in a clever order that reuses shared work.</li>

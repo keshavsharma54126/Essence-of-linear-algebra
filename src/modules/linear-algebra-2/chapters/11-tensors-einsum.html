@@ -1,0 +1,70 @@
+<!-- ===================== CHAPTER 11 ===================== -->
+<section class="chapter" id="ch11" data-toc="11 · Tensors, broadcasting, einsum" data-group="Chapters" data-progress>
+  <header><div class="chno">Chapter 11</div><h2>Tensors, broadcasting and einsum</h2>
+  <a class="vid" href="https://www.youtube.com/watch?v=tKcLaGdvabM" target="_blank" rel="noopener"><span class="play"></span>Watch: Broadcasting in Python (DeepLearning.AI, Andrew Ng)</a>
+  <a class="vid" href="https://www.youtube.com/watch?v=pkVwUVEHmfI" target="_blank" rel="noopener"><span class="play"></span>Watch: Einsum is all you need (Aladdin Persson)</a></header>
+  <p class="tldr">Real ML code works with tensors: arrays with many axes, like a batch of sentences of token vectors, shape (B, T, D). Broadcasting stretches size-1 axes so arrays of different shapes can be combined, and einsum names every axis so you can say exactly which ones to multiply and which to sum. Most PyTorch bugs are shape bugs; these rules are how you avoid them.</p>
+
+  <h3>Tensors are just arrays with more axes</h3>
+  <p>A scalar has shape <code>()</code>, a vector <code>(n,)</code>, a matrix <code>(m, n)</code>. Keep going and you have a <b>tensor</b> (in ML, "tensor" just means an n-dimensional array). Typical shapes:</p>
+  <ul><li>a batch of images: <code>(B, C, H, W)</code> in PyTorch (batch, colour channels, height, width), <code>(B, H, W, C)</code> in TensorFlow;</li>
+  <li>a batch of token embeddings in a transformer: <code>(B, T, D)</code> (batch, sequence length, model dimension);</li>
+  <li>attention scores: <code>(B, heads, T, T)</code>.</li></ul>
+  <p>Every operation says what it does to each <b>axis</b>. <code>x.sum(axis=1)</code> removes axis 1; <code>keepdims=True</code> keeps it with size 1, which (as we'll see) is often what you need to broadcast the result back. <code>reshape</code> regroups the same numbers in a new shape (order preserved); <code>transpose</code> / <code>permute</code> reorders axes. Mixing those two up silently scrambles your data.</p>
+  <h3>Broadcasting: the rules</h3>
+  <p>Element-wise operations (<code>+ - * /</code>, comparisons) need equal shapes, except that numpy and PyTorch will <b>broadcast</b>:</p>
+  <ol><li>Line the two shapes up <b>from the right</b>. If one has fewer axes, pad it on the left with 1s.</li>
+  <li>For each axis, the sizes must be <b>equal</b>, or one of them must be <b>1</b>.</li>
+  <li>A size-1 axis is (virtually) copied to match the other; the result takes the larger size. No memory is actually copied.</li></ol>
+  <p>So <code>(B, T, D) + (D,)</code> works: the bias vector is added to every token of every sequence. <code>(4, 3) + (3,)</code> → <code>(4, 3)</code>. <code>(5, 1) + (1, 6)</code> → <code>(5, 6)</code>, an "outer sum". But <code>(2, 3) + (2,)</code> fails: lined up from the right, 3 meets 2. To add a per-row value you need shape <code>(2, 1)</code>, e.g. <code>x - x.mean(axis=1, keepdims=True)</code>.</p>
+  <p><b>The silent killer:</b> <code>y</code> of shape <code>(n,)</code> minus <code>y_hat</code> of shape <code>(n, 1)</code> broadcasts to <code>(n, n)</code>. No error, just a wrong loss computed from \(n^2\) meaningless differences. Check your shapes, or use <code>.squeeze()</code> / <code>.reshape(-1)</code> deliberately.</p>
+  <h3>Matrix multiplication on tensors</h3>
+  <p><code>A @ B</code> treats the <b>last two</b> axes as matrices and broadcasts all the axes in front as a batch: <code>(B, T, D) @ (D, E)</code> → <code>(B, T, E)</code> (one linear layer applied to every token), and <code>(B, h, T, d) @ (B, h, d, T)</code> → <code>(B, h, T, T)</code>.</p>
+  <h3>einsum: name your axes</h3>
+  <p><code>np.einsum</code> (and <code>torch.einsum</code>) takes a little formula. Give every axis of every input a letter, then list the output's letters after <code>-&gt;</code>. The rule: <b>multiply matching entries; any letter that doesn't appear in the output is summed over.</b></p>
+  <div class="tblwrap"><table>
+    <tr><th>einsum</th><th>meaning</th><th>math</th></tr>
+    <tr><td><code>'i,i-&gt;'</code></td><td>dot product</td><td>\(\sum_i x_iy_i\)</td></tr>
+    <tr><td><code>'i,j-&gt;ij'</code></td><td>outer product</td><td>\(x_iy_j\)</td></tr>
+    <tr><td><code>'ij,j-&gt;i'</code></td><td>matrix × vector</td><td>\(\sum_j A_{ij}x_j\)</td></tr>
+    <tr><td><code>'ij,jk-&gt;ik'</code></td><td>matrix × matrix</td><td>\(\sum_j A_{ij}B_{jk}\)</td></tr>
+    <tr><td><code>'ij-&gt;ji'</code></td><td>transpose</td><td>\(A_{ji}\)</td></tr>
+    <tr><td><code>'ii-&gt;'</code></td><td>trace</td><td>\(\sum_i A_{ii}\)</td></tr>
+    <tr><td><code>'bij,bjk-&gt;bik'</code></td><td>batched matmul</td><td>\(\sum_j A_{bij}B_{bjk}\)</td></tr>
+    <tr><td><code>'bhqd,bhkd-&gt;bhqk'</code></td><td>attention scores \(QK^\top\) per batch and head</td><td>\(\sum_d Q_{bhqd}K_{bhkd}\)</td></tr>
+  </table></div>
+  <p>Letters that share a name must have the same size. The cost is the product of the sizes of all distinct letters: for <code>'ij,jk-&gt;ik'</code> that's \(i\cdot j\cdot k\) multiply-adds, the familiar cost of a matrix product.</p>
+  <figure class="fig" data-fig="la2Broadcast"><figcaption>A shape playground. In <b>Broadcast</b> mode, type two shapes: they're lined up from the right, and each axis is coloured green (sizes match), blue (a 1 or a missing axis gets stretched) or red (incompatible). In <b>einsum</b> mode, type a formula and the input shapes: summed letters are purple, kept letters green, size clashes red, and you get the output shape and the number of multiply-adds. Try the presets, including the classic bugs.</figcaption></figure>
+
+  <div class="box example"><h4><span class="tag">Worked example</span>Shapes inside self-attention</h4>
+  <p>A batch of \(B=2\) sentences, \(T=5\) tokens each, model dimension \(D=8\): <code>X</code> has shape (2, 5, 8). A query weight matrix \(W_Q\) is (8, 8).</p>
+  <ul><li><code>Q = X @ W_Q</code>: (2, 5, 8) @ (8, 8) → (2, 5, 8). The matmul acts on the last two axes and broadcasts over the batch.</li>
+  <li>Scores: <code>np.einsum('btd,bsd-&gt;bts', Q, K)</code> → (2, 5, 5): for each sentence, every query token dotted with every key token; \(d\) is summed because it's missing from the output. Equivalent to <code>Q @ K.transpose(0, 2, 1)</code>. Cost: \(2\cdot5\cdot5\cdot8=400\) multiply-adds.</li>
+  <li>Scale and normalise: <code>scores / np.sqrt(8)</code> broadcasts a scalar; the softmax subtracts <code>scores.max(axis=-1, keepdims=True)</code>, shape (2, 5, 1), which broadcasts back across the last axis. Without <code>keepdims</code> it would be (2, 5) and line up wrongly against (2, 5, 5): 5 meets 5, 2 meets 5, error (or worse, a silent bug if the sizes happened to match).</li></ul></div>
+
+  <div class="box miscon"><h4><span class="tag">Watch out</span>Common misconceptions</h4><ul>
+    <li><b>"Shapes are aligned from the left."</b> From the right. <code>(3,) + (3, 4)</code> fails (3 meets 4), even though the first axes match.</li>
+    <li><b>"<code>(n,)</code> and <code>(n, 1)</code> are the same vector."</b> They broadcast completely differently. <code>(n,)</code> behaves like a row <code>(1, n)</code>.</li>
+    <li><b>"<code>reshape</code> and <code>transpose</code> do the same thing."</b> <code>x.reshape(3, 2)</code> of a 2×3 array keeps the reading order 1,2,3,4,5,6; <code>x.T</code> moves entries. Only one of them is a matrix transpose.</li>
+    <li><b>"<code>*</code> is matrix multiplication."</b> In numpy and PyTorch <code>*</code> is element-wise (with broadcasting); <code>@</code> is the matrix product.</li>
+  </ul></div>
+
+  <div class="box ml"><h4><span class="tag">In ML &amp; deep learning</span>Where this shows up</h4>
+  <p>Everywhere. Adding a bias, normalising features, layer norm (subtract the mean over the last axis with <code>keepdims</code>), softmax, masking attention with a (T, T) mask broadcast over batch and heads, pairwise distances for k-NN and contrastive losses (<code>X[:, None, :] - Y[None, :, :]</code>, shape (n, m, d)), and every attention implementation are broadcasting and einsum. Libraries such as <code>einops</code> extend einsum's "name your axes" idea to reshapes and repeats, because named axes make shape bugs hard to write.</p></div>
+
+  <h3>Practice <span class="h3note">(pick one answer per question)</span></h3>
+  <div class="qs">
+    <div class="q" data-l="1"><p>What is the shape of <code>A + b</code> with <code>A</code> of shape (4, 3) and <code>b</code> of shape (3,)?</p><ol class="opts"><li data-c>(4, 3)</li><li>error</li><li>(3, 4)</li><li>(4, 3, 3)</li></ol><div class="sol"><p>Pad <code>b</code> to (1, 3); then 3 meets 3 and 1 stretches to 4. The vector is added to every row.</p></div></div>
+    <div class="q" data-l="2"><p>Shape of (5, 1) + (1, 6)?</p><ol class="opts"><li data-c>(5, 6)</li><li>error</li><li>(5, 1)</li><li>(6, 5)</li></ol><div class="sol"><p>Each axis has a 1 on one side, so both stretch: an "outer sum" table of shape (5, 6).</p></div></div>
+    <div class="q" data-l="2"><p>Shape of (2, 3) + (2,)?</p><ol class="opts"><li data-c>error</li><li>(2, 3)</li><li>(2, 2, 3)</li><li>(3, 2)</li></ol><div class="sol"><p>Right-aligned, 3 meets 2: neither is 1, so it fails. Reshape the second to (2, 1) to add one number per row.</p></div></div>
+    <div class="q" data-l="2"><p><code>A</code> is (3, 4) and <code>x</code> is (4,). What is <code>np.einsum('ij,j-&gt;i', A, x)</code>?</p><ol class="opts"><li data-c>the matrix–vector product \(A\mathbf x\), shape (3,)</li><li>the outer product, shape (3, 4)</li><li>an error, because <code>j</code> appears twice</li><li>the element-wise product, shape (3, 4)</li></ol><div class="sol"><p><code>j</code> is in both inputs but not the output, so it's summed: \(\sum_jA_{ij}x_j\). Repeating letters is the whole point of einsum.</p></div></div>
+    <div class="q" data-l="3"><p><code>y</code> has shape (100,) and <code>y_hat</code> has shape (100, 1). What does <code>((y - y_hat)**2).mean()</code> compute?</p><ol class="opts"><li data-c>a mean over a (100, 100) array of all pairwise differences: a silent bug</li><li>the correct mean squared error</li><li>an error about mismatched shapes</li><li>a (100, 1) array</li></ol><div class="sol"><p>(100,) is treated as (1, 100); against (100, 1) both axes stretch, giving (100, 100). No error is raised. Fix with <code>y_hat.reshape(-1)</code> or <code>y_hat[:, 0]</code>.</p></div></div>
+    <div class="q" data-l="3"><p><code>Q</code> and <code>K</code> both have shape (2, 4, 10, 16) = (batch, heads, tokens, head dim). Shape of <code>np.einsum('bhqd,bhkd-&gt;bhqk', Q, K)</code>?</p><ol class="opts"><li data-c>(2, 4, 10, 10)</li><li>(2, 4, 16, 16)</li><li>(2, 4, 10, 16)</li><li>(2, 4, 10)</li></ol><div class="sol"><p>Output letters b, h, q, k have sizes 2, 4, 10, 10. <code>d</code> (16) is summed away. One 10×10 score matrix per batch and head.</p></div></div>
+    <div class="q" data-l="3"><p>What does <code>np.einsum('ii-&gt;', A)</code> compute for a square <code>A</code>?</p><ol class="opts"><li data-c>the trace \(\sum_iA_{ii}\)</li><li>the sum of all entries</li><li>the diagonal as a vector</li><li>the determinant</li></ol><div class="sol"><p>Using the same letter twice in one input picks the diagonal; leaving it out of the output sums it. <code>'ii-&gt;i'</code> would return the diagonal itself, and <code>'ij-&gt;'</code> the sum of all entries.</p></div></div>
+    <div class="q" data-l="4"><p>How many multiply-adds does <code>np.einsum('bij,bjk-&gt;bik', A, B)</code> take with b = 8, i = 32, j = 64, k = 16?</p><ol class="opts"><li data-c>262,144</li><li>4,096</li><li>16,384</li><li>8,192</li></ol><div class="sol"><p>The product of all distinct letters' sizes: \(8\cdot32\cdot64\cdot16=262{,}144\). (4,096 = 8·32·16 is the number of output entries; each needs 64 multiply-adds.)</p></div></div>
+  </div>
+  <h3>Code it <span class="h3note">(optional: real Python runs in your browser and is graded by test cases)</span></h3>
+  <div class="codeprob" data-prob="linear-algebra-2-ch11a"></div>
+  <div class="quizscore" data-sec="ch11"></div>
+  <label class="donebox"><input type="checkbox" data-done="ch11"> Mark chapter 11 as done</label>
+</section>

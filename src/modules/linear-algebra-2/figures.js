@@ -353,7 +353,7 @@ FIG.la2Pinv=function(fig){
 
 /* ============================== CH10: condition number as noise amplification ============================== */
 FIG.la2Cond=function(fig){
-  const st={phi:20,noise:0.02,x:[1,0.6],seed:1};
+  const st={phi:10,noise:0.03,x:[1,0.6],seed:1};
   const ctrl=panel(fig,'ctrl'),read=panel(fig,'read');
   const P=new Plane(fig,{range:3.2,hint:'drag the gold solution point',draw:p=>{
     const col=p.col;p.bg();const ph=st.phi*Math.PI/180,a=-ph/2,d1=[Math.cos(a),Math.sin(a)],d2=[Math.cos(a+ph),Math.sin(a+ph)];
@@ -361,7 +361,7 @@ FIG.la2Cond=function(fig){
     const nb=Math.hypot(b[0],b[1])||1,eps=st.noise*nb,r=LA2.rng(st.seed);let worst=0;
     for(let k=0;k<260;k++){const t=r()*Math.PI*2,rad=eps*Math.sqrt(r()),db=[rad*Math.cos(t),rad*Math.sin(t)],dx=M2.ap(Ai,db),xx=V.add(x,dx);
       if(rad>1e-12)worst=Math.max(worst,(Math.hypot(dx[0],dx[1])/Math.hypot(x[0],x[1]))/(rad/nb));
-      p.dot(xx,col.muted,2.2,.55);}
+      p.dot(xx,col.ink2,2.2,.5);}
     // worst-case ellipse A⁻¹(ball of radius eps)
     p.poly(LA2.circle(90,eps).map(q=>V.add(x,M2.ap(Ai,q))),null,col.w,1.5,1,[5,4]);
     p.line(d1,col.k,2.5,null,.9,x);p.line(d2,col.i,2.5,null,.9,x);
@@ -375,4 +375,126 @@ FIG.la2Cond=function(fig){
   slider(g,'angle (°)',2,90,0.5,st.phi,v=>{st.phi=v;P.render();});
   slider(g,'noise in b',0.002,0.06,0.001,st.noise,v=>{st.noise=v;P.render();});
   button(g,'Jiggle again',()=>{st.seed++;P.render();},'primary');
+};
+
+/* ============================== CH11: broadcasting & einsum shape playground ============================== */
+FIG.la2Broadcast=function(fig){
+  const st={mode:'bc',a:'(4, 3)',b:'(3,)',spec:'bij,bjk->bik',ea:'(8, 32, 64)',eb:'(8, 64, 16)'};
+  const ctrl=panel(fig,'ctrl'),read=panel(fig,'read');
+  const parse=s=>{const t=String(s).replace(/[()\[\]]/g,' ').split(/[\s,x×]+/).filter(Boolean);if(!t.every(x=>/^\d+$/.test(x)))return null;return t.map(Number);};
+  const tup=a=>'('+a.join(', ')+(a.length===1?',':'')+')';
+  const bc=(A,B)=>{const n=Math.max(A.length,B.length),pa=Array(n-A.length).fill(null).concat(A),pb=Array(n-B.length).fill(null).concat(B),out=[],kind=[];let ok=true;
+    for(let i=0;i<n;i++){const x=pa[i],y=pb[i];if(x===null){out.push(y);kind.push('pad');}else if(y===null){out.push(x);kind.push('pad');}
+      else if(x===y){out.push(x);kind.push('eq');}else if(x===1||y===1){out.push(Math.max(x,y));kind.push('one');}else{out.push('?');kind.push('bad');ok=false;}}
+    return{pa,pb,out,kind,ok};};
+  const ein=(spec,A,B)=>{const m=spec.replace(/\s/g,'').match(/^([a-zA-Z]*)(?:,([a-zA-Z]*))?->([a-zA-Z]*)$/);if(!m)return{err:'Write it like ij,jk->ik (one or two inputs, then ->, then the output letters).'};
+    const ins=[m[1]].concat(m[2]!==undefined?[m[2]]:[]),outL=m[3],shapes=[A,B].slice(0,ins.length),size={},clash=new Set();
+    for(let k=0;k<ins.length;k++){if(!shapes[k])return{err:'Input '+(k+1)+' needs a shape like (3, 4).'};if(ins[k].length!==shapes[k].length)return{err:'Input '+(k+1)+' has '+ins[k].length+' letters but its shape has '+shapes[k].length+' axes.'};
+      [...ins[k]].forEach((c,i)=>{if(size[c]!==undefined&&size[c]!==shapes[k][i])clash.add(c);if(size[c]===undefined)size[c]=shapes[k][i];});}
+    for(const c of outL)if(size[c]===undefined)return{err:'Output letter "'+c+'" does not appear in any input.'};
+    if(new Set(outL).size!==outL.length)return{err:'An output letter is repeated.'};
+    const all=Object.keys(size),summed=all.filter(c=>!outL.includes(c));
+    return{ins,outL,shapes,size,clash,summed,out:[...outL].map(c=>size[c]),cost:all.reduce((p,c)=>p*size[c],1)};};
+  const P=new Plane(fig,{range:4,cls:'short',draw:p=>{
+    const col=p.col,c=p.ctx;c.fillStyle=col.canvas;
+    const cell=Math.min(54,Math.max(34,(p.W-150)/6)),box=(x,y,txt,color,fill,sub)=>{c.save();c.globalAlpha=.22;c.fillStyle=fill||color;c.fillRect(x,y,cell-6,cell-10);c.globalAlpha=1;c.strokeStyle=color;c.lineWidth=2;c.strokeRect(x+.5,y+.5,cell-7,cell-11);c.restore();
+      p.text(x+(cell-6)/2,y+(cell-10)/2,txt,col.ink,{size:15,weight:'700'});if(sub)p.text(x+(cell-6)/2,y+cell-2,sub,color,{size:10});};
+    const label=(y,t)=>p.text(10,y,t,col.ink2,{size:13,align:'left',weight:'700'});
+    let h='';
+    if(st.mode==='bc'){const A=parse(st.a),B=parse(st.b);
+      if(!A||!B){p.text(p.W/2,p.H/2,'type shapes like (4, 3) and (3,)',col.muted,{size:14});read.innerHTML='<span class="warn">Shapes must be lists of whole numbers, e.g. (2, 5, 1).</span>';return;}
+      const R=bc(A,B),n=R.out.length,x0=Math.max(70,(p.W-n*cell)/2),rows=[R.pa,R.pb,R.out],y0=(p.H-3*cell-10)/2;
+      ['A','B','A + B'].forEach((t,r)=>label(y0+r*(cell+5)+(cell-10)/2,t));
+      c.save();c.strokeStyle=col.line;c.beginPath();c.moveTo(x0-8,y0+2*(cell+5)-5);c.lineTo(x0+n*cell,y0+2*(cell+5)-5);c.stroke();c.restore();
+      for(let i=0;i<n;i++){const k=R.kind[i],kc=k==='eq'?col.i:k==='bad'?col.j:col.k;
+        for(let r=0;r<2;r++){const v=rows[r][i],x=x0+i*cell,y=y0+r*(cell+5);if(v===null){c.save();c.setLineDash([4,4]);c.strokeStyle=col.muted;c.strokeRect(x+.5,y+.5,cell-7,cell-11);c.restore();p.text(x+(cell-6)/2,y+(cell-10)/2,'1',col.muted,{size:13});}
+          else box(x,y,String(v),(k==='one'&&v===1)?col.k:kc,null,(k==='one'&&v===1)?'stretched':null);}
+        box(x0+i*cell,y0+2*(cell+5),String(R.out[i]),kc,null,k==='bad'?'clash':null);}
+      h=R.ok?'<span class="good">OK</span>: '+tup(A)+' + '+tup(B)+' → <b>'+tup(R.out)+'</b>'+(R.kind.includes('one')||R.kind.includes('pad')?' &nbsp; <span class="muted">(blue axes are stretched by copying; dashed boxes are missing axes treated as 1)</span>':'')
+        :'<span class="bad">Error</span>: '+tup(A)+' and '+tup(B)+' can\'t broadcast: lined up from the right, axis '+(R.kind.indexOf('bad')-n)+' has sizes '+R.pa[R.kind.indexOf('bad')]+' and '+R.pb[R.kind.indexOf('bad')]+' (neither is 1).';
+      if(R.ok&&A.length!==B.length&&n>=2&&R.out.length===2&&((A.length===1&&B[B.length-1]===1)||(B.length===1&&A[A.length-1]===1)))h+='<br><span class="warn">Careful: an (n,) vector met an (n, 1) column. This makes an n×n table, the classic silent bug.</span>';
+    }else{const A=parse(st.ea),B=parse(st.eb),E=ein(st.spec,A,B);
+      if(E.err){p.text(p.W/2,p.H/2,E.err,col.j,{size:13});read.innerHTML='<span class="bad">'+E.err+'</span>';return;}
+      const rowsL=E.ins.concat([E.outL]),names=E.ins.map((_,k)=>'input '+(k+1)).concat(['output']),y0=(p.H-rowsL.length*cell-10)/2,x0=90;
+      rowsL.forEach((L,r)=>{label(y0+r*(cell+5)+(cell-10)/2,names[r]);[...L].forEach((ch,i)=>{const sz=r<E.ins.length?E.shapes[r][i]:E.size[ch],cc=E.clash.has(ch)?col.j:E.summed.includes(ch)?col.w:col.i;box(x0+i*cell,y0+r*(cell+5),ch,cc,null,String(sz));});
+        if(!L.length)p.text(x0+20,y0+r*(cell+5)+(cell-10)/2,'scalar ()',col.ink2,{size:13,align:'left'});});
+      if(E.clash.size){h='<span class="bad">Error</span>: letter '+[...E.clash].join(', ')+' has different sizes in different inputs. Matching letters must have matching sizes.';}
+      else h='<span class="good">OK</span>: output shape <b>'+tup(E.out)+'</b> &nbsp; summed over: <b>'+(E.summed.length?E.summed.join(', '):'nothing')+'</b> &nbsp; multiply-adds = '+Object.keys(E.size).map(k=>E.size[k]).join('·')+' = <b>'+E.cost.toLocaleString('en-US')+'</b>';
+    }
+    read.innerHTML=h;
+  }});
+  const inp=(parent,label,val,fn)=>{const l=document.createElement('label');l.textContent=label;const i=document.createElement('input');i.type='text';i.value=val;i.size=12;i.setAttribute('aria-label',label);
+    i.style.cssText='font:14px ui-monospace,Menlo,monospace;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg2);color:var(--ink);width:9.5em';
+    i.addEventListener('input',()=>{fn(i.value);P.render();});l.appendChild(i);parent.appendChild(l);return i;};
+  const gm=group(ctrl);
+  const bBC=button(gm,'Broadcast',()=>setMode('bc'),'primary'),bE=button(gm,'einsum',()=>setMode('ein'));
+  const gBC=group(ctrl),gE=group(ctrl);
+  const ia=inp(gBC,'A ',st.a,v=>st.a=v),ib=inp(gBC,'B ',st.b,v=>st.b=v);
+  const is=inp(gE,'formula ',st.spec,v=>st.spec=v),iea=inp(gE,'input 1 ',st.ea,v=>st.ea=v),ieb=inp(gE,'input 2 ',st.eb,v=>st.eb=v);
+  const pBC=group(ctrl,'Try:'),pE=group(ctrl,'Try:');
+  [['bias',['(32, 10, 64)','(64,)']],['outer sum',['(5, 1)','(1, 6)']],['row mismatch',['(2, 3)','(2,)']],['keepdims fix',['(2, 3)','(2, 1)']],['(n,) − (n,1) bug',['(100,)','(100, 1)']],['images × channels',['(8, 3, 32, 32)','(3, 1, 1)']]]
+    .forEach(([n,[a,b]])=>button(pBC,n,()=>{st.a=ia.value=a;st.b=ib.value=b;P.render();}));
+  [['batched matmul',['bij,bjk->bik','(8, 32, 64)','(8, 64, 16)']],['attention',['bhqd,bhkd->bhqk','(2, 4, 10, 16)','(2, 4, 10, 16)']],['dot',['i,i->','(5,)','(5,)']],['outer',['i,j->ij','(3,)','(4,)']],['trace',['ii->','(4, 4)','']],['size clash',['ij,jk->ik','(3, 4)','(5, 2)']]]
+    .forEach(([n,[s,a,b]])=>button(pE,n,()=>{st.spec=is.value=s;st.ea=iea.value=a;st.eb=ieb.value=b;P.render();}));
+  const setMode=m=>{st.mode=m;bBC.classList.toggle('primary',m==='bc');bE.classList.toggle('primary',m==='ein');gBC.hidden=pBC.hidden=m!=='bc';gE.hidden=pE.hidden=m==='bc';P.render();};
+  setMode('bc');
+};
+
+/* ============================== CH12: a rank-2 recommender ============================== */
+FIG.la2Recsys=function(fig){
+  const movies=[['Die Hard',[2.3,0.2]],['Mad Max',[2.5,0.4]],['Alien',[1.8,0.7]],['Heat',[1.6,0.9]],['Titanic',[0.9,2.2]],['Up',[1.1,1.4]],['Amélie',[0.3,2.0]],['Notebook',[0.1,2.4]]];
+  const users=[['Ana',[2.1,0.25],'i'],['Ben',[0.15,1.65],'j'],['Cai',[1.3,1.0],'k'],['Dee',[2.0,1.35],'w']];
+  const st={you:[0.8,1.6]};
+  const read=panel(fig,'read');
+  let L={};// layout
+  const P=new Plane(fig,{range:4,hint:'drag the gold arrow (You)',draw:p=>{
+    const col=p.col,c=p.ctx,narrow=p.W<560,padW=narrow?p.W*0.46:p.W*0.4,sc=Math.min((padW-30)/2.8,(p.H-50)/2.8);
+    L={ox:18,oy:p.H-28,sc};const T=v=>[L.ox+v[0]*sc,L.oy-v[1]*sc];
+    // taste axes
+    c.save();c.strokeStyle=col.gridaxis;c.lineWidth=1.2;c.beginPath();c.moveTo(L.ox,L.oy);c.lineTo(L.ox+2.75*sc,L.oy);c.moveTo(L.ox,L.oy);c.lineTo(L.ox,L.oy-2.75*sc);c.stroke();c.restore();
+    p.text(L.ox+2.75*sc,L.oy+14,'action →',col.muted,{size:11,align:'right'});p.text(L.ox+4,L.oy-2.75*sc-8,'↑ romance',col.muted,{size:11,align:'left'});
+    movies.forEach(([n,v])=>{const[x,y]=T(v);c.fillStyle=col.muted;c.beginPath();c.arc(x,y,4,0,7);c.fill();if(!narrow||n.length<6)p.text(x,y-11,n,col.ink2,{size:10});});
+    const arr=(v,cc,lab)=>{const[x,y]=T(v);c.save();c.strokeStyle=c.fillStyle=cc;c.lineWidth=2.5;c.beginPath();c.moveTo(L.ox,L.oy);c.lineTo(x,y);c.stroke();c.beginPath();c.arc(x,y,3.5,0,7);c.fill();c.restore();p.text(x+10,y-9,lab,cc,{size:11,weight:'700'});};
+    users.forEach(([n,v,k])=>arr(v,col[k],n));arr(st.you,col.v,'You');
+    // heat map
+    const rows=users.map(u=>[u[0],u[1],col[u[2]]]).concat([['You',st.you,col.v]]),hx0=narrow?padW+40:padW+80,hw=p.W-hx0-(narrow?12:44),cw=hw/movies.length,ch=Math.min(34,(p.H-(narrow?30:70))/rows.length),hy0=narrow?18:58;
+    rows.forEach(([n,u,cc],i)=>{p.text(hx0-6,hy0+i*ch+ch/2,n,cc,{size:11,weight:'700',align:'right'});
+      movies.forEach(([mn,v],j)=>{const r=V.dot(u,v),t=clamp(r/5.5,0,1);c.fillStyle=col.k;c.globalAlpha=0.08+0.8*t;c.fillRect(hx0+j*cw+1,hy0+i*ch+1,cw-2,ch-2);c.globalAlpha=1;
+        if(cw>26){c.save();c.font='600 10px ui-sans-serif,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=t>0.55?'#fff':col.ink;c.fillText(fmt(r,1),hx0+j*cw+cw/2,hy0+i*ch+ch/2);c.restore();}});});
+    if(!narrow)movies.forEach(([mn],j)=>{c.save();c.translate(hx0+j*cw+cw/2,hy0-6);c.rotate(-0.6);p.text(0,0,mn,col.ink2,{size:10,align:'left'});c.restore();});
+    c.save();c.strokeStyle=col.v;c.lineWidth=2;c.strokeRect(hx0,hy0+4*ch,hw,ch);c.restore();
+    const yr=movies.map(([n,v])=>[n,V.dot(st.you,v)]).sort((a,b)=>b[1]-a[1]);
+    read.innerHTML='You = '+vs(st.you)+' &nbsp; predicted ratings r̂ = You · movie: '+yr.map(([n,r])=>n+' '+fmt(r,1)).join(', ')+
+      '<br>Top recommendation: <b>'+yr[0][0]+'</b> &nbsp; <span class="muted">The 5×8 table has rank 2: every row is a combination of just two rows, because there are only two taste factors.</span>';
+  }});
+  P.handles.push({get:()=>P.inv(L.ox+st.you[0]*L.sc,L.oy-st.you[1]*L.sc),set:(x,y)=>{const[px,py]=[P.X(x),P.Y(y)];st.you=[clamp((px-L.ox)/L.sc,0,2.7),clamp((L.oy-py)/L.sc,0,2.7)];},color:'v',snap:false});
+};
+
+/* ============================== CH12: LoRA parameter budget ============================== */
+FIG.la2Lora=function(fig){
+  const st={e:12,r:4,seed:5};
+  const ctrl=panel(fig,'ctrl'),read=panel(fig,'read');
+  const P=new Plane(fig,{range:4,draw:p=>{
+    const col=p.col,c=p.ctx,d=2**st.e,r=st.r,narrow=p.W<560,S=Math.min(p.H-60,narrow?p.W*0.42:p.W*0.36),x0=14,y0=34;
+    const box=(x,y,w,h,cc,a,lab,sub)=>{c.save();c.globalAlpha=a;c.fillStyle=cc;c.fillRect(x,y,w,h);c.globalAlpha=1;c.strokeStyle=cc;c.lineWidth=1.5;c.strokeRect(x+.5,y+.5,w,h);c.restore();if(lab)p.text(x+w/2,y-12,lab,cc,{size:12,weight:'700'});if(sub)p.text(x+w/2,y+h+12,sub,col.muted,{size:10});};
+    const sw=Math.max(3,S*r/d),s2=S*0.62;
+    box(x0,y0,S,S,col.muted,.18,'W₀ (frozen)',d+'×'+d);
+    p.text(x0+S+12,y0+S/2,'+',col.ink,{size:20,weight:'700'});
+    const bx=x0+S+26;box(bx,y0+(S-s2)/2,sw,s2,col.i,.55,'B',d+'×'+r);
+    const ax=bx+sw+10;box(ax,y0+(S-s2)/2,s2,sw,col.j,.55,'A',r+'×'+d);
+    // illustrative rank-r ΔW on 24×24
+    const n=24,rr=Math.min(r,n),R=LA2.rng(st.seed),Bm=[],Am=[];for(let i=0;i<n;i++){Bm.push([]);for(let k=0;k<rr;k++)Bm[i].push(LA2.gauss(R));}
+    for(let k=0;k<rr;k++){Am.push([]);for(let j=0;j<n;j++)Am[k].push(LA2.gauss(R));}
+    const D=[];let mx=1e-9;for(let i=0;i<n;i++){D.push([]);for(let j=0;j<n;j++){let s=0;for(let k=0;k<rr;k++)s+=Bm[i][k]*Am[k][j];D[i].push(s);mx=Math.max(mx,Math.abs(s));}}
+    const hs=Math.min(narrow?p.W-ax-s2-30:p.W-ax-s2-50,p.H-60),hx=p.W-hs-14,cs=hs/n;
+    if(hs>60){for(let i=0;i<n;i++)for(let j=0;j<n;j++){const t=D[i][j]/mx;c.fillStyle=t>=0?col.k:col.j;c.globalAlpha=Math.abs(t)*0.9;c.fillRect(hx+j*cs,y0+i*cs,cs+.5,cs+.5);}
+      c.globalAlpha=1;c.strokeStyle=col.line;c.strokeRect(hx-.5,y0-.5,hs+1,hs+1);p.text(hx+hs/2,y0-12,'ΔW = BA (24×24 example, rank '+rr+')',col.ink2,{size:11});}
+    const full=d*d,lora=r*2*d;
+    read.innerHTML='layer '+d+'×'+d+': full fine-tuning trains <b>'+full.toLocaleString('en-US')+'</b> numbers; LoRA (r = '+r+') trains r(d + k) = <b>'+lora.toLocaleString('en-US')+'</b> = <b>'+fmt(100*lora/full,3)+'%</b>'+
+      '<br><span class="muted">With Adam (2 extra numbers per trainable weight), optimiser memory drops from '+(3*full).toLocaleString('en-US')+' to '+(3*lora).toLocaleString('en-US')+'. After training, merge W = W₀ + (α/r)·BA for free inference.</span>';
+  }});
+  const g=group(ctrl);
+  slider(g,'d = 2^',8,13,1,st.e,v=>{st.e=Math.round(v);P.render();});
+  slider(g,'rank r',1,64,1,st.r,v=>{st.r=Math.round(v);P.render();});
+  button(g,'New random B, A',()=>{st.seed++;P.render();},'primary');
 };

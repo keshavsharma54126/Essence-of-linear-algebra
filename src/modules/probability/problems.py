@@ -40,7 +40,7 @@ def prob_event(pmf, event):
 def simulate(n, seed=0):
     rng = np.random.default_rng(seed)
     sums = rng.integers(1, 7, size=(n, 2)).sum(axis=1)
-    return np.bincount(sums, minlength=13) / n
+    return np.array([np.sum(sums == s) for s in range(13)]) / n
 ''',
 [('P(sum = 7) = 1/6', 'p = two_dice_pmf()\nassert len(p) == 13, "length should be 13 (index = sum)"\nassert abs(p[7] - 1/6) < 1e-12, f"p[7] = {p[7]}, expected 1/6"'),
  ('a valid PMF', 'import numpy as np\np = two_dice_pmf()\nassert abs(p.sum() - 1) < 1e-12 and (p >= 0).all(), "probabilities must be >= 0 and add to 1"\nassert p[0] == 0 and p[1] == 0 and abs(p[2] - 1/36) < 1e-12, "sums 0 and 1 are impossible; p[2] = 1/36"'),
@@ -155,8 +155,8 @@ def covariance_matrix(X):
 
 # ---------------- Chapter 5 ----------------
 prob('probability-ch5a', 'ch5', 'The Gaussian density and areas under it',
- r'''<ul><li><code>normal_pdf(x, mu=0, sigma=1)</code>: \(\frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/(2\sigma^2)}\). It should work when <code>x</code> is a number <em>or</em> a numpy array (use <code>np.exp</code>).</li>
-<li><code>normal_cdf(x, mu=0, sigma=1)</code>: \(P(X \le x) = \frac12\big(1 + \operatorname{erf}\big(\frac{x-\mu}{\sigma\sqrt2}\big)\big)\), using <code>math.erf</code>.</li>
+ r'''<ul><li><code>normal_pdf(x, mu=0, sigma=1)</code>: \(\frac{1}{\sigma\surd(2\pi)}e^{-(x-\mu)^2/(2\sigma^2)}\). It should work when <code>x</code> is a number <em>or</em> a numpy array (use <code>np.exp</code>).</li>
+<li><code>normal_cdf(x, mu=0, sigma=1)</code>: \(P(X \le x) = \frac12\big(1 + \operatorname{erf}\big(\frac{x-\mu}{\sigma\surd 2}\big)\big)\), using <code>math.erf</code>.</li>
 <li><code>prob_between(a, b, mu=0, sigma=1)</code>: \(P(a \le X \le b)\).</li></ul>''',
 '''
 import math
@@ -229,7 +229,7 @@ def dice_sum_pmf(n):
 # ---------------- Chapter 7 ----------------
 prob('probability-ch7a', 'ch7', 'Sampling a multivariate Gaussian',
  r'''<ul><li><code>sample_mvn(mu, Sigma, n, seed=0)</code>: return an <code>(n, d)</code> array of samples from \(\mathcal N(\boldsymbol\mu, \Sigma)\). Use <code>rng = np.random.default_rng(seed)</code>, draw standard normals \(\mathbf z\) with <code>rng.standard_normal((n, d))</code>, and set \(\mathbf x = \boldsymbol\mu + L\mathbf z\) where \(\Sigma = LL^\top\) (<code>np.linalg.cholesky</code>). With rows as samples that's <code>mu + Z @ L.T</code>.</li>
-<li><code>mvn_pdf(x, mu, Sigma)</code>: the density \(\frac{1}{\sqrt{(2\pi)^d \det\Sigma}}\exp\!\big(-\tfrac12(\mathbf x-\boldsymbol\mu)^\top\Sigma^{-1}(\mathbf x-\boldsymbol\mu)\big)\) at one point.</li></ul>''',
+<li><code>mvn_pdf(x, mu, Sigma)</code>: the density \(\frac{1}{\surd((2\pi)^d \det\Sigma)}\exp\!\big(-\tfrac12(\mathbf x-\boldsymbol\mu)^\top\Sigma^{-1}(\mathbf x-\boldsymbol\mu)\big)\) at one point.</li></ul>''',
 '''
 import numpy as np
 
@@ -437,7 +437,7 @@ def ce_grad(logits, labels):
 ''',
 [('uniform logits', 'import numpy as np\nassert np.allclose(softmax([0, 0, 0, 0]), [0.25] * 4)'),
  ('no overflow', 'import numpy as np\nr = softmax([1000.0, 0.0])\nassert np.all(np.isfinite(r)) and np.allclose(r, [1, 0]), f"got {r}"'),
- ('temperature', 'r = softmax([2.0, 1.0, 0.0], T=0.5)\nassert abs(r[0] - 0.8668133796) < 1e-9, f"got {r}"'),
+ ('temperature', 'r = softmax([2.0, 1.0, 0.0], T=0.5)\nassert abs(r[0] - 0.8668133322) < 1e-9, f"got {r}"'),
  ('batches: rows add to 1', 'import numpy as np\nr = softmax(np.array([[1., 2., 3.], [0., 0., 5.]]))\nassert np.asarray(r).shape == (2, 3) and np.allclose(np.sum(r, axis=1), 1), "apply softmax to each row"'),
  ('loss value', 'r = cross_entropy_loss([[2.0, 1.0, 0.0]], [0])\nassert abs(r - 0.4076059644) < 1e-9, f"got {r}"'),
  ('loss stays finite', 'r = cross_entropy_loss([[1000.0, 0.0], [0.0, 0.0]], [1, 0])\nimport math\nassert abs(r - (1000 + math.log(2)) / 2) < 1e-6, f"got {r}"'),

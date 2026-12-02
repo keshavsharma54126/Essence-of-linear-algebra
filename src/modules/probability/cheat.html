@@ -1,0 +1,53 @@
+<section class="extra" id="cheat" data-toc="Cheat sheet" data-group="Reference">
+  <h2>One-page cheat sheet</h2>
+  <p class="muted">Everything from the 12 chapters, compressed. On paper, it prints on its own (figures hidden).</p>
+  <div class="cheat">
+    <div class="box"><h4>Rules of probability</h4>
+      <p>\(0 \le P(A) \le 1\), \(P(\Omega) = 1\), \(P(A^c) = 1 - P(A)\)</p>
+      <p>\(P(A \cup B) = P(A) + P(B) - P(A \cap B)\)</p>
+      <p>Independent: \(P(A \cap B) = P(A)P(B)\)</p></div>
+    <div class="box"><h4>Conditioning &amp; Bayes</h4>
+      <p>\(P(A \mid B) = P(A \cap B)/P(B)\)</p>
+      <p>\(P(E) = \sum_i P(E \mid H_i)P(H_i)\)</p>
+      <p>\(P(H \mid E) = \dfrac{P(E \mid H)P(H)}{P(E)}\); odds × likelihood ratio = posterior odds</p></div>
+    <div class="box"><h4>Discrete distributions</h4>
+      <p>Bernoulli: \(p^x(1-p)^{1-x}\); mean \(p\), var \(p(1-p)\)</p>
+      <p>Binomial: \(\binom nk p^k(1-p)^{n-k}\); mean \(np\), var \(np(1-p)\)</p>
+      <p>Categorical: \(\prod_k p_k^{y_k}\) with one-hot \(\mathbf y\)</p></div>
+    <div class="box"><h4>Expectation, variance, covariance</h4>
+      <p>\(\mathbb E[aX + bY + c] = a\mathbb E[X] + b\mathbb E[Y] + c\) (always)</p>
+      <p>\(\operatorname{Var}(X) = \mathbb E[X^2] - \mu^2\), \(\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)\)</p>
+      <p>\(\operatorname{Var}(X + Y) = \operatorname{Var}X + \operatorname{Var}Y + 2\operatorname{Cov}(X, Y)\), \(\rho = \frac{\operatorname{Cov}}{\sigma_X\sigma_Y}\)</p></div>
+    <div class="box"><h4>Continuous &amp; Gaussian</h4>
+      <p>\(P(a \le X \le b) = \int_a^b f(x)\,dx\); densities can exceed 1</p>
+      <p>\(\mathcal N(\mu, \sigma^2)\): \(\frac{1}{\sigma\surd(2\pi)}e^{-(x-\mu)^2/2\sigma^2}\); \(z = (x - \mu)/\sigma\)</p>
+      <p>±1σ: 68.3%, ±2σ: 95.4%, ±3σ: 99.7%</p></div>
+    <div class="box"><h4>Sums &amp; the CLT</h4>
+      <p>\(P(X + Y = s) = \sum_k P(X = k)P(Y = s - k)\) (convolution)</p>
+      <p>Independent: means add, variances add; Gaussian + Gaussian = Gaussian</p>
+      <p>\(\bar X_n \approx \mathcal N(\mu, \sigma^2/n)\): error shrinks like \(1/\surd n\)</p></div>
+    <div class="box"><h4>Multivariate Gaussian</h4>
+      <p>\(\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)\), symmetric, PSD; \(\operatorname{Var}(\mathbf u^\top\mathbf x) = \mathbf u^\top\Sigma\mathbf u\)</p>
+      <p>Contours: ellipses along eigenvectors of \(\Sigma\), semi-axes \(\surd{\lambda_i}\)</p>
+      <p>\(\operatorname{Cov}(A\mathbf x) = A\Sigma A^\top\); sample \(\boldsymbol\mu + L\mathbf z\), \(LL^\top = \Sigma\)</p></div>
+    <div class="box"><h4>Maximum likelihood</h4>
+      <p>\(\hat\theta = \arg\max \prod_i p(x_i \mid \theta) = \arg\min\,[-\sum_i \log p(x_i \mid \theta)]\)</p>
+      <p>Coin: \(\hat\theta = h/n\). Gaussian: \(\hat\mu = \bar x\), \(\hat\sigma^2 = \frac1n\sum(x_i - \bar x)^2\)</p></div>
+    <div class="box"><h4>Priors &amp; MAP</h4>
+      <p>posterior ∝ likelihood × prior; MAP = argmin [NLL − log prior]</p>
+      <p>Beta(a, b) prior: MAP \(= \frac{h + a - 1}{n + a + b - 2}\), mean \(= \frac{h + a}{n + a + b}\)</p>
+      <p>Gaussian prior → L2 (ridge, weight decay); Laplace prior → L1 (lasso, sparse)</p></div>
+    <div class="box"><h4>Information</h4>
+      <p>Surprise \(-\log_2 p\) bits; entropy \(H(p) = -\sum p\log p\)</p>
+      <p>\(0 \le H \le \log_2 K\); 1 nat = 1.443 bits</p>
+      <p>Information gain = \(H(\text{parent}) - \sum \frac{n_c}{n}H(\text{child})\)</p></div>
+    <div class="box"><h4>Cross-entropy &amp; KL</h4>
+      <p>\(H(p, q) = -\sum p\log q \ge H(p)\)</p>
+      <p>\(D_{\mathrm{KL}}(p\|q) = \sum p\log\frac pq = H(p, q) - H(p) \ge 0\); not symmetric</p>
+      <p>min cross-entropy = min KL = max likelihood</p></div>
+    <div class="box"><h4>Losses &amp; LLMs</h4>
+      <p>Gaussian noise → MSE; Laplace noise → MAE</p>
+      <p>\(\operatorname{softmax}(\mathbf z)_k = e^{z_k}/\sum_j e^{z_j}\); loss \(-\log q_y\); gradient \(\mathbf q - \mathbf p\)</p>
+      <p>Temperature: \(\operatorname{softmax}(\mathbf z/T)\); perplexity \(= e^{\text{loss in nats}}\)</p></div>
+  </div>
+</section>

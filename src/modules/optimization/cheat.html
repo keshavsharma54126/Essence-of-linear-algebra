@@ -1,0 +1,52 @@
+<!-- ===================== CHEAT SHEET ===================== -->
+<section class="extra" id="cheat" data-toc="Cheat sheet" data-group="Reference">
+  <h2>One-page cheat sheet</h2>
+  <p class="muted">The whole module, compressed. On paper, it prints on its own (figures hidden).</p>
+  <div class="cheat">
+    <div class="box"><h4>Losses &amp; landscapes (1)</h4>
+      <p>MSE \(= \frac1n\sum(\hat y_i - y_i)^2\); training = \(\arg\min_\theta L(\theta)\)</p>
+      <p>Minimum = lowest value; minimizer = where it happens.</p></div>
+    <div class="box"><h4>Gradient descent (2)</h4>
+      <p>\(x \leftarrow x - \eta\nabla f(x)\); \(-\nabla f\) = steepest descent, ⟂ contours</p>
+      <p>One small step lowers \(f\) by \(\approx \eta\|\nabla f\|^2\).</p></div>
+    <div class="box"><h4>Learning rate on a quadratic (3)</h4>
+      <p>\(f = \tfrac12x^\top Ax\): each eigen-direction × \((1 - \eta\lambda_i)\) per step</p>
+      <p>Stable iff \(\eta \lt 2/\lambda_{\max}\); best \(\eta^* = 2/(\lambda_{\min} + \lambda_{\max})\)</p>
+      <p>Rate \((\kappa - 1)/(\kappa + 1)\), \(\kappa = \lambda_{\max}/\lambda_{\min}\)</p></div>
+    <div class="box"><h4>Mini-batches (4)</h4>
+      <p>\(g_B = \frac1b\sum_{i\in B}\nabla\ell_i\): unbiased; std \(\propto 1/\surd{b}\)</p>
+      <p>Steps per epoch \(= \lceil N/b\rceil\). Linear scaling: \(\eta \propto b\).</p></div>
+    <div class="box"><h4>Momentum (5)</h4>
+      <p>\(v \leftarrow \beta v + \nabla f\); \(x \leftarrow x - \eta v\)</p>
+      <p>Constant gradient: \(v \to g/(1 - \beta)\). Alternating: \(\approx g/(1 + \beta)\).</p>
+      <p>Averaged form with \(\eta\) = summed form with \(\eta(1 - \beta)\).</p></div>
+    <div class="box"><h4>RMSProp &amp; Adam (6)</h4>
+      <p>RMSProp: \(s \leftarrow \rho s + (1-\rho)g^2\), \(x \leftarrow x - \eta g/(\surd{s} + \epsilon)\)</p>
+      <p>Adam: \(m, v\) as EWAs of \(g, g^2\); \(\hat m = m/(1 - \beta_1^t)\), \(\hat v = v/(1 - \beta_2^t)\)</p>
+      <p>\(x \leftarrow x - \eta\hat m/(\surd{\hat v} + \epsilon)\); first step size = \(\eta\). Defaults 0.9, 0.999, 1e-8.</p></div>
+    <div class="box"><h4>Convexity (7)</h4>
+      <p>Chord: \(f(ta + (1-t)b) \le tf(a) + (1-t)f(b)\)</p>
+      <p>Tangent: \(f(y) \ge f(x) + \nabla f(x)\cdot(y - x)\); Hessian PSD</p>
+      <p>Local min = global min. Preserved by +, max, \(c \ge 0\) scaling, affine inputs.</p></div>
+    <div class="box"><h4>Hessian &amp; critical points (8)</h4>
+      <p>\(f(x + d) \approx f + \nabla f\cdot d + \tfrac12d^\top Hd\)</p>
+      <p>Eigenvalues all \(\gt 0\): min; all \(\lt 0\): max; mixed: saddle; a zero: inconclusive</p>
+      <p>2D: \(\det H \lt 0\) ⇒ saddle.</p></div>
+    <div class="box"><h4>Regularization (9)</h4>
+      <p>L2: \(w \leftarrow (1 - \eta\lambda)w - \eta\nabla L\) (weight decay); \(\tfrac12(w-z)^2 + \tfrac\lambda2w^2\) ⇒ \(z/(1+\lambda)\)</p>
+      <p>L1: soft threshold \(\operatorname{sign}(z)\max(|z| - \lambda, 0)\) ⇒ exact zeros</p>
+      <p>Ridge: \(w = (X^\top X + \lambda I)^{-1}X^\top y\). AdamW = decoupled decay.</p></div>
+    <div class="box"><h4>Constraints (10)</h4>
+      <p>\(\min f\) s.t. \(g = 0\): \(\nabla f = \lambda\nabla g\), \(\mathcal L = f - \lambda g\)</p>
+      <p>\(\lambda = df^*/dc\). KKT: inactive ⇒ multiplier 0.</p>
+      <p>Projected GD: \(x \leftarrow \Pi_C(x - \eta\nabla f)\); ball: rescale, box: clip.</p></div>
+    <div class="box"><h4>Newton (11)</h4>
+      <p>1D: \(x \leftarrow x - f'/f''\); nD: solve \(Hd = \nabla f\), \(x \leftarrow x - d\)</p>
+      <p>Exact in 1 step on quadratics; quadratic convergence near a minimum.</p>
+      <p>\(n^2\) memory, \(n^3\) time; needs \(H \succ 0\).</p></div>
+    <div class="box"><h4>Schedules &amp; clipping (12)</h4>
+      <p>Warmup: \(\eta_{\max}t/T_w\). Cosine: \(\eta_{\min} + \tfrac12(\eta_{\max} - \eta_{\min})(1 + \cos\frac{\pi t}{T})\)</p>
+      <p>Step: × 0.1 at milestones. Exponential: \(\eta_0\gamma^t\).</p>
+      <p>Clip by norm: \(g \leftarrow g\min(1, c/\|g\|)\).</p></div>
+  </div>
+</section>

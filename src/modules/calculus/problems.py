@@ -345,7 +345,7 @@ def layer_jacobian(W, b, x):
 # ---------------- Chapter 10 ----------------
 prob('calculus-ch10a', 'ch10', 'Hessians: classify critical points and take a Newton step',
  r'''<p>Use <code>numpy</code>.</p>
-<ul><li><code>num_hessian(f, x, h=1e-4)</code>: the \(n\times n\) Hessian of a scalar function, entry \((i,j)\) from the finite difference \(\frac{f(x+he_i+he_j)-f(x+he_i-he_j)-f(x-he_i+he_j)+f(x-he_i-he_j)}{4h^2}\).</li>
+<ul><li><code>num_hessian(f, x, h=1e-4)</code>: the \(n\times n\) Hessian of a scalar function, entry \((i,j)\) from the finite difference \[H_{ij}\approx\frac{f(x+he_i+he_j)-f(x+he_i-he_j)-f(x-he_i+he_j)+f(x-he_i-he_j)}{4h^2}.\]</li>
 <li><code>classify(H, tol=1e-6)</code>: return <code>'min'</code>, <code>'max'</code>, <code>'saddle'</code> or <code>'flat'</code> (some eigenvalue within <code>tol</code> of zero, checked first). Use <code>np.linalg.eigvalsh</code>, made for symmetric matrices.</li>
 <li><code>newton_step(grad, hess, x)</code>: return \(x-H^{-1}\nabla f(x)\). Use <code>np.linalg.solve(H, g)</code> rather than inverting \(H\).</li></ul>''',
 '''
@@ -432,7 +432,7 @@ def fit_gd(X, y, lr, steps):
 def fit_normal(X, y):
     return np.linalg.solve(X.T @ X, X.T @ y)
 ''', [('worked example gradient at 0', 'import numpy as np\nX = np.array([[1., 0], [1, 1], [1, 2]]); y = np.array([1., 2, 2])\nr = lsq_grad(X, np.zeros(2), y)\nassert np.allclose(r, [-10, -12]), f"expected (-10, -12), got {r}"'),
-      ('loss value', 'import numpy as np\nX = np.array([[1., 0], [1, 1], [1, 2]]); y = np.array([1., 2, 2])\nr = lsq_loss(X, np.array([1., 1]), y)\nassert abs(r - 2) < 1e-12, f"expected 2, got {r}"'),
+      ('loss value', 'import numpy as np\nX = np.array([[1., 0], [1, 1], [1, 2]]); y = np.array([1., 2, 2])\nr = lsq_loss(X, np.array([1., 1]), y)\nassert abs(r - 1) < 1e-12, f"expected 1 (residual (0, 0, 1)), got {r}"'),
       ('normal equations', 'import numpy as np\nX = np.array([[1., 0], [1, 1], [1, 2]]); y = np.array([1., 2, 2])\nr = fit_normal(X, y)\nassert np.allclose(r, [7/6, 1/2]), f"expected (7/6, 1/2), got {r}"'),
       ('gradient matches numeric', 'import numpy as np\nrng = np.random.default_rng(0); X = rng.normal(size=(6, 3)); y = rng.normal(size=6); w = rng.normal(size=3)\nnum = np.array([(lsq_loss(X, w + e, y) - lsq_loss(X, w - e, y)) / 2e-6 for e in np.eye(3) * 1e-6])\nassert np.allclose(lsq_grad(X, w, y), num, atol=1e-5), "gradient does not match finite differences"'),
       ('descent reaches the normal-equation answer', 'import numpy as np\nrng = np.random.default_rng(1); X = np.c_[np.ones(20), rng.normal(size=(20, 2))]; y = X @ np.array([0.5, -1, 2]) + 0.1 * rng.normal(size=20)\nw1 = fit_gd(X, y, 0.1, 3000); w2 = fit_normal(X, y)\nassert np.allclose(w1, w2, atol=1e-6), f"gd {w1} vs normal {w2}"')])
@@ -628,7 +628,7 @@ VALUE_STARTER, VALUE_SOLUTION,
 [('multiply: swap rule', 'a = Value(3.0); b = Value(-2.0)\nc = a * b\nc.backward()\nassert abs(a.grad + 2) < 1e-12 and abs(b.grad - 3) < 1e-12, f"a.grad={a.grad}, b.grad={b.grad}"'),
  ('accumulate: a*a', 'a = Value(3.0)\nf = a * a\nf.backward()\nassert abs(a.grad - 6) < 1e-12, f"d(a*a)/da should be 6, got {a.grad} (did you use += ?)"'),
  ('power and exp', 'import math\nx = Value(2.0)\nf = x ** 3 + x.exp()\nf.backward()\nassert abs(f.data - (8 + math.exp(2))) < 1e-9 and abs(x.grad - (12 + math.exp(2))) < 1e-9, f"got data {f.data}, grad {x.grad}"'),
- ('the chapter neuron', 'x1, w1, x2, w2, b = Value(2.0), Value(-0.5), Value(1.0), Value(1.5), Value(0.25)\no = (x1*w1 + x2*w2 + b).tanh()\nL = (o - 1) ** 2\nL.backward()\nassert abs(L.data - 0.13314) < 1e-4, f"loss {L.data}"\nassert abs(w1.grad + 0.87077) < 1e-4 and abs(w2.grad + 0.43539) < 1e-4 and abs(b.grad + 0.43539) < 1e-4, f"grads {w1.grad}, {w2.grad}, {b.grad}"\nassert abs(x1.grad - 0.21769) < 1e-4, f"x1.grad {x1.grad}"'),
+ ('the chapter neuron', 'x1, w1, x2, w2, b = Value(2.0), Value(-0.5), Value(1.0), Value(1.5), Value(0.25)\no = (x1*w1 + x2*w2 + b).tanh()\nL = (o - 1) ** 2\nL.backward()\nassert abs(L.data - 0.13312) < 1e-4, f"loss {L.data}"\nassert abs(w1.grad + 0.87066) < 1e-4 and abs(w2.grad + 0.43533) < 1e-4 and abs(b.grad + 0.43533) < 1e-4, f"grads {w1.grad}, {w2.grad}, {b.grad}"\nassert abs(x1.grad - 0.21766) < 1e-4, f"x1.grad {x1.grad}"'),
  ('matches finite differences', 'import math\ndef f(a, c):\n    return ((a * c).tanh() + (a / c) - a.exp() * 0.1) ** 2\na, c = Value(0.7), Value(-1.3)\nout = f(a, c); out.backward()\nh = 1e-6\nnum = (f(Value(0.7 + h), Value(-1.3)).data - f(Value(0.7 - h), Value(-1.3)).data) / (2 * h)\nassert abs(a.grad - num) < 1e-6, f"autodiff {a.grad} vs numeric {num}"'),
  ('train a tiny network', '''import random
 random.seed(0)

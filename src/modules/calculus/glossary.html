@@ -1,0 +1,40 @@
+<section class="extra" id="glossary" data-toc="Glossary" data-group="Reference">
+  <h2>Glossary</h2>
+  <dl class="gloss">
+    <dt>Antiderivative</dt><dd>A function \(F\) with \(F'=f\). Used to evaluate integrals: \(\int_a^bf=F(b)-F(a)\). (Ch 6)</dd>
+    <dt>Backpropagation</dt><dd>Computing the gradient of a scalar loss with respect to every parameter by applying the chain rule backwards through a computation graph, reusing shared work. (Ch 12)</dd>
+    <dt>Chain rule</dt><dd>The derivative of a composition is the product of the local derivatives: \((f\circ g)'=f'(g)\,g'\); for vectors, \(J_{F\circ G}=J_FJ_G\). (Ch 3, 9)</dd>
+    <dt>Computation graph</dt><dd>A program drawn as nodes (operations and values) and arrows (which values feed which operations). (Ch 12)</dd>
+    <dt>Condition number</dt><dd>\(\lambda_{\max}/\lambda_{\min}\) of the Hessian at a minimum. Large means a stretched bowl where gradient descent is slow. (Ch 10)</dd>
+    <dt>Critical point</dt><dd>A point where the gradient is zero: a minimum, a maximum or a saddle. (Ch 8, 10)</dd>
+    <dt>Cross-entropy</dt><dd>The loss \(-\ln\hat y_k\) for the true class \(k\); with softmax, its gradient with respect to the logits is \(\hat y-y\). (Ch 4, 11)</dd>
+    <dt>Derivative</dt><dd>The limit of secant slopes, \(f'(a)=\lim_{h\to0}\frac{f(a+h)-f(a)}{h}\): the slope of the tangent line, a rate of change, a sensitivity. (Ch 1)</dd>
+    <dt>Directional derivative</dt><dd>The slope of \(f\) along a unit direction \(u\): \(\nabla f\cdot u\). (Ch 8)</dd>
+    <dt>Euler's number \(e\)</dt><dd>About 2.71828: the base whose exponential is its own derivative. (Ch 4)</dd>
+    <dt>Expected value</dt><dd>The probability-weighted average \(\mathbb{E}[X]=\int x\,p(x)\,dx\). (Ch 6)</dd>
+    <dt>Finite difference</dt><dd>A numerical derivative such as \(\frac{f(x+h)-f(x-h)}{2h}\). Used for gradient checking. (Ch 1, 5)</dd>
+    <dt>Fundamental theorem of calculus</dt><dd>\(\frac{d}{dx}\int_a^xf(t)\,dt=f(x)\): integration and differentiation undo each other. (Ch 6)</dd>
+    <dt>Gradient</dt><dd>The vector of partial derivatives, \(\nabla f\). It points in the direction of steepest ascent. (Ch 8)</dd>
+    <dt>Gradient descent</dt><dd>Repeatedly stepping \(w\leftarrow w-\eta\nabla L(w)\) to reduce a loss. (Ch 1, 8)</dd>
+    <dt>Hessian</dt><dd>The symmetric matrix of second partial derivatives; its eigenvalues are the curvatures along its eigenvectors. (Ch 10)</dd>
+    <dt>Integral</dt><dd>\(\int_a^bf(x)\,dx\): the limit of sums of thin slices, the signed area under \(f\). (Ch 6)</dd>
+    <dt>Jacobian</dt><dd>The \(m\times n\) matrix of partial derivatives of a map \(\mathbb{R}^n\to\mathbb{R}^m\): its best local linear approximation. (Ch 9)</dd>
+    <dt>Learning rate</dt><dd>The step size \(\eta\) in gradient descent. On a quadratic it must stay below \(2/\lambda_{\max}\). (Ch 1, 10)</dd>
+    <dt>Level curve</dt><dd>A curve along which \(f\) is constant (a contour line). The gradient is perpendicular to it. (Ch 8)</dd>
+    <dt>Limit</dt><dd>The value \(g(x)\) approaches as \(x\) approaches \(a\), made precise by the epsilon-delta definition. (Ch 5)</dd>
+    <dt>Log-sum-exp</dt><dd>\(\ln\sum_je^{z_j}\), computed stably as \(m+\ln\sum_je^{z_j-m}\). Its gradient is softmax. (Ch 4)</dd>
+    <dt>Natural logarithm</dt><dd>\(\ln\), the inverse of \(e^x\). Its derivative is \(\frac1x\), and it turns products into sums. (Ch 4)</dd>
+    <dt>Newton's method</dt><dd>Minimising by jumping to the bottom of the local quadratic model: \(x-f'/f''\), or \(x-H^{-1}\nabla f\). (Ch 7, 10)</dd>
+    <dt>Partial derivative</dt><dd>The slope of \(f\) when only one input is nudged and the others are held fixed, \(\partial f/\partial x\). (Ch 8)</dd>
+    <dt>Power rule</dt><dd>\(\frac{d}{dx}x^n=nx^{n-1}\). (Ch 2)</dd>
+    <dt>Probability density</dt><dd>A function \(p\ge0\) with total area 1; probabilities are areas under it. (Ch 6)</dd>
+    <dt>Product rule</dt><dd>\((fg)'=f'g+fg'\): the two strips of a growing rectangle. (Ch 3)</dd>
+    <dt>Reverse mode</dt><dd>Automatic differentiation that sweeps from the output back to the inputs; gives the whole gradient of one scalar in one pass. (Ch 12)</dd>
+    <dt>Saddle point</dt><dd>A critical point that curves up in some directions and down in others (Hessian eigenvalues of both signs). (Ch 10)</dd>
+    <dt>Sigmoid</dt><dd>\(\sigma(z)=\frac{1}{1+e^{-z}}\), squashing into \((0,1)\), with \(\sigma'=\sigma(1-\sigma)\). (Ch 3, 4)</dd>
+    <dt>Softmax</dt><dd>\(\text{softmax}(z)_i=e^{z_i}/\sum_je^{z_j}\): turns logits into probabilities. (Ch 4, 11)</dd>
+    <dt>Tangent line</dt><dd>The line through \((a,f(a))\) with slope \(f'(a)\); the curve's best straight-line approximation near \(a\). (Ch 1)</dd>
+    <dt>Taylor polynomial</dt><dd>The polynomial matching \(f\)'s value and first \(n\) derivatives at a point: \(\sum_k\frac{f^{(k)}(a)}{k!}(x-a)^k\). (Ch 7)</dd>
+    <dt>Vanishing gradient</dt><dd>A gradient that shrinks towards zero because many chain-rule factors smaller than 1 are multiplied together. (Ch 3, 12)</dd>
+  </dl>
+</section>

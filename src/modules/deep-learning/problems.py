@@ -244,8 +244,8 @@ for k in P:
 
 # ---------------- Chapter 5 ----------------
 prob('deep-learning-ch5a', 'ch5', 'He initialization keeps the signal alive',
- r'''<ul><li><code>he_init(fan_in, fan_out, rng)</code>: return a <code>(fan_in, fan_out)</code> matrix of normal random numbers with mean 0 and standard deviation \(\sqrt{2/\text{fan\_in}}\). Use the generator you're given, e.g. <code>rng.standard_normal(...)</code>.</li>
-<li><code>layer_rms(X, Ws)</code>: push the batch <code>X</code> through the layers \(H \leftarrow \mathrm{ReLU}(HW)\) (no biases) for each <code>W</code> in the list <code>Ws</code>, and return a list with the root-mean-square \(\sqrt{\mathrm{mean}(H^2)}\) of the activations after each layer.</li></ul>
+ r'''<ul><li><code>he_init(fan_in, fan_out, rng)</code>: return a <code>(fan_in, fan_out)</code> matrix of normal random numbers with mean 0 and standard deviation \(\surd(2/\text{fan\_in})\). Use the generator you're given, e.g. <code>rng.standard_normal(...)</code>.</li>
+<li><code>layer_rms(X, Ws)</code>: push the batch <code>X</code> through the layers \(H \leftarrow \mathrm{ReLU}(HW)\) (no biases) for each <code>W</code> in the list <code>Ws</code>, and return a list with the root-mean-square \(\surd(\mathrm{mean}(H^2))\) of the activations after each layer.</li></ul>
 <p>The tests build 30-layer networks and check that He keeps the RMS near its starting value while a fixed small standard deviation makes it vanish.</p>''',
 '''
 import numpy as np
@@ -433,3 +433,236 @@ assert np.allclose(K, [[1, 0, -1, 0, 0], [0, 1, 0, -1, 0], [0, 0, 1, 0, -1]]), f
 rng = np.random.default_rng(0); x = rng.standard_normal(12); k = rng.standard_normal(4)
 assert np.allclose(conv_matrix(k, 12) @ x, conv1d(x, k)), "K @ x should equal conv1d(x, k)"'''),
  ('output sizes', '''assert out_len(10, 3, 0, 1) == 8 and out_len(32, 5, 2, 2) == 16 and out_len(28, 3, 1, 1) == 28, "use (n + 2p - m)//s + 1"''')])
+
+# ---------------- Chapter 9 ----------------
+prob('deep-learning-ch9a', 'ch9', 'Embedding lookup, cosine similarity and analogies',
+ r'''<p><code>E</code> is an embedding matrix of shape <code>(V, d)</code> and <code>words</code> is a list of the <code>V</code> words, in row order.</p>
+<ul><li><code>embed(E, ids)</code>: the embeddings of a list of token ids, shape <code>(len(ids), d)</code>. Do it with a one-hot matrix product <em>or</em> with indexing; both give the same answer.</li>
+<li><code>cosine_matrix(E)</code>: the <code>(V, V)</code> matrix of cosine similarities between all pairs of rows. <i>Hint:</i> normalize every row to length 1, then one matrix product.</li>
+<li><code>analogy(E, words, a, b, c)</code>: "a is to b as c is to ?". Compute \(\mathbf{v}_b - \mathbf{v}_a + \mathbf{v}_c\) and return the word with the highest cosine similarity to it, <b>excluding</b> a, b and c.</li></ul>''',
+'''
+import numpy as np
+
+def embed(E, ids):
+    pass
+
+def cosine_matrix(E):
+    pass
+
+def analogy(E, words, a, b, c):
+    pass
+''', '''
+import numpy as np
+
+def embed(E, ids):
+    onehot = np.eye(E.shape[0])[ids]
+    return onehot @ E
+
+def cosine_matrix(E):
+    U = E / np.linalg.norm(E, axis=1, keepdims=True)
+    return U @ U.T
+
+def analogy(E, words, a, b, c):
+    idx = {w: i for i, w in enumerate(words)}
+    t = E[idx[b]] - E[idx[a]] + E[idx[c]]
+    sims = (E @ t) / (np.linalg.norm(E, axis=1) * np.linalg.norm(t))
+    best, best_s = None, -np.inf
+    for w, s in zip(words, sims):
+        if w not in (a, b, c) and s > best_s:
+            best, best_s = w, s
+    return best
+''',
+[('lookup', '''import numpy as np
+E = np.arange(12.0).reshape(4, 3)
+r = embed(E, [2, 0, 2])
+assert np.allclose(r, [[6, 7, 8], [0, 1, 2], [6, 7, 8]]), f"rows 2, 0, 2 of E expected, got {r}"'''),
+ ('cosine values', '''import numpy as np
+C = cosine_matrix(np.array([[1.0, 2.0], [2.0, 1.0], [3.0, 6.0], [0.0, -5.0]]))
+assert np.shape(C) == (4, 4), f"shape should be (4, 4), got {np.shape(C)}"
+assert np.isclose(C[0, 1], 0.8) and np.isclose(C[0, 2], 1.0), f"cos((1,2),(2,1)) = 0.8 and cos((1,2),(3,6)) = 1; got {C[0,1]:.4f}, {C[0,2]:.4f}"
+assert np.allclose(np.diag(C), 1) and np.allclose(C, C.T), "diagonal should be 1 and C symmetric"'''),
+ ('worked analogy', '''import numpy as np
+words = ['man', 'woman', 'king', 'queen', 'prince', 'apple']
+E = np.array([[1, 0], [1, 1], [3, 0], [3, 1.1], [2.8, -0.3], [-1, 2.0]])
+r = analogy(E, words, 'man', 'woman', 'king')
+assert r == 'queen', f"man : woman :: king : ? should be queen, got {r}"'''),
+ ('excludes the inputs', '''import numpy as np
+words = ['a', 'b', 'c', 'd']
+E = np.array([[1.0, 0.0], [1.0, 0.1], [5.0, 0.0], [0.0, 1.0]])
+r = analogy(E, words, 'a', 'b', 'c')
+assert r == 'd', f"the nearest vector is c itself, but a, b, c must be excluded; expected d, got {r}"''')])
+
+# ---------------- Chapter 10 ----------------
+prob('deep-learning-ch10a', 'ch10', 'Scaled dot-product attention with a causal mask',
+ r'''<p>Write <code>attention(Q, K, V, causal=False)</code> for <code>Q</code>, <code>K</code> of shape <code>(T, dk)</code> and <code>V</code> of shape <code>(T, dv)</code>. Return <code>(out, A)</code>: the output \(AV\) (shape <code>(T, dv)</code>) and the weight matrix \(A = \mathrm{softmax}(QK^\top/\surd(d_k))\) (shape <code>(T, T)</code>, softmax over each row).</p>
+<p>If <code>causal</code> is true, position \(i\) may only attend to positions \(j\le i\): set the other scores to <code>-np.inf</code> before the softmax (<code>np.triu(np.ones((T, T)), k=1)</code> marks them). Remember to subtract each row's max for stability.</p>''',
+'''
+import numpy as np
+
+def attention(Q, K, V, causal=False):
+    S = Q @ K.T
+    A = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)
+    return A @ V, A
+''', '''
+import numpy as np
+
+def attention(Q, K, V, causal=False):
+    T, dk = Q.shape
+    S = Q @ K.T / np.sqrt(dk)
+    if causal:
+        S = np.where(np.triu(np.ones((T, S.shape[1]), dtype=bool), k=1), -np.inf, S)
+    S = S - S.max(axis=1, keepdims=True)
+    E = np.exp(S)
+    A = E / E.sum(axis=1, keepdims=True)
+    return A @ V, A
+''',
+[('worked example (one query)', '''import numpy as np
+Q = np.array([[1.0, 1.0]]); K = np.array([[1.0, 0.0], [0.0, 2.0], [-1.0, 0.0]]); V = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
+out, A = attention(Q, K, V)
+assert np.allclose(A, [[0.305695, 0.619985, 0.074320]], atol=1e-5), f"weights should be about [0.306, 0.620, 0.074] (did you divide by sqrt(dk)?), got {A}"
+assert np.allclose(out, [[0.380015, 0.694305]], atol=1e-5), f"output should be about [0.380, 0.694], got {out}"'''),
+ ('rows sum to 1, shapes', '''import numpy as np
+rng = np.random.default_rng(0); Q, K = rng.standard_normal((2, 5, 4)); V = rng.standard_normal((5, 3))
+out, A = attention(Q, K, V)
+assert np.shape(out) == (5, 3) and np.shape(A) == (5, 5), f"shapes {np.shape(out)}, {np.shape(A)}"
+assert np.allclose(A.sum(axis=1), 1), "each row of A should sum to 1"'''),
+ ('causal mask', '''import numpy as np
+rng = np.random.default_rng(1); Q, K = rng.standard_normal((2, 4, 8)); V = rng.standard_normal((4, 2))
+out, A = attention(Q, K, V, causal=True)
+assert np.allclose(np.triu(A, k=1), 0), f"weights above the diagonal must be 0, got\\n{np.round(A, 3)}"
+assert np.allclose(A.sum(axis=1), 1) and np.isclose(A[0, 0], 1), "row 0 can only see itself, so A[0,0] = 1"
+assert np.allclose(out[0], V[0]), "the first output must equal the first value"'''),
+ ('stable for large scores', '''import numpy as np, warnings
+Q = np.array([[100.0, 100.0], [0.0, 0.0]]); K = np.array([[100.0, 100.0], [-100.0, 0.0]]); V = np.eye(2)
+with warnings.catch_warnings():
+    warnings.simplefilter("error")
+    out, A = attention(Q, K, V)
+assert not np.any(np.isnan(A)) and np.allclose(A[0], [1, 0]) and np.allclose(A[1], [0.5, 0.5]), f"got {A}"''')])
+
+# ---------------- Chapter 11 ----------------
+prob('deep-learning-ch11a', 'ch11', 'Multi-head attention: the reshape and the heads',
+ r'''<ul><li><code>split_heads(X, h)</code>: reshape <code>(T, d)</code> to <code>(h, T, d//h)</code>. Head <code>i</code> must get columns <code>i*dk</code> to <code>(i+1)*dk</code> (reshape to <code>(T, h, dk)</code>, then transpose).</li>
+<li><code>merge_heads(H)</code>: the inverse, <code>(h, T, dk)</code> to <code>(T, h*dk)</code>.</li>
+<li><code>mha(X, Wq, Wk, Wv, Wo, h, causal=True)</code>: compute \(Q=XW_q\), \(K=XW_k\), \(V=XW_v\) (all <code>(d, d)</code> matrices), split each into heads, run scaled dot-product attention in every head (scale by \(1/\surd(d_k)\), causal mask if asked), merge, and multiply by \(W_o\). Return shape <code>(T, d)</code>.</li></ul>
+<p><i>Hint:</i> <code>Qh @ Kh.transpose(0, 2, 1)</code> gives all heads' <code>(T, T)</code> score matrices at once.</p>''',
+'''
+import numpy as np
+
+def split_heads(X, h):
+    T, d = X.shape
+    return X.reshape(h, T, d // h)
+
+def merge_heads(H):
+    h, T, dk = H.shape
+    return H.reshape(T, h * dk)
+
+def mha(X, Wq, Wk, Wv, Wo, h, causal=True):
+    pass
+''', '''
+import numpy as np
+
+def split_heads(X, h):
+    T, d = X.shape
+    return X.reshape(T, h, d // h).transpose(1, 0, 2)
+
+def merge_heads(H):
+    h, T, dk = H.shape
+    return H.transpose(1, 0, 2).reshape(T, h * dk)
+
+def mha(X, Wq, Wk, Wv, Wo, h, causal=True):
+    T, d = X.shape
+    Qh, Kh, Vh = (split_heads(X @ W, h) for W in (Wq, Wk, Wv))
+    S = Qh @ Kh.transpose(0, 2, 1) / np.sqrt(d // h)
+    if causal:
+        S = np.where(np.triu(np.ones((T, T), dtype=bool), k=1), -np.inf, S)
+    S = S - S.max(axis=-1, keepdims=True)
+    A = np.exp(S); A = A / A.sum(axis=-1, keepdims=True)
+    return merge_heads(A @ Vh) @ Wo
+''',
+[('split puts the right columns in each head', '''import numpy as np
+X = np.arange(24.0).reshape(3, 8)
+H = split_heads(X, 4)
+assert np.shape(H) == (4, 3, 2), f"shape should be (4, 3, 2), got {np.shape(H)}"
+assert np.allclose(H[1], X[:, 2:4]), f"head 1 should be columns 2:4 of X, got\\n{H[1]}"'''),
+ ('merge undoes split', '''import numpy as np
+X = np.random.default_rng(0).standard_normal((5, 12))
+for h in (1, 2, 3, 4, 6):
+    assert np.allclose(merge_heads(split_heads(X, h)), X), f"merge_heads(split_heads(X, {h})) should give X back"'''),
+ ('one head = single-head attention', '''import numpy as np
+rng = np.random.default_rng(1); T, d = 5, 8
+X = rng.standard_normal((T, d)); Wq, Wk, Wv = rng.standard_normal((3, d, d)) / np.sqrt(d)
+S = (X @ Wq) @ (X @ Wk).T / np.sqrt(d); S[np.triu_indices(T, 1)] = -np.inf
+A = np.exp(S - S.max(1, keepdims=True)); A /= A.sum(1, keepdims=True)
+r = mha(X, Wq, Wk, Wv, np.eye(d), 1)
+assert np.shape(r) == (T, d) and np.allclose(r, A @ (X @ Wv)), "with h = 1 and Wo = I, mha should equal causal single-head attention"'''),
+ ('heads really are separate', '''import numpy as np
+rng = np.random.default_rng(2); T, d, h = 4, 6, 2
+X = rng.standard_normal((T, d)); Wq, Wk, Wv = rng.standard_normal((3, d, d))
+full = mha(X, Wq, Wk, Wv, np.eye(d), h, causal=False)
+def one(cols):
+    q, k, v = (X @ Wq)[:, cols], (X @ Wk)[:, cols], (X @ Wv)[:, cols]
+    S = q @ k.T / np.sqrt(q.shape[1]); A = np.exp(S - S.max(1, keepdims=True)); A /= A.sum(1, keepdims=True)
+    return A @ v
+ref = np.hstack([one(slice(0, 3)), one(slice(3, 6))])
+assert np.allclose(full, ref), "each head must attend using only its own 3 columns, scaled by 1/sqrt(3)"''')])
+
+# ---------------- Chapter 12 ----------------
+prob('deep-learning-ch12a', 'ch12', 'RoPE and sinusoidal encodings',
+ r'''<ul><li><code>rope(X, base=10000.0)</code>: <code>X</code> has shape <code>(T, d)</code> with <code>d</code> even; row <code>m</code> is the vector at position <code>m</code>. For each pair \(i = 0,\dots,d/2-1\), rotate \((x_{2i}, x_{2i+1})\) by the angle \(m\,\theta_i\), \(\theta_i = \text{base}^{-2i/d}\):
+\((x\cos\alpha - y\sin\alpha,\; x\sin\alpha + y\cos\alpha)\). Return the rotated array (same shape).</li>
+<li><code>sinusoidal(T, d)</code>: the <code>(T, d)</code> matrix with \(P_{m,2i} = \sin(m\,\omega_i)\), \(P_{m,2i+1} = \cos(m\,\omega_i)\), \(\omega_i = 10000^{-2i/d}\).</li></ul>
+<p>The tests check that RoPE keeps lengths and that \(\mathrm{rope}(Q)_m\cdot\mathrm{rope}(K)_n\) depends only on \(n - m\).</p>''',
+'''
+import numpy as np
+
+def rope(X, base=10000.0):
+    pass
+
+def sinusoidal(T, d):
+    pass
+''', '''
+import numpy as np
+
+def rope(X, base=10000.0):
+    T, d = X.shape
+    theta = base ** (-np.arange(0, d, 2) / d)
+    ang = np.arange(T)[:, None] * theta[None, :]
+    c, s = np.cos(ang), np.sin(ang)
+    x, y = X[:, 0::2], X[:, 1::2]
+    out = np.empty_like(X, dtype=float)
+    out[:, 0::2] = x * c - y * s
+    out[:, 1::2] = x * s + y * c
+    return out
+
+def sinusoidal(T, d):
+    w = 10000.0 ** (-np.arange(0, d, 2) / d)
+    ang = np.arange(T)[:, None] * w[None, :]
+    P = np.empty((T, d))
+    P[:, 0::2] = np.sin(ang)
+    P[:, 1::2] = np.cos(ang)
+    return P
+''',
+[('position 0 is unchanged', '''import numpy as np
+X = np.random.default_rng(0).standard_normal((3, 8))
+assert np.allclose(rope(X)[0], X[0]), "row 0 (position 0) is rotated by angle 0"'''),
+ ('worked example', '''import numpy as np
+X = np.array([[2.0, 1.0], [2.0, 1.0], [2.0, 1.0]])
+r = rope(X, base=1.0)        # d = 2, base 1: theta = 1 radian per position
+assert np.allclose(r[1], [2*np.cos(1) - np.sin(1), 2*np.sin(1) + np.cos(1)]), f"position 1 should be rotated by 1 radian, got {r[1]}"
+assert np.allclose(r[2], [2*np.cos(2) - np.sin(2), 2*np.sin(2) + np.cos(2)]), f"position 2 should be rotated by 2 radians, got {r[2]}"'''),
+ ('lengths preserved', '''import numpy as np
+X = np.random.default_rng(1).standard_normal((10, 16))
+assert np.allclose(np.linalg.norm(rope(X), axis=1), np.linalg.norm(X, axis=1)), "rotations don't change length"'''),
+ ('scores depend only on n - m', '''import numpy as np
+rng = np.random.default_rng(2); q, k = rng.standard_normal((2, 16)); T = 12
+Q = rope(np.tile(q, (T, 1))); K = rope(np.tile(k, (T, 1)))
+S = Q @ K.T
+for off in range(-3, 4):
+    diag = np.diagonal(S, offset=off)
+    assert np.allclose(diag, diag[0]), f"all scores with n - m = {off} should be equal; got {np.round(diag, 4)}"'''),
+ ('sinusoidal values', '''import numpy as np
+P = sinusoidal(4, 6)
+assert np.shape(P) == (4, 6), f"shape should be (4, 6), got {np.shape(P)}"
+assert np.allclose(P[0], [0, 1, 0, 1, 0, 1]), f"position 0 should be [0, 1, 0, 1, 0, 1], got {P[0]}"
+assert np.allclose(P[1, :2], [np.sin(1), np.cos(1)]), f"position 1, first pair should be (sin 1, cos 1), got {P[1, :2]}"
+assert np.isclose(P[2, 2], np.sin(2 * 10000 ** (-2 / 6))), "check the frequency of pair 1"''')])
